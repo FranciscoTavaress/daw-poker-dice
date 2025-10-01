@@ -1,5 +1,5 @@
 package pt.isel.domain
-
+/*
 import pt.isel.domain.PokerDice.Points
 
 interface Dice{
@@ -37,4 +37,4 @@ class PokerDice: Dice {
         init{ require(value > 0) }
     }
 
-}
+}*/
