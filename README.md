@@ -1,5 +1,4 @@
-### ISEL - Desenvolvimento de Aplicações Web
-##### Inverno 2025/26
+### ISEL - Desenvolvimento de Aplicações Web Inverno 2025/26
 ----
 
 Group Id: 11

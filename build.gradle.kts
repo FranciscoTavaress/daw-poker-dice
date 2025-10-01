@@ -7,7 +7,7 @@ plugins {
 
 group = "pt.isel"
 version = "0.0.1-SNAPSHOT"
-description = "Chelas Poker Dice Game "
+description = "Chelas Poker Dice Game"
 
 java {
 	toolchain {
