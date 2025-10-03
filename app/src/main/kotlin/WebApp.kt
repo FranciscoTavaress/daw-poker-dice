@@ -8,10 +8,12 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.web.method.support.HandlerMethodArgumentResolver
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
-import pt.isel.domain.Sha256TokenEncoder
-import pt.isel.domain.UsersDomainConfig
+import pt.isel.domain.token.Sha256TokenEncoder
+import pt.isel.domain.user.UsersDomainConfig
 import pt.isel.http.AuthenticatedUserArgumentResolver
 import pt.isel.http.AuthenticationInterceptor
+import pt.isel.repo.RepositoryLobby
+import pt.isel.repo.mem.RepositoryLobbyInMem
 import pt.isel.repo.mem.RepositoryUserInMem
 import java.time.Clock
 import java.time.Duration
@@ -52,6 +54,10 @@ class WebApp {
             tokenRollingTtl = Duration.ofHours(1),
             maxTokensPerUser = 3,
         )
+
+    // Em WebAppKt ou uma classe @Configuration
+    @Bean
+    fun repositoryLobby(): RepositoryLobby = RepositoryLobbyInMem()
 }
 
 fun main() {
