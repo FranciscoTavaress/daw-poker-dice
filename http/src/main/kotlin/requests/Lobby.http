@@ -1,0 +1,10 @@
+###
+
+POST http://localhost:8080/api/lobbies
+Content-Type: application/json
+
+{
+  "name": "DAW",
+  "description": "Chelas Poker Dice",
+  "matchSetup": "1 2 3 4 5 6",
+}

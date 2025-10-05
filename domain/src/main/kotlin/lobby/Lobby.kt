@@ -10,7 +10,7 @@ data class Lobby(
     val name: Name,
     val description: Description,
     var state: LobbyState,
-    val matchSetup: MatchSetup
+    val matchSetup: String//MatchSetup
 ) {
 
 }

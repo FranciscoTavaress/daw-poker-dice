@@ -6,7 +6,9 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
 import pt.isel.domain.lobby.Lobby
-import pt.isel.service.LobbyService
+import pt.isel.http.model.LobbyInput
+import pt.isel.http.model.Problem
+import pt.isel.service.*
 
 
 @RestController
@@ -17,17 +19,28 @@ class LobbyController(
 
     @PostMapping("/api/lobbies")
     fun createLobby(
-        @RequestBody lobby: Lobby
+        @RequestBody lobbyInput: LobbyInput
     ) : ResponseEntity<*> {
-        val user =
+        val result: Either<LobbyError, Lobby> =
             lobbyService
-                .createLobby(lobby.name,lobby.description,lobby.matchSetup)
+                .createLobby(lobbyInput.name, lobbyInput.description, lobbyInput.matchSetup)
 
-        return ResponseEntity
-            .status(HttpStatus.CREATED)
-            .header(
-                "Location",
-                "/api/lobbies/${lobby.id}",
-            ).build<Unit>()
+        return when (result) {
+            is Success ->
+                ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .header(
+                        "Location",
+                        "/api/lobbies/${result.value.id}",
+                    ).build<Unit>()
+
+            is Failure ->
+                when (result.value) {
+                    is LobbyError.LobbyNameAlreadyUsed ->
+                        Problem.EmailAlreadyInUse.response(
+                            HttpStatus.CONFLICT,
+                        )
+                }
+        }
     }
 }

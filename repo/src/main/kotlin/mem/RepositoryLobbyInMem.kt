@@ -13,22 +13,28 @@ class RepositoryLobbyInMem : RepositoryLobby {
 
 
     override fun createLobby(
-        name: Name,
-        description: Description,
-        matchSetup: MatchSetup
-    ): Lobby = Lobby(Id(lobbies.size),name,description, LobbyState.Started,matchSetup)
+        name: String,
+        description: String,
+        matchSetup: String
+    ): Lobby {
+        val id = Id(lobbies.size)
+        val name = Name(name)
+        val description = Description(description)
+        val matchSetup = matchSetup //Ainda nao tipificado
+        val state = LobbyState.WaitingForPlayers
+        return Lobby(id, name, description, state,matchSetup).also {
+            lobbies.add(it)
+        }
+    }
 
     override fun findById(id: Int): Lobby? {
-        TODO("Not yet implemented")
+        return lobbies.find { it.id.value == id }
     }
 
-    override fun listAvailableLobbies(): List<Lobby> {
-        TODO("Not yet implemented")
+    override fun findByName(name: String): Lobby? {
+        return lobbies.find { it.name.value == name }
     }
 
-    override fun getPlayersInLobby(lobbyId: Int): List<Int> {
-        TODO("Not yet implemented")
-    }
 
     override fun findAll(): List<Lobby> {
         TODO("Not yet implemented")

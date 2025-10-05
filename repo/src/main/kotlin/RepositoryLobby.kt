@@ -9,15 +9,13 @@ interface RepositoryLobby : Repository<Lobby> {
 
 
     fun createLobby(
-        name: Name,
-        description: Description,
-        matchSetup: MatchSetup,
+        name: String,
+        description: String,
+        matchSetup: String,
     ) : Lobby
 
 
     override fun findById(id: Int): Lobby?
 
-    fun listAvailableLobbies(): List<Lobby>
-
-    fun getPlayersInLobby(lobbyId: Int): List<Int>
+    fun findByName(name: String): Lobby?
 }

@@ -1,23 +1,28 @@
 package pt.isel.service
 
-import org.springframework.stereotype.Component
-import pt.isel.domain.general.Description
-import pt.isel.domain.general.Name
+import jakarta.inject.Named
 import pt.isel.domain.lobby.Lobby
-import pt.isel.domain.match.MatchSetup
 import pt.isel.repo.RepositoryLobby
 
-@Component
+
+sealed class LobbyError {
+    data object LobbyNameAlreadyUsed : LobbyError()
+}
+@Named
 class LobbyService(
-    private val lobbyRepo: RepositoryLobby,
+    private val repoLobby: RepositoryLobby,
 ){
 
-
     fun createLobby(
-        name: Name,
-        description: Description,
-        matchSetup: MatchSetup,
-    ) : Lobby {
-        return lobbyRepo.createLobby(name, description, matchSetup)
+        name: String,
+        description: String,
+        matchSetup: String,
+    ) : Either<LobbyError, Lobby> {
+
+        return if (repoLobby.findByName(name) != null) {
+            failure(LobbyError.LobbyNameAlreadyUsed)
+        } else {
+            success(repoLobby.createLobby(name, description, matchSetup))
+        }
     }
 }
