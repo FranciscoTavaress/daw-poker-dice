@@ -1,10 +1,21 @@
-###
+### Create Lobby
 
 POST http://localhost:8080/api/lobbies
 Content-Type: application/json
 
+
 {
-  "name": "DAW",
+  "name": "DAW4",
   "description": "Chelas Poker Dice",
-  "matchSetup": "1 2 3 4 5 6",
+  "matchSetup": "1 2 3 4 5 6"
 }
+
+### List all lobbies
+
+GET http://localhost:8080/api/lobbies
+Content-Type: application/json
+
+### Clear all lobbies
+
+DELETE http://localhost:8080/api/lobbies
+Content-Type: application/json

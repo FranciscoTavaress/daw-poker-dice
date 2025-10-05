@@ -10,14 +10,14 @@ import pt.isel.repo.RepositoryLobby
 
 class RepositoryLobbyInMem : RepositoryLobby {
     private val lobbies = mutableListOf<Lobby>()
-
+    private var idCounter = 0
 
     override fun createLobby(
         name: String,
         description: String,
         matchSetup: String
     ): Lobby {
-        val id = Id(lobbies.size)
+        val id = Id(idCounter++)
         val name = Name(name)
         val description = Description(description)
         val matchSetup = matchSetup //Ainda nao tipificado
@@ -35,9 +35,8 @@ class RepositoryLobbyInMem : RepositoryLobby {
         return lobbies.find { it.name.value == name }
     }
 
-
     override fun findAll(): List<Lobby> {
-        TODO("Not yet implemented")
+        return lobbies.toList()
     }
 
     override fun save(entity: Lobby) {
@@ -49,7 +48,7 @@ class RepositoryLobbyInMem : RepositoryLobby {
     }
 
     override fun clear() {
-        TODO("Not yet implemented")
+        lobbies.clear()
     }
 
 

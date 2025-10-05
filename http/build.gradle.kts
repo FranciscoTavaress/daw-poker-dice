@@ -15,7 +15,6 @@ repositories {
 
 dependencies {
     api(project(":service"))
-
     // To use Spring MVC
     implementation("org.springframework:spring-webmvc:6.2.11")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")

@@ -5,6 +5,7 @@ import pt.isel.domain.lobby.Lobby
 import pt.isel.repo.RepositoryLobby
 
 
+
 sealed class LobbyError {
     data object LobbyNameAlreadyUsed : LobbyError()
 }
@@ -24,5 +25,13 @@ class LobbyService(
         } else {
             success(repoLobby.createLobby(name, description, matchSetup))
         }
+    }
+
+    fun getAll() : List<Lobby> {
+        return repoLobby.findAll()
+    }
+
+    fun deleteAll()  {
+        repoLobby.clear()
     }
 }

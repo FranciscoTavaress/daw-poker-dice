@@ -9,10 +9,10 @@ import org.springframework.web.bind.annotation.RestController
 import pt.isel.domain.user.AuthenticatedUser
 import pt.isel.domain.user.User
 import pt.isel.http.model.Problem
-import pt.isel.http.model.UserCreateTokenInputModel
-import pt.isel.http.model.UserCreateTokenOutputModel
-import pt.isel.http.model.UserHomeOutputModel
-import pt.isel.http.model.UserInput
+import pt.isel.http.model.user.UserCreateTokenInputModel
+import pt.isel.http.model.user.UserCreateTokenOutputModel
+import pt.isel.http.model.user.UserHomeOutputModel
+import pt.isel.http.model.user.UserInput
 import pt.isel.service.Either
 import pt.isel.service.Failure
 import pt.isel.service.Success

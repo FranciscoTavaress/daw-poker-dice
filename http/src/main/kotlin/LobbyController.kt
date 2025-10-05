@@ -2,12 +2,15 @@ package pt.isel.http
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.DeleteMapping
+import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
 import pt.isel.domain.lobby.Lobby
-import pt.isel.http.model.LobbyInput
+import pt.isel.http.model.lobby.LobbyInput
 import pt.isel.http.model.Problem
+import pt.isel.http.model.lobby.LobbyOutput
 import pt.isel.service.*
 
 
@@ -43,4 +46,34 @@ class LobbyController(
                 }
         }
     }
+
+    @DeleteMapping("/api/lobbies")
+    fun deleteAllLobbies() : ResponseEntity<*> {
+        lobbyService.deleteAll()
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .header(
+                "Location",
+                "/api/lobbies",
+            ).body("All lobbies deleted")
+    }
+
+    @GetMapping("/api/lobbies")
+    fun getAllLobbies() : ResponseEntity<*> {
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .header(
+                "Location",
+                "/api/lobbies",
+            )
+            .body(lobbyService.getAll().map {
+                LobbyOutput(
+                    it.name.value,
+                    it.description.value,
+                    it.state.toString(),
+                    it.matchSetup)
+            })
+    }
+
+
 }
