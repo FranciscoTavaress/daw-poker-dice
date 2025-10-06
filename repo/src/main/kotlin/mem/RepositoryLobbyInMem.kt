@@ -6,6 +6,7 @@ import pt.isel.domain.general.Name
 import pt.isel.domain.lobby.Lobby
 import pt.isel.domain.lobby.LobbyState
 import pt.isel.domain.match.MatchSetup
+import pt.isel.domain.user.User
 import pt.isel.repo.RepositoryLobby
 
 class RepositoryLobbyInMem : RepositoryLobby {
@@ -15,14 +16,20 @@ class RepositoryLobbyInMem : RepositoryLobby {
     override fun createLobby(
         name: String,
         description: String,
-        matchSetup: String
+        host: User,
+        maxPlayers: Int,
+        numRounds: Int
     ): Lobby {
         val id = Id(idCounter++)
         val name = Name(name)
         val description = Description(description)
-        val matchSetup = matchSetup //Ainda nao tipificado
+
+        val currPlayers = mutableListOf<User>()
+        currPlayers.add(host)
+
+        val matchSetup = MatchSetup(maxPlayers, numRounds)
         val state = LobbyState.WaitingForPlayers
-        return Lobby(id, name, description, state,matchSetup).also {
+        return Lobby(id, name, description, host, state, currPlayers, matchSetup).also {
             lobbies.add(it)
         }
     }

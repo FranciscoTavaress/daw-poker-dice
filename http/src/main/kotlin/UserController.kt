@@ -74,7 +74,7 @@ class UserController(
     "password": "muadib"
     }'
      */
-    @PostMapping("/api/users/token")
+    @PostMapping("/api/user/token")
     fun token(
         @RequestBody input: UserCreateTokenInputModel,
     ): ResponseEntity<*> {
@@ -94,7 +94,8 @@ class UserController(
     -H "Authorization: Bearer lCZVAG-_OZx0Fq52MllDklc706vnLjGPWaMwRXKHJTM="
 
      */
-    @PostMapping("api/logout")
+
+    @PostMapping("/api/logout")
     fun logout(user: AuthenticatedUser) {
         userService.revokeToken(user.token)
     }

@@ -2,12 +2,14 @@
 
 POST http://localhost:8080/api/lobbies
 Content-Type: application/json
+Authorization: Bearer hi93JXkhmf33IXgzs1z6J86DrPrS95IsvrCLoFlFwlI=
 
 
 {
-  "name": "DAW4",
+  "name": "DAW",
   "description": "Chelas Poker Dice",
-  "matchSetup": "1 2 3 4 5 6"
+  "maxPlayers": 4,
+  "numRounds": 5
 }
 
 ### List all lobbies

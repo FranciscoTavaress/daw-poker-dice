@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
 import pt.isel.domain.lobby.Lobby
+import pt.isel.domain.user.AuthenticatedUser
 import pt.isel.http.model.lobby.LobbyInput
 import pt.isel.http.model.Problem
 import pt.isel.http.model.lobby.LobbyOutput
@@ -22,11 +23,12 @@ class LobbyController(
 
     @PostMapping("/api/lobbies")
     fun createLobby(
-        @RequestBody lobbyInput: LobbyInput
+        @RequestBody lobbyInput: LobbyInput,
+        authUser: AuthenticatedUser
     ) : ResponseEntity<*> {
         val result: Either<LobbyError, Lobby> =
             lobbyService
-                .createLobby(lobbyInput.name, lobbyInput.description, lobbyInput.matchSetup)
+                .createLobby(lobbyInput.name, lobbyInput.description, authUser.user, lobbyInput.maxPlayers, lobbyInput.numRounds)
 
         return when (result) {
             is Success ->
@@ -71,6 +73,7 @@ class LobbyController(
                     it.name.value,
                     it.description.value,
                     it.state.toString(),
+                    it.currentPlayers.map { player -> player.name }.toMutableList(),
                     it.matchSetup)
             })
     }
