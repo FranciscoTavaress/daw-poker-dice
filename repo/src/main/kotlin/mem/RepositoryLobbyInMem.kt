@@ -34,6 +34,25 @@ class RepositoryLobbyInMem : RepositoryLobby {
         }
     }
 
+    override fun joinLobby(lobbyId: Int, authUser: User): Lobby {
+        val lobby = lobbies.first { it.id.value == lobbyId }
+        lobby.currentPlayers.add(authUser)
+        if (lobby.currentPlayers.size == lobby.matchSetup.maxPlayers) lobby.state = LobbyState.FullLobby
+        save(lobby)
+        return lobby
+    }
+
+    override fun exitLobby(lobbyId: Int, authUser: User): Unit {
+        val lobby = lobbies.find { it.id.value == lobbyId }
+        if (lobby!!.host.id == authUser.id) {
+            lobby.state = LobbyState.Closed
+            // sinalizar todos os players que o host saiu e o lobby vai ser apagado
+            //lobbies.remove(lobby)
+        }
+        lobby.currentPlayers.remove(authUser)
+    }
+
+
     override fun findById(id: Int): Lobby? {
         return lobbies.find { it.id.value == id }
     }
@@ -47,7 +66,8 @@ class RepositoryLobbyInMem : RepositoryLobby {
     }
 
     override fun save(entity: Lobby) {
-        TODO("Not yet implemented")
+        lobbies.removeIf { it.id == entity.id }
+        lobbies.add(entity)
     }
 
     override fun deleteById(id: Int) {
@@ -57,6 +77,4 @@ class RepositoryLobbyInMem : RepositoryLobby {
     override fun clear() {
         lobbies.clear()
     }
-
-
 }

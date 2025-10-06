@@ -4,9 +4,9 @@ POST http://localhost:8080/api/users
 Content-Type: application/json
 
 {
-  "name": "Chico",
-  "email": "chico@gmail.com",
-  "password": "muadib"
+  "name": "martim",
+  "email": "martim@gmail.com",
+  "password": "xico2005"
 
 }
 
@@ -16,6 +16,6 @@ POST http://localhost:8080/api/user/token
 Content-Type: application/json
 
 {
-  "email": "chico@gmail.com",
-  "password": "muadib"
+  "email": "martim@gmail.com",
+  "password": "xico2005"
 }

@@ -26,4 +26,10 @@ sealed class Problem(
     data object EmailAlreadyInUse : Problem(URI("$PROBLEM_URI_PATH/email-already-in-use"))
 
     data object InsecurePassword : Problem(URI("$PROBLEM_URI_PATH/insecure-password"))
+
+    data object UserAlreadyInLobby: Problem(URI("$PROBLEM_URI_PATH/host-already-in-use"))
+
+    data object LobbyIsFull : Problem(URI("$PROBLEM_URI_PATH/lobby-is-full"))
+
+    data object LobbyIsNotWaiting : Problem(URI("$PROBLEM_URI_PATH/lobby-is-not-waiting"))
 }

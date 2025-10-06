@@ -48,7 +48,8 @@ class UserAuthService(
         )
 
     // TODO it could be better
-    fun isSafePassword(password: String) = password.length > 4
+    fun isSafePassword(password: String) =
+        password.length > 4
 
     /**
      * Still missing validation if given email already exists.

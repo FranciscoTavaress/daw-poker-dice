@@ -2,15 +2,25 @@
 
 POST http://localhost:8080/api/lobbies
 Content-Type: application/json
-Authorization: Bearer hi93JXkhmf33IXgzs1z6J86DrPrS95IsvrCLoFlFwlI=
+Authorization: Bearer St_w9ag_J5cmDPN3tWkA92mFggaMPY2EVvjBt4fjlh8=
 
 
 {
-  "name": "DAW",
+  "name": "DAW1",
   "description": "Chelas Poker Dice",
-  "maxPlayers": 4,
+  "maxPlayers": 2,
   "numRounds": 5
 }
+
+### Join Lobby
+PUT http://localhost:8080/api/lobbies/join/0
+Content-Type: application/json
+Authorization: Bearer b6TvY2xJZXRQHo-MbsP-ariBUEk5Qxj1GpPgL7o9xhk=
+
+### Exit Lobby
+PUT http://localhost:8080/api/lobbies/exit/0
+Content-Type: application/json
+Authorization: Bearer b6TvY2xJZXRQHo-MbsP-ariBUEk5Qxj1GpPgL7o9xhk=
 
 ### List all lobbies
 
@@ -21,3 +31,5 @@ Content-Type: application/json
 
 DELETE http://localhost:8080/api/lobbies
 Content-Type: application/json
+
+

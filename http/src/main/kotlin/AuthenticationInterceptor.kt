@@ -33,7 +33,6 @@ class AuthenticationInterceptor(
                 true
             }
         }
-
         return true
     }
 
