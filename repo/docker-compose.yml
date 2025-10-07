@@ -5,7 +5,7 @@ services:
       dockerfile: docker/Dockerfile-db-test
     environment:
       - POSTGRES_USER=dbuser
-      - POSTGRES_PASSWORD=changeit
+      - POSTGRES_PASSWORD=123
       - POSTGRES_DB=db
     ports:
       - 5432:5432

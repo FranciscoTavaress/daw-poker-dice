@@ -1,5 +1,6 @@
 BEGIN;
 
+
 -- Insert into dbo.users and get the generated ID
 WITH inserted_user AS (
 INSERT INTO dbo.users (name, email, password_validation)
