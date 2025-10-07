@@ -21,8 +21,8 @@ class RepositoryLobbyInMem : RepositoryLobby {
         numRounds: Int
     ): Lobby {
         val id = Id(idCounter++)
-        val name = Name(name)
-        val description = Description(description)
+        val lobbyName = Name(name)
+        val lobbyDescription = Description(description)
 
         val currPlayers = mutableListOf<User>()
         currPlayers.add(host)
@@ -30,7 +30,7 @@ class RepositoryLobbyInMem : RepositoryLobby {
         val matchSetup = MatchSetup(maxPlayers, numRounds)
         val state = LobbyState.WaitingForPlayers
 
-        return Lobby(id, name, description, host, state, currPlayers, matchSetup).also {
+        return Lobby(id, lobbyName, lobbyDescription, host, state, currPlayers, matchSetup).also {
             lobbies.add(it)
         }
     }

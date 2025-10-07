@@ -55,15 +55,15 @@ class LobbyController(
         @PathVariable lobbyId: String,
         authUser: AuthenticatedUser
     ): ResponseEntity<*> {
-        val result: Either<LobbyError, Lobby> = lobbyService.joinLobby(lobbyId.toInt(), authUser.user)
-        return when (result) {
+        return when (val result: Either<LobbyError, Lobby> = lobbyService.joinLobby(lobbyId.toInt(), authUser.user)) {
             is Success ->
                 ResponseEntity
                     .status(HttpStatus.OK)
                     .header(
                         "Location",
                         "/api/lobbies/join/${result.value.id.value}",
-                        ).body("You have successfully joined the lobby $lobbyId!")
+                    ).body("You have successfully joined the lobby $lobbyId!")
+
             is Failure ->
                 failureHandler(result)
         }
@@ -74,19 +74,16 @@ class LobbyController(
         @PathVariable lobbyId: String,
         authUser: AuthenticatedUser
     ): ResponseEntity<*> {
-        // nao trata de erros apenas para experimentar se exit funciona
+        //Forced success
         val result: Either.Right<Unit> = lobbyService.exitLobby(lobbyId.toInt(), authUser.user)
-        return when(result) {
-            is Success -> ResponseEntity
-                .status(HttpStatus.OK)
-                .header(
-                    "Location",
-                    "/api/lobbies/exit/${lobbyId}"
-                )
-                .body("You have successfully exited the lobby $lobbyId!")
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .header(
+                "Location",
+                "/api/lobbies/exit/${lobbyId}"
+            )
+            .body(result)//"You have successfully exited the lobby $lobbyId!"
 
-            else -> TODO()
-        }
     }
 
 
