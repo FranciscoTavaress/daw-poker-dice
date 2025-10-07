@@ -58,8 +58,8 @@ class LobbyService(
     
     private fun isUserInLobby(user: User): Boolean {
         val lobbies = repoLobby.findAll()
-        lobbies.forEach { if (it.currentPlayers.contains(user)) return true }
-        return false
+        lobbies.find {it.currentPlayers.contains(user) } ?: return false
+        return true
     }
 
     private fun isLobbyNotWaiting(lobbyId: Int): Boolean {

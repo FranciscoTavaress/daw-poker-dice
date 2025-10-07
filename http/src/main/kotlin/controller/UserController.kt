@@ -1,4 +1,4 @@
-package pt.isel.http
+package pt.isel.http.controller
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity

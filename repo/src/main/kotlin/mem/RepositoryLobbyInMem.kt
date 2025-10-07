@@ -29,6 +29,7 @@ class RepositoryLobbyInMem : RepositoryLobby {
 
         val matchSetup = MatchSetup(maxPlayers, numRounds)
         val state = LobbyState.WaitingForPlayers
+
         return Lobby(id, name, description, host, state, currPlayers, matchSetup).also {
             lobbies.add(it)
         }
@@ -37,20 +38,24 @@ class RepositoryLobbyInMem : RepositoryLobby {
     override fun joinLobby(lobbyId: Int, authUser: User): Lobby {
         val lobby = lobbies.first { it.id.value == lobbyId }
         lobby.currentPlayers.add(authUser)
-        if (lobby.currentPlayers.size == lobby.matchSetup.maxPlayers) lobby.state = LobbyState.FullLobby
-        save(lobby)
+        if (isLobbyFull(lobby))
+            lobby.state = LobbyState.FullLobby
+
         return lobby
     }
 
+
+
     override fun exitLobby(lobbyId: Int, authUser: User): Unit {
         val lobby = lobbies.find { it.id.value == lobbyId }
-        if (lobby!!.host.id == authUser.id) {
-            lobby.state = LobbyState.Closed
-            // sinalizar todos os players que o host saiu e o lobby vai ser apagado
-            //lobbies.remove(lobby)
+        if (isUserTheHost(lobby, authUser)) {
+            lobby!!.state = LobbyState.Closed//signall all players that the lobby is closed
+            //maybe remove the lobby from the list, you can have the lobby but is closed (History)
         }
-        lobby.currentPlayers.remove(authUser)
+        lobby!!.currentPlayers.remove(authUser)
     }
+
+
 
 
     override fun findById(id: Int): Lobby? {
@@ -77,4 +82,7 @@ class RepositoryLobbyInMem : RepositoryLobby {
     override fun clear() {
         lobbies.clear()
     }
+
+    private fun isLobbyFull(lobby: Lobby): Boolean = lobby.currentPlayers.size == lobby.matchSetup.maxPlayers
+    private fun isUserTheHost(lobby: Lobby?, authUser: User): Boolean = lobby!!.host.id == authUser.id
 }
