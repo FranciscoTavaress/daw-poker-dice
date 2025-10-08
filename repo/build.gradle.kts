@@ -4,7 +4,6 @@ plugins {
     kotlin("plugin.spring") version "1.9.25"
     id("org.springframework.boot") version "3.5.6"
     id("io.spring.dependency-management") version "1.1.7"
-    id("org.jlleitschuh.gradle.ktlint") version "12.1.1"
 }
 
 group = "pt.isel"
@@ -32,9 +31,9 @@ tasks.test {
     useJUnitPlatform()
 
     //JDBI
-    environment("DB_URL", "jdbc:postgresql://localhost:5432/db?user=dbuser&password=changeit")
-    dependsOn(":lesson13-agenda-repository-jdbi:dbTestsWait")
-    finalizedBy(":lesson13-agenda-repository-jdbi:dbTestsDown")
+    environment("DB_URL", "jdbc:postgresql://localhost:5432/postgres?user=postgres&password=123")
+    dependsOn(":repo:dbTestsWait")
+    finalizedBy(":repo:dbTestsDown")
 }
 kotlin {
     jvmToolchain(21)
@@ -44,12 +43,12 @@ kotlin {
 /**
  * DB related tasks
  * - To run `psql` inside the container, do
- *      docker exec -ti db-tests psql -d db -U dbuser -W
+ *      docker exec -ti db-tests psql -d db -U postgres -W(attention here)
  *   and provide it with the same password as define on `tests/Dockerfile-db-test`
  */
 
 val composeFileDir: Directory = rootProject.layout.projectDirectory
-val dockerComposePath = composeFileDir.file("lesson13-agenda-repository-jdbi/docker-compose.yml").toString()
+val dockerComposePath = composeFileDir.file("repo/docker-compose.yml").toString()
 val dockerExe =
     when (
         org.gradle.internal.os.OperatingSystem

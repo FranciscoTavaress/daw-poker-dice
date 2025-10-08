@@ -3,7 +3,6 @@ plugins {
     kotlin("plugin.spring") version "1.9.25"
     id("org.springframework.boot") version "3.5.6"
     id("io.spring.dependency-management") version "1.1.7"
-    id("org.jlleitschuh.gradle.ktlint") version "12.1.1"
 }
 
 group = "pt.isel"
@@ -46,12 +45,12 @@ kotlin {
 }
 
 tasks.bootRun {
-    environment("DB_URL", "jdbc:postgresql://localhost:5432/db?user=dbuser&password=changeit")
+    environment("DB_URL", "jdbc:postgresql://localhost:5432/postgres?user=postgres&password=123")
 }
 
 tasks.test {
     useJUnitPlatform()
-    environment("DB_URL", "jdbc:postgresql://localhost:5432/db?user=dbuser&password=changeit")
+    environment("DB_URL", "jdbc:postgresql://localhost:5432/postgres?user=postgres&password=123")
 }
 kotlin {
     jvmToolchain(21)
@@ -79,7 +78,7 @@ tasks.register<Copy>("extractUberJar") {
     from(
         zipTree(
             layout.buildDirectory
-                .file("libs/lesson12-agenda-app-$version.jar")
+                .file("libs/app-$version.jar")
                 .get()
                 .toString(),
         ),
@@ -101,7 +100,7 @@ tasks.register<Exec>("buildImagePostgres") {
         dockerImagePostgres, // Name:tag of the image to be built (e.g., "my-postgres:test")
         "-f", // Flag to specify a custom Dockerfile
         "docker/Dockerfile-postgres", // Path to the Dockerfile used to build the image
-        "../lesson13-agenda-repository-jdbi", // Build context directory containing files referenced by the Dockerfile
+        "../repo", // Build context directory containing files referenced by the Dockerfile
     )
 }
 

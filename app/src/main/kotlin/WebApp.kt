@@ -67,7 +67,7 @@ class WebApp {
         Jdbi
             .create(
                 PGSimpleDataSource().apply {
-                    setURL("jdbc:postgresql://localhost:5432/pokerdice?user=postgres&password=123")//Environment.getDbUrl())
+                    setURL(Environment.getDbUrl())
                 },
             ).configureWithAppRequirements()
 }
