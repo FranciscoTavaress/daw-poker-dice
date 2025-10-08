@@ -8,13 +8,8 @@ VALUES ('Paul Atreides', 'paul@atreides.com', 'muadib')
     RETURNING id
     )
 
--- Use the returned user ID to insert into dbo.events
-INSERT INTO dbo.events (title, description, organizer_id, selection_type)
-SELECT
-    'Arrakis Sandstorm Meeting',
-    'Discuss plans for the Fremen alliance',
-    id,
-    'SINGLE'
-FROM inserted_user;
+INSERT INTO dbo.lobby (name, description, host_id, state, max_players, num_rounds)
+VALUES ('Sporting Lobby', 'Lobby Martim', 1, 'WaitingForPlayers', 4, 3);
+
 
 COMMIT;

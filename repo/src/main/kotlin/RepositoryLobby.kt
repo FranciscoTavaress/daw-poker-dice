@@ -27,4 +27,6 @@ interface RepositoryLobby : Repository<Lobby> {
     ): Unit
 
     fun findByName(name: String): Lobby?
+
+    // fun findAllUsersInLobby()
 }

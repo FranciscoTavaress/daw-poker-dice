@@ -1,3 +1,5 @@
+DROP SCHEMA IF EXISTS dbo CASCADE;
+
 -- Create the schema dbo
 CREATE SCHEMA IF NOT EXISTS dbo;
 
@@ -10,6 +12,7 @@ CREATE TABLE dbo.users
     password_validation VARCHAR(255)        NOT NULL
 );
 
+
 create table dbo.Tokens
 (
     token_validation VARCHAR(256) primary key,
@@ -18,49 +21,17 @@ create table dbo.Tokens
     last_used_at     bigint not null
 );
 
--- Create table for events in the dbo schema
-CREATE TABLE dbo.events
+
+CREATE TABLE dbo.lobby
 (
-    id             SERIAL PRIMARY KEY,
-    title          VARCHAR(255) NOT NULL,
-    description    TEXT,
-    organizer_id   INT          NOT NULL,
-    selection_type VARCHAR(10)  NOT NULL CHECK (selection_type IN ('SINGLE', 'MULTIPLE')),
-    FOREIGN KEY (organizer_id) REFERENCES dbo.users (id)
+    id          SERIAL PRIMARY KEY,
+    name        VARCHAR(255) NOT NULL UNIQUE,
+    description TEXT,
+    host_id     INT          NOT NULL REFERENCES dbo.users (id) ON DELETE CASCADE,
+    state       VARCHAR(20)  NOT NULL CHECK (state IN ('WaitingForPlayers', 'FullLobby', 'Closed', 'OnMatch', 'MatchFinished')),
+    max_players INT          NOT NULL CHECK (max_players > 0),
+    num_rounds  INT          NOT NULL CHECK (num_rounds > 0),
+    joined_players INTEGER[]
 );
 
--- Create table for time slots in the dbo schema
-CREATE TABLE dbo.time_slots
-(
-    id                  SERIAL PRIMARY KEY,
-    start_time          TIMESTAMP NOT NULL,
-    duration_in_minutes INT       NOT NULL,
-    event_id            INT       NOT NULL,
-    FOREIGN KEY (event_id) REFERENCES dbo.events (id)
-);
 
--- Create table for single time slots in the dbo schema
-CREATE TABLE dbo.time_slot_singles
-(
-    time_slot_id INT PRIMARY KEY,
-    owner_id     INT,
-    FOREIGN KEY (time_slot_id) REFERENCES dbo.time_slots (id) ON DELETE CASCADE,
-    FOREIGN KEY (owner_id) REFERENCES dbo.users (id) ON DELETE SET NULL
-);
-
--- Create table for multiple time slots in the dbo schema
-CREATE TABLE dbo.time_slot_multiples
-(
-    time_slot_id INT PRIMARY KEY,
-    FOREIGN KEY (time_slot_id) REFERENCES dbo.time_slots (id) ON DELETE CASCADE
-);
-
--- Create table for participants (for TimeSlotMultiple) in the dbo schema
-CREATE TABLE dbo.participants
-(
-    id                    SERIAL PRIMARY KEY,
-    user_id               INT NOT NULL,
-    time_slot_multiple_id INT NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES dbo.users (id),
-    FOREIGN KEY (time_slot_multiple_id) REFERENCES dbo.time_slot_multiples (time_slot_id)
-);

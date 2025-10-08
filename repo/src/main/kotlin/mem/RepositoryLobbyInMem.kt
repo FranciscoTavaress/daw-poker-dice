@@ -49,7 +49,8 @@ class RepositoryLobbyInMem : RepositoryLobby {
     override fun exitLobby(lobbyId: Int, authUser: User): Unit {
         val lobby = lobbies.find { it.id.value == lobbyId }
         if (isUserTheHost(lobby, authUser)) {
-            lobby!!.state = LobbyState.Closed//signall all players that the lobby is closed
+            lobby!!.state = LobbyState.Closed
+            //signall all players that the lobby is closed
             //maybe remove the lobby from the list, you can have the lobby but is closed (History)
         }
         lobby!!.currentPlayers.remove(authUser)

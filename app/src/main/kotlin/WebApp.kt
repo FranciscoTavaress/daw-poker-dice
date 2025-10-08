@@ -1,5 +1,6 @@
 package pt.isel.app
 
+import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.Jdbi
 import org.postgresql.ds.PGSimpleDataSource
 import org.springframework.boot.autoconfigure.SpringBootApplication
@@ -14,7 +15,8 @@ import pt.isel.domain.token.Sha256TokenEncoder
 import pt.isel.domain.user.UsersDomainConfig
 import pt.isel.http.AuthenticatedUserArgumentResolver
 import pt.isel.http.AuthenticationInterceptor
-import pt.isel.repo.RepositoryLobby
+import pt.isel.repo.jdbi.RepositoryLobbyJdbi
+import pt.isel.repo.jdbi.RepositoryUserJdbi
 import pt.isel.repo.jdbi.configureWithAppRequirements
 import pt.isel.repo.mem.RepositoryLobbyInMem
 import pt.isel.repo.mem.RepositoryUserInMem
@@ -36,7 +38,9 @@ class PipelineConfigurer(
 }
 
 @SpringBootApplication(scanBasePackages = ["pt.isel"])
-class WebApp {
+class WebApp()  {
+//    private val handle: Handle = TODO()
+
     @Bean
     fun passwordEncoder() = BCryptPasswordEncoder()
 
@@ -47,7 +51,7 @@ class WebApp {
     fun clock(): Clock = Clock.systemUTC()
 
     @Bean
-    fun repositoryUser() = RepositoryUserInMem()
+    fun repositoryUserInMem() = RepositoryUserInMem()
 
     @Bean
     fun usersDomainConfig() =
@@ -60,7 +64,13 @@ class WebApp {
 
     // Em WebAppKt ou uma classe @Configuration
     @Bean
-    fun repositoryLobby(): RepositoryLobby = RepositoryLobbyInMem()
+    fun repositoryLobbyInMem() = RepositoryLobbyInMem()
+
+//    @Bean
+//    fun repositoryLobbyJdbi() = RepositoryLobbyJdbi(handle)
+
+//    @Bean
+//    fun repositoryUserJdbi() = RepositoryUserJdbi(handle)
 
     @Bean
     fun jdbi() =
