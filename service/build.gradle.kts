@@ -14,6 +14,7 @@ repositories {
 
 dependencies {
     api(project(":repo"))
+    api(project(":repo-jdbi"))
 
     // For dependency injection
     implementation("jakarta.inject:jakarta.inject-api:2.0.1")

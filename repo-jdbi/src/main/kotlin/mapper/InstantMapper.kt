@@ -1,4 +1,4 @@
-package pt.isel.repo.mapper
+package pt.isel.mapper
 
 import org.jdbi.v3.core.mapper.ColumnMapper
 import org.jdbi.v3.core.statement.StatementContext

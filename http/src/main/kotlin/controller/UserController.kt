@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
 import pt.isel.domain.user.AuthenticatedUser
 import pt.isel.domain.user.User
+import pt.isel.http.Uris
 import pt.isel.http.model.Problem
 import pt.isel.http.model.user.UserCreateTokenInputModel
 import pt.isel.http.model.user.UserCreateTokenOutputModel
@@ -33,7 +34,7 @@ class UserController(
     "password": "muadib"
     }'
      */
-    @PostMapping("/api/users")
+    @PostMapping(Uris.Users.CREATE)
     fun createUser(
         @RequestBody userInput: UserInput,
     ): ResponseEntity<*> {
@@ -74,7 +75,7 @@ class UserController(
     "password": "muadib"
     }'
      */
-    @PostMapping("/api/user/token")
+    @PostMapping(Uris.Users.TOKEN)
     fun token(
         @RequestBody input: UserCreateTokenInputModel,
     ): ResponseEntity<*> {
@@ -95,7 +96,7 @@ class UserController(
 
      */
 
-    @PostMapping("/api/logout")
+    @PostMapping(Uris.Users.LOGOUT)
     fun logout(user: AuthenticatedUser) {
         userService.revokeToken(user.token)
     }
@@ -110,7 +111,7 @@ class UserController(
     -H "Authorization: Bearer lCZVAG-_OZx0Fq52MllDklc706vnLjGPWaMwRXKHJTM="
 
      */
-    @GetMapping("/api/me")
+    @GetMapping(Uris.Users.HOME)
     fun userHome(userAuthenticatedUser: AuthenticatedUser): ResponseEntity<UserHomeOutputModel> =
         ResponseEntity
             .status(HttpStatus.OK)
