@@ -1,4 +1,4 @@
-package pt.isel.repo.jdbi
+package pt.isel
 
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.kotlin.mapTo
@@ -11,6 +11,7 @@ import pt.isel.domain.lobby.LobbyState
 import pt.isel.domain.match.MatchSetup
 import pt.isel.domain.user.User
 import pt.isel.repo.RepositoryLobby
+
 
 class RepositoryLobbyJdbi(
     private val handle: Handle,

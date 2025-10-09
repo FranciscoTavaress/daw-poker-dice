@@ -11,17 +11,19 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
 import pt.isel.domain.lobby.Lobby
 import pt.isel.domain.user.AuthenticatedUser
+import pt.isel.http.Uris
 import pt.isel.http.model.lobby.LobbyInput
 import pt.isel.http.model.Problem
 import pt.isel.http.model.lobby.LobbyOutput
 import pt.isel.service.*
+import java.net.URI
 
 
 @RestController
 class LobbyController(
     private val lobbyService: LobbyService
 ) {
-    @PostMapping("/api/lobbies")
+    @PostMapping(Uris.Lobby.CREATE)
     fun createLobby(
         @RequestBody lobbyInput: LobbyInput,
         authUser: AuthenticatedUser
@@ -50,7 +52,7 @@ class LobbyController(
         }
     }
 
-    @PutMapping("/api/lobbies/join/{lobbyId}")
+    @PutMapping(Uris.Lobby.JOIN)
     fun joinLobby(
         @PathVariable lobbyId: String,
         authUser: AuthenticatedUser
@@ -69,7 +71,7 @@ class LobbyController(
         }
     }
 
-    @PutMapping("/api/lobbies/exit/{lobbyId}")
+    @PutMapping(Uris.Lobby.EXIT)
     fun exitLobby(
         @PathVariable lobbyId: String,
         authUser: AuthenticatedUser
@@ -87,7 +89,7 @@ class LobbyController(
     }
 
 
-    @DeleteMapping("/api/lobbies")
+    @DeleteMapping(Uris.Lobby.DELETE)
     fun deleteAllLobbies(): ResponseEntity<*> {
         lobbyService.deleteAll()
         return ResponseEntity
@@ -99,7 +101,7 @@ class LobbyController(
     }
 
 
-    @GetMapping("/api/lobbies")
+    @GetMapping(Uris.Lobby.GET_ALL)
     fun getAllLobbies(): ResponseEntity<*> {
         return ResponseEntity
             .status(HttpStatus.OK)

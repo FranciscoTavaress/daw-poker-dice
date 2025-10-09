@@ -1,6 +1,5 @@
 package pt.isel.app
 
-import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.Jdbi
 import org.postgresql.ds.PGSimpleDataSource
 import org.springframework.boot.autoconfigure.SpringBootApplication
@@ -13,10 +12,8 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 import pt.isel.domain.token.Sha256TokenEncoder
 import pt.isel.domain.user.UsersDomainConfig
-import pt.isel.http.AuthenticatedUserArgumentResolver
-import pt.isel.http.AuthenticationInterceptor
-import pt.isel.repo.jdbi.RepositoryLobbyJdbi
-import pt.isel.repo.jdbi.RepositoryUserJdbi
+import pt.isel.http.pipeline.AuthenticatedUserArgumentResolver
+import pt.isel.http.pipeline.AuthenticationInterceptor
 import pt.isel.repo.jdbi.configureWithAppRequirements
 import pt.isel.repo.mem.RepositoryLobbyInMem
 import pt.isel.repo.mem.RepositoryUserInMem

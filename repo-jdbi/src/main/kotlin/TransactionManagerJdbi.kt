@@ -1,4 +1,4 @@
-package pt.isel.repo.jdbi
+package pt.isel
 
 import org.jdbi.v3.core.Jdbi
 import pt.isel.repo.Transaction

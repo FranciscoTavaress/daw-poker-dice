@@ -1,4 +1,4 @@
-package pt.isel.repo.jdbi
+package pt.isel
 
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.kotlin.mapTo
