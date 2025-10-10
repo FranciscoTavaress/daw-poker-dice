@@ -4,18 +4,17 @@
   <component name="GradleSettings">
     <option name="linkedExternalProjectsSettings">
       <GradleProjectSettings>
-        <option name="testRunner" value="CHOOSE_PER_TEST" />
         <option name="externalProjectPath" value="$PROJECT_DIR$" />
-        <option name="gradleHome" value="" />
-        <option name="gradleJvm" value="jbr-21" />
+        <option name="gradleJvm" value="21" />
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
-            <option value="$PROJECT_DIR$/app" />
-            <option value="$PROJECT_DIR$/domain" />
-            <option value="$PROJECT_DIR$/http" />
-            <option value="$PROJECT_DIR$/repo" />
-            <option value="$PROJECT_DIR$/service" />
+            <option value="$PROJECT_DIR$/modules/domain" />
+            <option value="$PROJECT_DIR$/modules/host" />
+            <option value="$PROJECT_DIR$/modules/http" />
+            <option value="$PROJECT_DIR$/modules/repository" />
+            <option value="$PROJECT_DIR$/modules/repository-jdbi" />
+            <option value="$PROJECT_DIR$/modules/services" />
           </set>
         </option>
       </GradleProjectSettings>
