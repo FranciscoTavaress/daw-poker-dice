@@ -2,16 +2,18 @@ package pt.isel.daw.pokerdice.domain.sketch
 
 import pt.isel.daw.pokerdice.domain.general.Description
 import pt.isel.daw.pokerdice.domain.general.Name
+import pt.isel.daw.pokerdice.domain.users.User
 import java.util.UUID
 
 class Lobby(
     val id: UUID,
     val name: Name,
     val description: Description,
+    val host: User,
+    var state: LobbyState,
+    val currentPlayers: MutableList<User>,
     val matchSettings: MatchSettings,
 ) {
-    var state : LobbyState = LobbyState.WaitingForPlayers
-        private set
 
     fun lobbyManager() {
         //TODO: implement state transitions
@@ -20,7 +22,7 @@ class Lobby(
                 state = LobbyState.ReadyToStart(matchSettings)
                 // e.g., startMatch(matchSettings) or something like that
             }
-            else ->{}
+            else -> { }
         }
     }
 
