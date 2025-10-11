@@ -1,0 +1,9 @@
+### Create a new user
+
+POST http://localhost:8180/api/user
+Content-Type: application/json
+
+{
+  "username": "values",
+  "password": "student"
+}

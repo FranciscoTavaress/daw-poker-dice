@@ -1,4 +1,4 @@
-package pt.isel.daw.pokerdice.http
+package pt.isel.daw.pokerdice.http.controller
 
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -7,11 +7,12 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
 import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
+import pt.isel.daw.pokerdice.http.Uris
 import pt.isel.daw.pokerdice.http.model.Problem
-import pt.isel.daw.pokerdice.http.model.UserCreateInputModel
-import pt.isel.daw.pokerdice.http.model.UserCreateTokenInputModel
-import pt.isel.daw.pokerdice.http.model.UserHomeOutputModel
-import pt.isel.daw.pokerdice.http.model.UserTokenCreateOutputModel
+import pt.isel.daw.pokerdice.http.model.user.UserCreateInputModel
+import pt.isel.daw.pokerdice.http.model.user.UserCreateTokenInputModel
+import pt.isel.daw.pokerdice.http.model.user.UserHomeOutputModel
+import pt.isel.daw.pokerdice.http.model.user.UserTokenCreateOutputModel
 import pt.isel.daw.pokerdice.services.TokenCreationError
 import pt.isel.daw.pokerdice.services.UserCreationError
 import pt.isel.daw.pokerdice.services.UsersService

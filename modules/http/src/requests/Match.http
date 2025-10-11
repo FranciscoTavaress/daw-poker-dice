@@ -1,0 +1,9 @@
+### Start a new Match by host
+POST http://localhost:8080/api/lobbies
+Content-Type: application/json
+Authorization: Bearer
+
+### Get Match Status
+POST http://localhost:8080/api/lobbies
+Content-Type: application/json
+Authorization: Bearer

@@ -25,6 +25,28 @@ object Uris {
         fun register(): URI = URI(CREATE)
     }
 
+
+    object Lobby {
+        const val CREATE = "$PREFIX/lobbies"
+        const val JOIN = "$PREFIX/lobbies/join/{lobbyId}"
+        const val LEAVE = "$PREFIX/lobbies/leave/{lobbyId}"
+        const val LIST = "$PREFIX/lobbies"
+        const val GET_BY_ID = "$PREFIX/lobbies/{lobbyId}"
+        const val DELETE = "$PREFIX/lobbies/{lobbyId}"
+        const val START = "$PREFIX/lobbies/start/{lobbyId}"
+
+        fun byId(lobbyId: Int): URI = UriTemplate(GET_BY_ID).expand(lobbyId)
+
+        fun join(lobbyId: Int): URI = UriTemplate(JOIN).expand(lobbyId)
+
+        fun leave(lobbyId: Int): URI = UriTemplate(LEAVE).expand(lobbyId)
+
+        fun delete(lobbyId: Int): URI = UriTemplate(DELETE).expand(lobbyId)
+
+        fun start(lobbyId: Int): URI = UriTemplate(START).expand(lobbyId)
+    }
+
+
     object Status {
         const val HOSTNAME = "$PREFIX/status/hostname"
         const val IP = "$PREFIX/status/ip"

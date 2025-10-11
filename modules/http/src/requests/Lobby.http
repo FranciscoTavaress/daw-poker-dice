@@ -1,0 +1,32 @@
+### Create Lobbie
+POST http://localhost:8080/api/lobbies
+Content-Type: application/json
+Authorization: Bearer <token>
+
+{
+  "name": "Daw Lobby",
+  "description": "Lobby for Daw class",
+  "expectedPlayers": 3,
+  "rounds": 5,
+  "ante": 10
+}
+
+### Join Lobbie
+POST http://localhost:8080/api/lobbies
+Content-Type: application/json
+Authorization: Bearer
+
+### Get Lobbie Status
+POST http://localhost:8080/api/lobbies
+Content-Type: application/json
+Authorization: Bearer
+
+### Get all Lobbies
+POST http://localhost:8080/api/lobbies
+Content-Type: application/json
+Authorization: Bearer
+
+### Leave Lobby
+POST http://localhost:8080/api/lobbies
+Content-Type: application/json
+Authorization: Bearer

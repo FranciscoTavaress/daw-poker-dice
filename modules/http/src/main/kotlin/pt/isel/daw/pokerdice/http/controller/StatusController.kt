@@ -1,7 +1,8 @@
-package pt.isel.daw.pokerdice.http
+package pt.isel.daw.pokerdice.http.controller
 
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
+import pt.isel.daw.pokerdice.http.Uris
 import java.net.InetAddress
 
 @RestController

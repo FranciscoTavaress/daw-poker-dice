@@ -12,6 +12,7 @@ dependencies {
     // To get password encode
     api("org.springframework.security:spring-security-core:6.5.5")
 
+    implementation("org.jetbrains.kotlin:kotlin-reflect")
     testImplementation(kotlin("test"))
 }
 
