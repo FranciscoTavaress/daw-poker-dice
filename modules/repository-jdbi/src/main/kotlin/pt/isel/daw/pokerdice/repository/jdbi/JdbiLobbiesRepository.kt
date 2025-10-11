@@ -23,10 +23,10 @@ class JdbiLobbiesRepository(
         TODO("Not yet implemented")
     }
 
-    override fun joinLobby(
+    override fun join(
         lobbyId: Int,
         authUser: User
-    ): Lobby {
+    ): Int {
         TODO("Not yet implemented")
     }
 
@@ -43,7 +43,7 @@ class JdbiLobbiesRepository(
     }
 
     override fun findAll(): List<Lobby> {
-        handle.createQuery()
+        TODO("Not yet implemented")
     }
 
     override fun save(entity: Lobby) {

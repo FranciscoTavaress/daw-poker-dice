@@ -34,6 +34,7 @@ class Lobby(
 
     sealed class LobbyState{
         data object WaitingForPlayers : LobbyState()
+        data object Full: LobbyState()
         data class ReadyToStart(val matchConfig: MatchSettings) : LobbyState()
         data class InMatch(val currRound: Int) : LobbyState()
         data class Terminated(val winner: Player) : LobbyState()

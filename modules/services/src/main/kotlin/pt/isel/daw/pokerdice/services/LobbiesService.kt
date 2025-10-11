@@ -4,17 +4,31 @@ import jakarta.inject.Named
 import pt.isel.daw.pokerdice.domain.game.LobbiesDomain
 import pt.isel.daw.pokerdice.domain.sketch.Lobby
 import pt.isel.daw.pokerdice.domain.users.User
+import pt.isel.daw.pokerdice.repository.LobbiesRepository
+import pt.isel.daw.pokerdice.repository.Transaction
 import pt.isel.daw.pokerdice.repository.TransactionManager
 import pt.isel.daw.pokerdice.utils.Either
+import pt.isel.daw.pokerdice.utils.failure
 import pt.isel.daw.pokerdice.utils.success
 
 sealed class LobbyCreationError {
     data object LobbyAlreadyExists : LobbyCreationError()
+    data object LobbyNameAlreadyExists : LobbyCreationError()
     data object InvalidLobbyAttributes : LobbyCreationError()
     data object InvalidLobbyDescription : LobbyCreationError()
+    data object UserAlreadyInLobby : LobbyCreationError()
 }
-
 typealias LobbyCreationResult = Either<LobbyCreationError, Int>
+
+sealed class LobbyJoinError {
+    data object UserAlreadyInLobby : LobbyJoinError()
+    data object LobbyIsFull : LobbyJoinError()
+}
+typealias LobbyJoinResult = Either<LobbyJoinError, Int>
+
+sealed class LobbyError {
+    data object LobbyNotFound : LobbyError()
+}
 
 @Named
 class LobbiesService(
@@ -29,11 +43,16 @@ class LobbiesService(
         rounds: Int,
         ante: Int,
     ): LobbyCreationResult {
-        return transactionManager.run {
-            val lobbiesRepository = it.lobbiesRepository
-            success(lobbiesRepository.createLobby(name, description, host, expectedPlayers, rounds, ante))
+        return transactionManager.run { ts ->
+            val lobbyRepo = ts.lobbiesRepository
+            when {
+                lobbyRepo.isUserInLobby(host) -> failure(LobbyCreationError.UserAlreadyInLobby)
+                lobbyRepo.checkIfNameExists(name) -> failure(LobbyCreationError.LobbyNameAlreadyExists)
+            }
+            success(lobbyRepo.createLobby(name, description, host, expectedPlayers, rounds, ante))
         }
     }
+
 
     fun getAll() : List<Lobby> {
         return transactionManager.run {
@@ -42,32 +61,33 @@ class LobbiesService(
     }
 
 
+    fun getLobby(lobbyId: Int) : Either<LobbyError, Lobby> {
+        return transactionManager.run { ts ->
+            val lobbyRepo = ts.lobbiesRepository
+            lobbyRepo.findById(lobbyId)?.let { lobby -> success(lobby) } ?: failure(LobbyError.LobbyNotFound)
+        }
+    }
 
 
+    fun join(
+        lobbyId: Int,
+        user: User
+    ): LobbyJoinResult = transactionManager.run { ts ->
+        val lobbyRepo = ts.lobbiesRepository
+        when {
+            lobbyRepo.isUserInLobby(user) -> failure(LobbyJoinError.UserAlreadyInLobby)
+            lobbyRepo.isLobbyFull(lobbyId) -> failure(LobbyJoinError.LobbyIsFull)
+            else -> success(lobbyRepo.join(lobbyId, user))
+        }
+    }
 
+    private fun LobbiesRepository.isUserInLobby(user: User): Boolean =
+        this.findAll().any { it.currentPlayers.contains(user) }
 
+    private fun LobbiesRepository.isLobbyFull(lobbyId: Int): Boolean =
+        this.findById(lobbyId)?.state == Lobby.LobbyState.Full
 
-//    private fun isUserInLobby(user: User): Boolean {
-//        return transactionManager.run {
-//            val lobbiesRepository = it.lobbiesRepository
-//            val lobbies = lobbiesRepository.findAll()
-//            lobbies.find { çit.currentPlayers.contains(user) } ?: false
-//            true
-//        }
-//    }
-//
-//    private fun isLobbyNotWaiting(lobbyId: Int): Boolean {
-//        val lobbies = repoLobby.findById(lobbyId) ?: return false
-//        return lobbies.state != LobbyState.WaitingForPlayers
-//    }
-//
-//    private fun isLobbyFull(lobbyId: Int): Boolean {
-//        val lobbies = repoLobby.findById(lobbyId) ?: return false
-//        return lobbies.state == LobbyState.FullLobby
-//    }
-//
-//    private fun checkIfNameExists(name: String) = repoLobby.findByName(name) != null
-//
-
+    private fun LobbiesRepository.checkIfNameExists(name: String) : Boolean =
+        this.findByName(name) != null
 
 }

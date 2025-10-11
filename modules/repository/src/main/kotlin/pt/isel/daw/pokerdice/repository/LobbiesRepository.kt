@@ -14,10 +14,10 @@ interface LobbiesRepository : Repository<Lobby> {
         ante: Int
     ) : Int
 
-    fun joinLobby(
+    fun join(
         lobbyId: Int,
         authUser: User
-    ) : Lobby
+    ) : Int
 
     fun exitLobby(
         lobbyId: Int,

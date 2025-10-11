@@ -5,7 +5,10 @@ interface Transaction {
 
     val lobbiesRepository: LobbiesRepository
 
+    val matchRepository: MatchRepository
+
     val gamesRepository: GamesRepository
+
 
     // other repository types
     fun rollback()
