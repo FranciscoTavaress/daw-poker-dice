@@ -1,4 +1,4 @@
-package pt.isel.daw.pokerdice.repository
+package pt.isel.daw.pokerdice.repository.game
 
 import kotlinx.datetime.Instant
 import pt.isel.daw.pokerdice.domain.users.PasswordValidationInfo

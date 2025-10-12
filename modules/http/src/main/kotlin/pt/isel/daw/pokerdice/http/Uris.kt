@@ -2,6 +2,7 @@ package pt.isel.daw.pokerdice.http
 
 import org.springframework.web.util.UriTemplate
 import java.net.URI
+import java.util.UUID
 
 object Uris {
     const val PREFIX = "/api"
@@ -17,6 +18,7 @@ object Uris {
         const val HOME = "$PREFIX/me"
 
         fun byId(id: Int): URI = UriTemplate(GET_BY_ID).expand(id)
+        fun byUuid(id: UUID): URI = UriTemplate(GET_BY_ID).expand(id)
 
         fun home(): URI = URI(HOME)
 

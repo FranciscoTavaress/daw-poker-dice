@@ -1,28 +1,29 @@
-package pt.isel.daw.pokerdice.repository
+package pt.isel.daw.pokerdice.repository.game
 
 import pt.isel.daw.pokerdice.domain.sketch.Lobby
 import pt.isel.daw.pokerdice.domain.users.User
+import pt.isel.daw.pokerdice.repository.Repository
+import java.util.UUID
 
 interface LobbiesRepository : Repository<Lobby> {
 
     fun createLobby(
         name: String,
         description: String,
-        host: User,
         expectedPlayers: Int,
         rounds: Int,
         ante: Int
-    ) : Int
+    ) : UUID
 
     fun join(
         lobbyId: Int,
         authUser: User
-    ) : Int
+    ) : UUID
 
-    fun exitLobby(
+    fun leaveLobby(
         lobbyId: Int,
         authUser: User
-    ): Unit
+    )
 
     fun findByName(name: String): Lobby?
 }

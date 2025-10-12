@@ -2,12 +2,7 @@ package pt.isel.daw.pokerdice.http.controllers
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
 import pt.isel.daw.pokerdice.http.Uris
 import pt.isel.daw.pokerdice.http.model.Problem
@@ -19,6 +14,7 @@ import pt.isel.daw.pokerdice.services.LobbyError
 import pt.isel.daw.pokerdice.services.LobbyJoinError
 import pt.isel.daw.pokerdice.utils.Failure
 import pt.isel.daw.pokerdice.utils.Success
+import java.util.UUID
 
 @RestController
 class LobbyController(
@@ -45,7 +41,7 @@ class LobbyController(
                     .status(HttpStatus.CREATED)
                     .header(
                         "Location",
-                        Uris.Users.byId(res.value).toASCIIString(),
+                        Uris.Users.byUuid(res.value).toASCIIString(),
                     ).body("Lobby created successfully")
 
             is Failure ->
@@ -64,7 +60,7 @@ class LobbyController(
         @PathVariable lobbyId: String,
         authUser: AuthenticatedUser
     ): ResponseEntity<*> {
-        val result = lobbiesService.join(lobbyId.toInt(), authUser.user)
+        val result = lobbiesService.join(lobbyId as UUID, authUser.user)
         return when (result) {
             is Success ->
                 ResponseEntity
@@ -99,7 +95,7 @@ class LobbyController(
 
 
     @GetMapping(Uris.Lobby.GET_BY_ID)
-    fun getSingleLobby(
+    fun getLobby(
         @PathVariable lobbyId: String
     ) : ResponseEntity<*> {
         val result = lobbiesService.getLobby(lobbyId.toInt())

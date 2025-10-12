@@ -3,9 +3,9 @@ package pt.isel.daw.pokerdice
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.Jdbi
 import org.postgresql.ds.PGSimpleDataSource
-import pt.isel.daw.pokerdice.repository.Transaction
-import pt.isel.daw.pokerdice.repository.TransactionManager
-import pt.isel.daw.pokerdice.repository.jdbi.JdbiTransaction
+import pt.isel.daw.pokerdice.repository.transaction.Transaction
+import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
+import pt.isel.daw.pokerdice.repository.jdbi.transaction.JdbiTransaction
 import pt.isel.daw.pokerdice.repository.jdbi.configureWithAppRequirements
 
 private val jdbi =

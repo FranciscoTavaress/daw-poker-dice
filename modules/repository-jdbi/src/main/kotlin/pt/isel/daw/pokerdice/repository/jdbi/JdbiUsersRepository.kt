@@ -8,7 +8,7 @@ import pt.isel.daw.pokerdice.domain.users.PasswordValidationInfo
 import pt.isel.daw.pokerdice.domain.users.Token
 import pt.isel.daw.pokerdice.domain.users.TokenValidationInfo
 import pt.isel.daw.pokerdice.domain.users.User
-import pt.isel.daw.pokerdice.repository.UsersRepository
+import pt.isel.daw.pokerdice.repository.game.UsersRepository
 
 class JdbiUsersRepository(
     private val handle: Handle,

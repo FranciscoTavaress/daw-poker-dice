@@ -6,7 +6,7 @@ import kotlinx.datetime.Instant
 import pt.isel.daw.pokerdice.domain.users.Token
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.domain.users.UsersDomain
-import pt.isel.daw.pokerdice.repository.TransactionManager
+import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
 import pt.isel.daw.pokerdice.utils.Either
 import pt.isel.daw.pokerdice.utils.failure
 import pt.isel.daw.pokerdice.utils.success
