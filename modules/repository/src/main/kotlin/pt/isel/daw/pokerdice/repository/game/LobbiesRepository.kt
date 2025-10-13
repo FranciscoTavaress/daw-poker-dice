@@ -17,15 +17,13 @@ interface LobbiesRepository : Repository<Lobby> {
         ante: Int
     ) : UUID
 
-    fun join(
-        lobbyId: UUID,
-        authUser: User
-    ) : UUID
 
-    fun leaveLobby(
-        lobbyId: Int,
-        authUser: User
-    )
+    fun updateLobbyState(lobbyId: UUID, state: String)
 
     fun findByName(name: String): Lobby?
+
+    fun isLobbyNameTaken(name: String) : Boolean
+
+    fun findLobbyByUUID(lobbyId: UUID) : Lobby?
+
 }

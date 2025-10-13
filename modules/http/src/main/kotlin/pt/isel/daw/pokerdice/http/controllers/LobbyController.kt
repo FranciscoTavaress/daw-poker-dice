@@ -10,8 +10,8 @@ import pt.isel.daw.pokerdice.http.model.lobby.LobbyInputModel
 import pt.isel.daw.pokerdice.http.model.lobby.LobbyOutputModel
 import pt.isel.daw.pokerdice.services.LobbiesService
 import pt.isel.daw.pokerdice.services.LobbyCreationError
-import pt.isel.daw.pokerdice.services.LobbyError
 import pt.isel.daw.pokerdice.services.LobbyJoinError
+import pt.isel.daw.pokerdice.services.LobbyLeaveError
 import pt.isel.daw.pokerdice.utils.Failure
 import pt.isel.daw.pokerdice.utils.Success
 import java.util.UUID
@@ -61,13 +61,12 @@ class LobbyController(
         }
     }
 
-    @PutMapping(Uris.Lobby.JOIN)
+    @PostMapping(Uris.Lobby.JOIN)
     fun joinLobby(
         @PathVariable lobbyId: String,
         authUser: AuthenticatedUser
     ): ResponseEntity<*> {
-        val result = lobbiesService.join(lobbyId as UUID, authUser.user)
-        return when (result) {
+        return when (val result = lobbiesService.join(UUID.fromString(lobbyId), authUser.user)) {
             is Success ->
                 ResponseEntity
                     .status(HttpStatus.OK)
@@ -77,8 +76,30 @@ class LobbyController(
                 when(result.value) {
                     LobbyJoinError.LobbyIsFull -> Problem.response(401, Problem.userAlreadyExists) // TODO()
                     LobbyJoinError.UserAlreadyInLobby -> Problem.response(401, Problem.userAlreadyExists) // TODO()
+                    LobbyJoinError.LobbyNotFound -> Problem.response(401, Problem.userAlreadyExists) // TODO()
+                    LobbyJoinError.LobbyIsNotWaiting -> Problem.response(401, Problem.userAlreadyExists) // TODO()
                 }
 
+        }
+    }
+
+
+    @PutMapping(Uris.Lobby.LEAVE)
+    fun leaveLobby(
+        @PathVariable lobbyId: String,
+        authUser: AuthenticatedUser
+    ) : ResponseEntity<*> {
+        return when(val result = lobbiesService.leaveLobby(UUID.fromString(lobbyId), authUser.user)) {
+            is Success ->
+                ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body("Successfully left lobby ${result.value}")
+
+            is Failure ->
+                when(result.value) {
+                    LobbyLeaveError.LobbyNotFound -> Problem.response(401, Problem.userAlreadyExists) // TODO()
+                    LobbyLeaveError.UserIsNotInLobby -> Problem.response(401, Problem.userAlreadyExists) // TODO()
+                }
         }
     }
 
@@ -98,8 +119,4 @@ class LobbyController(
             })
     }
 
-    @GetMapping(Uris.Lobby.LIST_PLAYERS)
-    fun getPlayersInLobby(@PathVariable lobbyId: String): ResponseEntity<*> {
-        TODO()
-    }
 }

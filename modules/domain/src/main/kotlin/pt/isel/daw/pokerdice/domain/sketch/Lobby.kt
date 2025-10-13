@@ -18,6 +18,7 @@ class Lobby(
 
     fun toDbState(): String = when (state) {
         is LobbyState.WaitingForPlayers -> "waiting"
+        is LobbyState.Full -> "full"
         is LobbyState.InMatch -> "started"
         is LobbyState.ClosedByHost -> "closed"
     }
@@ -31,6 +32,7 @@ class Lobby(
 
     sealed class LobbyState{
         data object WaitingForPlayers : LobbyState()
+        data object Full : LobbyState()
         data object InMatch : LobbyState()
         data class ClosedByHost(val hostId: Int) : LobbyState()
     }

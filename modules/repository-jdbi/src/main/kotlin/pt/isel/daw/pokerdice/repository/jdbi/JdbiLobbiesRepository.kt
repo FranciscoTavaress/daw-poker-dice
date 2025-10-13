@@ -12,6 +12,24 @@ class JdbiLobbiesRepository(
     private val handle: Handle
 ) : LobbiesRepository {
 
+
+    private val lobbySelectClause = """
+        l.id as lobby_id,
+        l.name as lobby_name,
+        l.description as lobby_description,
+        l.host_id,
+        l.expected_players,
+        l.rounds,
+        l.initial_balance,
+        l.ante,
+        l.state,
+        l.created_at,
+        l.updated_at,
+        u.id as user_id,
+        u.username,
+        u.password_validation
+    """.trimIndent()
+
     override fun createLobby(
         name: String,
         description: String,
@@ -22,7 +40,7 @@ class JdbiLobbiesRepository(
         ante: Int
     ): UUID {
         val now = System.currentTimeMillis()
-
+        val stateDb = "waiting"
         return handle.createUpdate(
             """
             INSERT INTO dbo.Lobbies (name, description, host_id, expected_players, rounds, initial_balance, ante, state, created_at, updated_at)
@@ -36,7 +54,7 @@ class JdbiLobbiesRepository(
             .bind("rounds", rounds)
             .bind("initialBalance", initialBalance)
             .bind("ante", ante)
-            .bind("state", Lobby.LobbyState.WaitingForPlayers.toString())
+            .bind("state", stateDb)
             .bind("createdAt", now)
             .bind("updatedAt", now)
             .executeAndReturnGeneratedKeys("id")
@@ -44,60 +62,76 @@ class JdbiLobbiesRepository(
             .one()
     }
 
-
-    override fun findAll(): List<Lobby> {
+    override fun findByName(name: String): Lobby? {
         return handle.createQuery(
             """
-            select
-                l.id as lobby_id,
-                l.name as lobby_name,
-                l.description as lobby_description,
-                l.host_id,
-                l.expected_players,
-                l.rounds,
-                l.initial_balance,
-                l.ante,
-                l.state,
-                l.created_at,
-                l.updated_at,
-                u.id as user_id,
-                u.username,
-                u.password_validation
+        SELECT $lobbySelectClause
+        FROM dbo.Lobbies as l
+        JOIN dbo.Users as u ON l.host_id = u.id
+        WHERE l.name = :name
+        """.trimIndent()
+        )
+            .bind("name", name)
+            .mapTo<Lobby>()
+            .singleOrNull()
+    }
+
+    override fun findAll(): List<Lobby> =
+        handle.createQuery(
+            """
+            select $lobbySelectClause            
             from dbo.Lobbies as l
             join dbo.Users as u on l.host_id = u.id
+            order by l.created_at desc
             """.trimIndent()
         )
             .mapTo<Lobby>()
             .list() as List<Lobby>
+
+
+    override fun isLobbyNameTaken(name: String): Boolean =
+        handle.createQuery(
+            """
+        select exists(
+          select 1
+          from dbo.Lobbies
+          where name = :name
+        )
+        """.trimIndent()
+        )
+            .bind("name", name)
+            .mapTo<Boolean>()
+            .first()
+
+
+    override fun findLobbyByUUID(lobbyId: UUID) : Lobby? {
+        return handle.createQuery(
+            """
+        SELECT $lobbySelectClause        
+        FROM dbo.Lobbies as l
+        JOIN dbo.Users as u ON l.host_id = u.id
+        WHERE l.id = :lobbyId
+        """.trimIndent()
+        )
+            .bind("lobbyId", lobbyId)
+            .mapTo<Lobby>()
+            .singleOrNull()
     }
 
-    override fun join(
-        lobbyId: UUID,
-        authUser: User
-    ): UUID {
-        /*
-        insertPlayer()
-        val playersInLobby = getLobbyPlayers().size
-        val expectedPlayers = getLobbyExpectedPlayers()
-
-        if(playersInLobby ==  expectedPlayers){
-            val lobby = getLobby()
-            updateLobbyStatus()
-            insertMatch()
-        }*/
-        TODO()
-    }
-
-    override fun leaveLobby(lobbyId: Int, authUser: User) {
-        TODO()//updatePlayerStatus()
-    }
-
-    override fun findByName(name: String): Lobby? {
-        TODO("Not yet implemented")
-    }
-
-    override fun findById(id: Int): Lobby? {
-        TODO("Not yet implemented")
+    override fun updateLobbyState(lobbyId: UUID, state: String) {
+        val now = System.currentTimeMillis()
+        handle.createUpdate(
+            """
+        UPDATE dbo.Lobbies
+        SET state = :state,
+            updated_at = :now
+        WHERE id = :id
+        """.trimIndent()
+        )
+            .bind("state", state)   // 'waiting' | 'full' | 'started' | 'closed'
+            .bind("now", now)
+            .bind("id", lobbyId)
+            .execute()
     }
 
     override fun save(entity: Lobby) {
@@ -109,6 +143,10 @@ class JdbiLobbiesRepository(
     }
 
     override fun clear() {
+        TODO("Not yet implemented")
+    }
+
+    override fun findById(id: Int): Lobby? {
         TODO("Not yet implemented")
     }
 

@@ -28,7 +28,7 @@ create table dbo.Lobbies
     rounds           int          not null check (rounds > 0),
     initial_balance   int          not null check (initial_balance > 0),
     ante             int          not null check (ante > 0),
-    state            VARCHAR(24)  not null check (state in ('waiting', 'started', 'closed') ),
+    state            VARCHAR(24)  not null check (state in ('waiting', 'full', 'started', 'closed') ),
     created_at       bigint       not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
     updated_at       bigint       not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000
 );

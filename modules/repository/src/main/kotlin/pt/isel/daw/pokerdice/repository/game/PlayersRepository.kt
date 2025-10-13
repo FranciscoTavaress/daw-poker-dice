@@ -7,5 +7,12 @@ import java.util.UUID
 interface PlayersRepository : Repository<Player> {
     fun createPlayer(userId: Int, lobbyId: UUID, balance: Int): UUID
 
-    fun isUserInAnyLobby(id: Int): Boolean
+    fun leaveLobby(userId: Int, lobbyId: UUID)
+
+    fun isUserInAnyLobby(userId: Int): Boolean
+
+    fun isUserInThisLobby(userId: Int, lobbyId: UUID): Boolean
+
+    fun countPlayerInLobby(lobbyId: UUID): Int
+
 }

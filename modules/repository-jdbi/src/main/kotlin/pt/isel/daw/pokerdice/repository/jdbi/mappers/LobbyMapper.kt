@@ -23,19 +23,18 @@ class LobbyMapper : RowMapper<Lobby> {
             initialBalance = rs.getInt("initial_balance")
         )
 
-        val dbState = rs.getString("state")
-        val state = when (dbState) {
+        val state = when (rs.getString("state")) {
             "waiting" -> Lobby.LobbyState.WaitingForPlayers
+            "full" -> Lobby.LobbyState.Full
             "started" -> Lobby.LobbyState.InMatch
             "closed" -> Lobby.LobbyState.ClosedByHost(rs.getInt("user_id"))
-            else -> {/*it never reaches this else */} // TODO()
+            else -> throw IllegalStateException("Unknown lobby state: ${rs.getString("state")}")
         }
 
-        val password = PasswordValidationInfo(rs.getString("password_validation"))
         val user = User(
             id = rs.getInt("user_id"),
             username = rs.getString("username"),
-            passwordValidation = password
+            passwordValidation = PasswordValidationInfo(rs.getString("password_validation"))
         )
 
         return Lobby(
@@ -43,7 +42,7 @@ class LobbyMapper : RowMapper<Lobby> {
             name = Name(rs.getString("lobby_name")),
             description = Description(rs.getString("lobby_description")),
             host = user,
-            state = state as Lobby.LobbyState,
+            state = state,
             matchSettings = matchSettings,
             createdAt = rs.getLong("created_at"),
             updatedAt = rs.getLong("updated_at")

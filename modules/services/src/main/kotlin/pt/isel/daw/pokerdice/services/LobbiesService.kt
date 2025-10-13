@@ -24,15 +24,21 @@ sealed class LobbyCreationError {
 }
 typealias LobbyCreationResult = Either<LobbyCreationError, UUID>
 
+
 sealed class LobbyJoinError {
     data object UserAlreadyInLobby : LobbyJoinError()
     data object LobbyIsFull : LobbyJoinError()
+    data object LobbyNotFound : LobbyJoinError()
+    data object LobbyIsNotWaiting : LobbyJoinError()
 }
 typealias LobbyJoinResult = Either<LobbyJoinError, UUID>
 
-sealed class LobbyError {
-    data object LobbyNotFound : LobbyError()
+
+sealed class LobbyLeaveError {
+    data object LobbyNotFound : LobbyLeaveError()
+    data object UserIsNotInLobby : LobbyLeaveError()
 }
+typealias LobbyLeaveResult = Either<LobbyLeaveError, UUID>
 
 @Named
 class LobbiesService(
@@ -52,15 +58,18 @@ class LobbiesService(
             val lobbyRepo = ts.lobbiesRepository
             val playerRepo = ts.playersRepository
 
-            when {
-                playerRepo.isUserInAnyLobby(host.id) -> failure(LobbyCreationError.UserAlreadyInLobby)
-                //lobbyRepo.checkIfNameExists(name) -> failure(LobbyCreationError.LobbyNameAlreadyExists)
-                expectedPlayers < 2 -> failure(LobbyCreationError.InvalidExpectedPlayers)
-                rounds <= 0 -> failure(LobbyCreationError.InvalidRounds)
-                ante <= 0 -> failure(LobbyCreationError.InvalidAnte)
-                initialBalance <= 0 -> failure(LobbyCreationError.InvalidInitialBalance)
-                initialBalance < ante -> failure(LobbyCreationError.InitialBalanceLessThanAnte)
+            val error = when {
+                playerRepo.isUserInAnyLobby(host.id) -> LobbyCreationError.UserAlreadyInLobby
+                lobbyRepo.isLobbyNameTaken(name) -> LobbyCreationError.LobbyNameAlreadyExists
+                expectedPlayers < 2 -> LobbyCreationError.InvalidExpectedPlayers
+                rounds <= 0 ->  LobbyCreationError.InvalidRounds
+                ante <= 0 -> LobbyCreationError.InvalidAnte
+                initialBalance <= 0 -> LobbyCreationError.InvalidInitialBalance
+                initialBalance < ante -> LobbyCreationError.InitialBalanceLessThanAnte
+                else -> null
             }
+
+            error?.let { return@run failure(it)}
 
             // criar lobby
             val lobbyId = lobbyRepo.createLobby(
@@ -80,40 +89,82 @@ class LobbiesService(
                 initialBalance
             )
 
-            success(lobbyId)
+            return@run success(lobbyId)
         }
     }
 
-//    fun join(
-//        lobbyId: UUID,
-//        user: User
-//    ): LobbyJoinResult = transactionManager.run { ts ->
-//        val lobbyRepo = ts.lobbiesRepository
-//        val playerRepo = ts.playerRepository
-//        when {
-//            playerRepo.isUserInAnyLobby(user.id) -> failure(LobbyJoinError.UserAlreadyInLobby)
-//            lobbyRepo.isLobbyFull(lobbyId) -> failure(LobbyJoinError.LobbyIsFull)
-//            else -> success(lobbyRepo.join(lobbyId, user))
-//        }
-//    }
 
     fun join(
         lobbyId: UUID,
         user: User
-    ): LobbyJoinResult {
-        TODO()
-    }
+    ) : LobbyJoinResult {
+        return transactionManager.run { ts ->
+            val lobbyRepo = ts.lobbiesRepository
+            val playerRepo = ts.playerRepository
 
-    fun getAll() : List<Lobby> {
-        return transactionManager.run {
-            it.lobbiesRepository.findAll()
+            val lobby = lobbyRepo.findLobbyByUUID(lobbyId)
+                ?: return@run failure(LobbyJoinError.LobbyNotFound)
+
+            val numOfCurrentPlayers = playerRepo.countPlayerInLobby(lobbyId)
+
+            val error = when {
+                playerRepo.isUserInAnyLobby(user.id) -> LobbyJoinError.UserAlreadyInLobby
+                lobby.state !is Lobby.LobbyState.WaitingForPlayers -> LobbyJoinError.LobbyIsNotWaiting
+                numOfCurrentPlayers >= lobby.matchSettings.maxPlayers -> LobbyJoinError.LobbyIsFull
+                else -> null
+            }
+
+            error?.let { return@run failure(it)}
+
+            val created = playerRepo.createPlayer(
+                user.id,
+                lobbyId,
+                lobby.matchSettings.initialBalance
+            )
+
+            // Atualizar o estado do lobby para "full" se atingir o máximo de jogadores
+            if(numOfCurrentPlayers + 1 == lobby.matchSettings.maxPlayers){
+                lobbyRepo.updateLobbyState(lobbyId, "full") //Lobby.LobbyState.Full
+            }
+
+            return@run success(created)
         }
     }
 
-    fun getLobby(id: Int) {
-        TODO()
+
+    fun leaveLobby(
+        lobbyId: UUID,
+        user: User
+    ) : LobbyLeaveResult {
+        return transactionManager.run { ts ->
+            val lobbyRepo = ts.lobbiesRepository
+            val playerRepo = ts.playerRepository
+
+            val lobby = lobbyRepo.findLobbyByUUID(lobbyId)
+                ?: return@run failure(LobbyLeaveError.LobbyNotFound)
+
+            if(!(playerRepo.isUserInThisLobby(user.id, lobbyId))) {
+                return@run failure(LobbyLeaveError.UserIsNotInLobby)
+            }
+
+            playerRepo.leaveLobby(user.id, lobbyId)
+
+            if(user.id == lobby.host.id) {
+                lobbyRepo.updateLobbyState(lobbyId, "closed")
+                // notificar os outros jogadores ( fazer depois )
+            } else if (lobby.state == Lobby.LobbyState.Full) {
+                lobbyRepo.updateLobbyState(lobbyId, "waiting")
+            }
+
+            return@run success(lobbyId)
+        }
     }
 
-    private fun LobbiesRepository.checkIfNameExists(name: String) : Boolean =
-        this.findByName(name) != null
+
+    fun getAll() : List<Lobby> {
+        return transactionManager.run { ts ->
+            ts.lobbiesRepository.findAll()
+        }
+    }
+
 }
