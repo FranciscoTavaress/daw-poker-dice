@@ -11,33 +11,27 @@ class Lobby(
     val description: Description,
     val host: User,
     var state: LobbyState,
-    val currentPlayers: MutableList<User>,
     val matchSettings: MatchSettings,
+    val createdAt: Long,
+    val updatedAt: Long
 ) {
 
-    fun lobbyManager() {
-        //TODO: implement state transitions
-        when(state){
-            LobbyState.WaitingForPlayers -> {
-                state = LobbyState.ReadyToStart(matchSettings)
-                // e.g., startMatch(matchSettings) or something like that
-            }
-            else -> { }
-        }
+    fun toDbState(): String = when (state) {
+        is LobbyState.WaitingForPlayers -> "waiting"
+        is LobbyState.InMatch -> "started"
+        is LobbyState.ClosedByHost -> "closed"
     }
 
     data class MatchSettings(
         val maxRounds: Int,
         val maxPlayers: Int,
-        val ante: Int
+        val ante: Int,
+        val initialBalance: Int
     )
 
     sealed class LobbyState{
         data object WaitingForPlayers : LobbyState()
-        data object Full: LobbyState()
-        data class ReadyToStart(val matchConfig: MatchSettings) : LobbyState()
-        data class InMatch(val currRound: Int) : LobbyState()
-        data class Terminated(val winner: Player) : LobbyState()
-        data class ClosedByHost(val hostId: UUID) : LobbyState()
+        data object InMatch : LobbyState()
+        data class ClosedByHost(val hostId: Int) : LobbyState()
     }
 }

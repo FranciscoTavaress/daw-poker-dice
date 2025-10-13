@@ -5,5 +5,6 @@ data class LobbyInputModel(
     val description: String,
     val expectedPlayers: Int,
     val rounds: Int,
+    val initialBalance: Int,
     val ante: Int,
 )

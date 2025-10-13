@@ -36,6 +36,7 @@ object Uris {
         const val GET_BY_ID = "$PREFIX/lobbies/{lobbyId}"
         const val DELETE = "$PREFIX/lobbies/{lobbyId}"
         const val START = "$PREFIX/lobbies/start/{lobbyId}"
+        const val LIST_PLAYERS = "$PREFIX/lobbies/{lobbyId}/players"
 
         fun byId(lobbyId: Int): URI = UriTemplate(GET_BY_ID).expand(lobbyId)
 

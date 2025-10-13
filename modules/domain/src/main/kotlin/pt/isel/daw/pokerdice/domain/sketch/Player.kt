@@ -2,30 +2,24 @@ package pt.isel.daw.pokerdice.domain.sketch
 
 import java.util.UUID
 
-class Player(
-    val playerId: UUID
+data class Player(
+    val id: UUID? = null,
+    val userId: Int,
+    val lobbyId: UUID,
+    val state: PlayerState, // 'waiting', 'playing', 'offline'
+    val balance: Int,
+    val createdAt: Long? = null,
+    val updatedAt: Long? = null,
 ) {
-    //TODO()
-    var state: PlayerState = PlayerState.RoundOver
-        private set
-
-    fun updateState() {
-        //TODO: implement state transitions
+    fun toDbState() : String = when (state) {
+        is PlayerState.WaitingInLobby -> "waiting"
+        is PlayerState.CurrentlyPlaying -> "playing"
+        is PlayerState.PlayerOffline -> "offline"
     }
 
-
     sealed class PlayerState {
-        data object WaitingForMatchStart : PlayerState()
-        data class PlayingInMatch(val roundNr: Int, val hand: Hand, val nOfRepetition: Int) : PlayerState()
-        data object MatchOver : PlayerState()
-        data object LeftMatch : PlayerState()
-
-
-        data object LeftLobby : PlayerState()
-        //ainda n usado na jdbi
-        data class WaitingForTurn(val roundNr: Int) : PlayerState()
-        data class MyTurn(val roundNr: Int, val hand: Hand, val nOfRepetition: Int) : PlayerState()
-        data class WaitingForResults(val handSet: String, val points: Int) : PlayerState()
-        data object RoundOver : PlayerState()
+        data object WaitingInLobby : PlayerState()
+        data object CurrentlyPlaying : PlayerState()
+        data object PlayerOffline : PlayerState()
     }
 }

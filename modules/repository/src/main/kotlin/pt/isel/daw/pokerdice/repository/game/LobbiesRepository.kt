@@ -10,13 +10,15 @@ interface LobbiesRepository : Repository<Lobby> {
     fun createLobby(
         name: String,
         description: String,
+        host: User,
         expectedPlayers: Int,
         rounds: Int,
+        initialBalance: Int,
         ante: Int
     ) : UUID
 
     fun join(
-        lobbyId: Int,
+        lobbyId: UUID,
         authUser: User
     ) : UUID
 

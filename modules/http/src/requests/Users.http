@@ -4,6 +4,6 @@ POST http://localhost:8180/api/users
 Content-Type: application/json
 
 {
-  "username": "values",
-  "password": "student"
+  "username": "chico",
+  "password": "metallica"
 }

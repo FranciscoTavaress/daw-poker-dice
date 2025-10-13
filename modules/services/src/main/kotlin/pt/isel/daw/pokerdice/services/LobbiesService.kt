@@ -5,11 +5,13 @@ import pt.isel.daw.pokerdice.domain.annotations.SimpleName
 import pt.isel.daw.pokerdice.domain.sketch.Lobby
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.game.LobbiesRepository
+import pt.isel.daw.pokerdice.repository.game.PlayerRepository
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
 import pt.isel.daw.pokerdice.utils.Either
 import pt.isel.daw.pokerdice.utils.failure
 import pt.isel.daw.pokerdice.utils.success
 import java.util.*
+import kotlin.run
 
 sealed class LobbyCreationError {
     data object LobbyAlreadyExists : LobbyCreationError()
@@ -17,6 +19,11 @@ sealed class LobbyCreationError {
     data object InvalidLobbyAttributes : LobbyCreationError()
     data object InvalidLobbyDescription : LobbyCreationError()
     data object UserAlreadyInLobby : LobbyCreationError()
+    data object InvalidExpectedPlayers : LobbyCreationError()
+    data object InvalidRounds : LobbyCreationError()
+    data object InvalidAnte : LobbyCreationError()
+    data object InvalidInitialBalance : LobbyCreationError()
+    data object InitialBalanceLessThanAnte : LobbyCreationError()
 }
 typealias LobbyCreationResult = Either<LobbyCreationError, UUID>
 
@@ -34,41 +41,82 @@ sealed class LobbyError {
 class LobbiesService(
     private val transactionManager: TransactionManager,
 ) {
-    fun createLobby(){
-        /**
-         * 1. O user precisa de estar autenticado.
-         * 2. verificar o input do user(regras de dominio)
-         * 3. verificar se o user não está em algum Lobbie ativo
-         * 4. caso tudo esteje bem cria se um novo lobby e cria-se um novo player.
-         * (os players estao associados ao user e ao lobbie)
-         *
-         * Repos: Lobbies + Players
-         * */
+
+    fun createLobby(
+        name: String,
+        description: String,
+        host: User,
+        expectedPlayers: Int,
+        rounds: Int,
+        initialBalance: Int,
+        ante: Int,
+    ): LobbyCreationResult {
+        return transactionManager.run { ts ->
+            val lobbyRepo = ts.lobbiesRepository
+            val playerRepo = ts.playerRepository
+
+            when {
+                playerRepo.isUserInAnyLobby(host.id) -> failure(LobbyCreationError.UserAlreadyInLobby)
+                //lobbyRepo.checkIfNameExists(name) -> failure(LobbyCreationError.LobbyNameAlreadyExists)
+                expectedPlayers < 2 -> failure(LobbyCreationError.InvalidExpectedPlayers)
+                rounds <= 0 -> failure(LobbyCreationError.InvalidRounds)
+                ante <= 0 -> failure(LobbyCreationError.InvalidAnte)
+                initialBalance <= 0 -> failure(LobbyCreationError.InvalidInitialBalance)
+                initialBalance < ante -> failure(LobbyCreationError.InitialBalanceLessThanAnte)
+            }
+
+            // criar lobby
+            val lobbyId = lobbyRepo.createLobby(
+                name,
+                description,
+                host,
+                expectedPlayers,
+                rounds,
+                initialBalance,
+                ante
+            )
+
+            // criar player
+            val playerId = playerRepo.createPlayer(
+                host.id,
+                lobbyId,
+                initialBalance
+            )
+
+            success(lobbyId)
+        }
     }
 
-    fun joinLobby(){
-        /**
-         * 1. o user precisa de estar autenticado
-         * 2. Verificar se o lobby ainda pode receber um user
-         * 3. Se sim, cria um player
-         *      3.1 - se quando entra o lobby fica cheio atualizar o lobby
-         *      3.2 - cria um novo match
-         * 4. Se não, dá erro
-         *
-         * Repos: Lobbies + Players + Match
-         * */
+//    fun join(
+//        lobbyId: UUID,
+//        user: User
+//    ): LobbyJoinResult = transactionManager.run { ts ->
+//        val lobbyRepo = ts.lobbiesRepository
+//        val playerRepo = ts.playerRepository
+//        when {
+//            playerRepo.isUserInAnyLobby(user.id) -> failure(LobbyJoinError.UserAlreadyInLobby)
+//            lobbyRepo.isLobbyFull(lobbyId) -> failure(LobbyJoinError.LobbyIsFull)
+//            else -> success(lobbyRepo.join(lobbyId, user))
+//        }
+//    }
+
+    fun join(
+        lobbyId: UUID,
+        user: User
+    ): LobbyJoinResult {
+        TODO()
     }
 
-    fun getAvailableLobbies(){
-        /**
-         * 1. Lista de todos os Lobbies visiveis
-         *    , ou seja, aqueles que não tem uma
-         *    match a decorrer e que não esteja
-         *    fechada.
-         *
-         * Repos: Lobbies
-         * */
+    fun getAll() : List<Lobby> {
+        return transactionManager.run {
+            it.lobbiesRepository.findAll()
+        }
     }
 
+    fun getLobby(id: Int) {
+        TODO()
+    }
 
+    private fun LobbiesRepository.checkIfNameExists(name: String) : Boolean =
+        this.findByName(name) != null
 }

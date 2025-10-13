@@ -7,6 +7,5 @@ data class LobbyOutputModel(
     val description: String,
     val hostName: String,
     val state: String,
-    val currentPlayers: MutableList<String>,
     val matchSetup: Lobby.MatchSettings
 )

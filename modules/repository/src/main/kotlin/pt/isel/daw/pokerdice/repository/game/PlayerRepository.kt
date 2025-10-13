@@ -8,6 +8,5 @@ interface PlayerRepository : Repository<Player> {
 
     fun createPlayer(userId: Int, lobbyId: UUID, balance: Int): UUID
 
-
     fun isUserInAnyLobby(id: Int): Boolean
 }

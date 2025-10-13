@@ -32,6 +32,7 @@ class LobbyController(
             authUser.user,
             input.expectedPlayers,
             input.rounds,
+            input.initialBalance,
             input.ante
         )
 
@@ -51,6 +52,11 @@ class LobbyController(
                     LobbyCreationError.InvalidLobbyDescription -> Problem.response(401, Problem.userAlreadyExists) // TODO()
                     LobbyCreationError.UserAlreadyInLobby -> Problem.response(401, Problem.userAlreadyExists) // TODO()
                     LobbyCreationError.LobbyNameAlreadyExists -> Problem.response(401, Problem.userAlreadyExists) // TODO()
+                    LobbyCreationError.InitialBalanceLessThanAnte -> Problem.response(401, Problem.userAlreadyExists) // TODO()
+                    LobbyCreationError.InvalidAnte -> Problem.response(401, Problem.userAlreadyExists) // TODO()
+                    LobbyCreationError.InvalidExpectedPlayers -> Problem.response(401, Problem.userAlreadyExists) // TODO()
+                    LobbyCreationError.InvalidInitialBalance -> Problem.response(401, Problem.userAlreadyExists) // TODO()
+                    LobbyCreationError.InvalidRounds -> Problem.response(401, Problem.userAlreadyExists) // TODO()
                 }
         }
     }
@@ -87,38 +93,13 @@ class LobbyController(
                     it.description.value,
                     it.host.username,
                     it.state.toString(),
-                    it.currentPlayers.map { player -> player.username }.toMutableList(),
                     it.matchSettings
                 )
             })
     }
 
-
-    @GetMapping(Uris.Lobby.GET_BY_ID)
-    fun getLobby(
-        @PathVariable lobbyId: String
-    ) : ResponseEntity<*> {
-        val result = lobbiesService.getLobby(lobbyId.toInt())
-        return when (result) {
-            is Success -> ResponseEntity
-                .status(HttpStatus.OK)
-                .body(
-                    LobbyOutputModel(
-                        result.value.name.value,
-                        result.value.description.value,
-                        result.value.host.username,
-                        result.value.state.toString(),
-                        result.value.currentPlayers.map { player -> player.username }.toMutableList(),
-                        result.value.matchSettings
-
-                    )
-                )
-
-            is Failure ->
-                when(result.value) {
-                    LobbyError.LobbyNotFound -> Problem.response(401, Problem.userAlreadyExists) // TODO()
-                }
-        }
+    @GetMapping(Uris.Lobby.LIST_PLAYERS)
+    fun getPlayersInLobby(@PathVariable lobbyId: String): ResponseEntity<*> {
+        TODO()
     }
-
 }

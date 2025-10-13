@@ -8,9 +8,7 @@ import pt.isel.daw.pokerdice.repository.game.UsersRepository
 
 interface Transaction {
 
-
     val gamesRepository: GamesRepository//remover no fim
-
 
     val usersRepository: UsersRepository
 

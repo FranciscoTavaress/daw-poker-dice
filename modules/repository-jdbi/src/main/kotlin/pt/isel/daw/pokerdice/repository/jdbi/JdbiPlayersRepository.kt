@@ -13,13 +13,13 @@ class JdbiPlayersRepository(
 
         return handle.createUpdate(
             """
-            INSERT INTO Lobbies (user_id, lobby_id, state, balance,created_at, updated_at)
+            INSERT INTO dbo.Players (user_id, lobby_id, state, balance,created_at, updated_at)
             VALUES (:user_id, :lobby_id, :state, :balance, :created_at, :updated_at)
             """.trimIndent()
         )
             .bind("user_id", userId)
             .bind("lobby_id", lobbyId)
-            .bind("state", Player.PlayerState.WaitingForMatchStart)
+            .bind("state", "waiting")
             .bind("balance", balance)
             .bind("createdAt", now)
             .bind("updatedAt", now)
