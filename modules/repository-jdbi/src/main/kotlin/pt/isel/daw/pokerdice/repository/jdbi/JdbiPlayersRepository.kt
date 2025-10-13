@@ -2,12 +2,12 @@ package pt.isel.daw.pokerdice.repository.jdbi
 
 import org.jdbi.v3.core.Handle
 import pt.isel.daw.pokerdice.domain.sketch.Player
-import pt.isel.daw.pokerdice.repository.game.PlayerRepository
+import pt.isel.daw.pokerdice.repository.game.PlayersRepository
 import java.util.*
 
 class JdbiPlayersRepository(
     private val handle: Handle
-): PlayerRepository {
+): PlayersRepository {
     override fun createPlayer(userId: Int, lobbyId: UUID, balance: Int): UUID {
         val now = System.currentTimeMillis()
 

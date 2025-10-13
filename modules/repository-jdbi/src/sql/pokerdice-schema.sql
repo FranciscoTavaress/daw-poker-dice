@@ -44,3 +44,28 @@ create table dbo.Players
     updated_at bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
     unique (user_id, lobby_id)
 );
+
+create table dbo.PlayersHands
+(
+  hand ,
+  player_id,
+  round_id,
+  nOfTry
+);
+
+
+create table dbo.Round
+(
+    id,
+    match_id,
+    winner
+);
+
+create table dbo.Match
+(
+    id,
+    lobby_id,
+    players_sequence,
+    starter,
+    turn
+)

@@ -39,11 +39,7 @@ class LobbyArgumentResolver(
         return lobbyService.getLobby(lobbyId.toInt())
     }
 
-
-
     companion object {
         const val PATH_VARIABLE_NAME = "lobbyId"
     }
-
-
 }

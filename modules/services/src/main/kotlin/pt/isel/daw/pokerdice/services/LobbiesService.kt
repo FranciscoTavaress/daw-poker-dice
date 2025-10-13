@@ -1,17 +1,14 @@
 package pt.isel.daw.pokerdice.services
 
 import jakarta.inject.Named
-import pt.isel.daw.pokerdice.domain.annotations.SimpleName
 import pt.isel.daw.pokerdice.domain.sketch.Lobby
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.game.LobbiesRepository
-import pt.isel.daw.pokerdice.repository.game.PlayerRepository
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
 import pt.isel.daw.pokerdice.utils.Either
 import pt.isel.daw.pokerdice.utils.failure
 import pt.isel.daw.pokerdice.utils.success
 import java.util.*
-import kotlin.run
 
 sealed class LobbyCreationError {
     data object LobbyAlreadyExists : LobbyCreationError()
@@ -53,7 +50,7 @@ class LobbiesService(
     ): LobbyCreationResult {
         return transactionManager.run { ts ->
             val lobbyRepo = ts.lobbiesRepository
-            val playerRepo = ts.playerRepository
+            val playerRepo = ts.playersRepository
 
             when {
                 playerRepo.isUserInAnyLobby(host.id) -> failure(LobbyCreationError.UserAlreadyInLobby)

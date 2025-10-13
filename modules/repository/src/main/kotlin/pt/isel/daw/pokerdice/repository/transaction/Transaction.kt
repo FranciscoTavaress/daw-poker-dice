@@ -1,14 +1,11 @@
 package pt.isel.daw.pokerdice.repository.transaction
 
 import pt.isel.daw.pokerdice.repository.GamesRepository
-import pt.isel.daw.pokerdice.repository.game.LobbiesRepository
-import pt.isel.daw.pokerdice.repository.game.MatchRepository
-import pt.isel.daw.pokerdice.repository.game.PlayerRepository
-import pt.isel.daw.pokerdice.repository.game.UsersRepository
+import pt.isel.daw.pokerdice.repository.game.*
 
 interface Transaction {
 
-    val gamesRepository: GamesRepository//remover no fim
+    val gamesRepository: GamesRepository // to remove
 
     val usersRepository: UsersRepository
 
@@ -16,7 +13,9 @@ interface Transaction {
 
     val matchRepository: MatchRepository
 
-    val playerRepository: PlayerRepository
+    val playersRepository: PlayersRepository
+
+    val playersHandsRepository : PlayersHandsRepository
 
 
     // other repository types

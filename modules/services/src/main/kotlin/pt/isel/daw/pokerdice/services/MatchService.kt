@@ -1,52 +1,77 @@
 package pt.isel.daw.pokerdice.services
 
+import pt.isel.daw.pokerdice.domain.game.Hand
+import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
+import pt.isel.daw.pokerdice.utils.failure
+import pt.isel.daw.pokerdice.utils.success
+import java.util.*
 
 class MatchService(
     private val transactionManager: TransactionManager
 ) {
-    fun getMatch(){
-        /**
-         * 1. Verificar se a Match pedida está a decorrer ou se já terminou
-         * 2. Se está a decorrer:
-         *      2.1 - Response:
-         *              * curr( rounds, turn(player,noftries) , dicefaces, hishesthand(player - hand- points) )
-         *              * roundPlays(player- hand - points)
-         *              * allRounds(winner(player - hand - points))
-         *              * ranking[se empatados partilham o numeor]
- *              2.2 - backend:
-         *              Match:
-         *              Plays:
-         *
-         * 3. Se já terminou:
-         *     3.1 - Response:
-         *              * name
-         *              * description
-         *              * Rounds - Winner(hand, player)
-         *              * ante
-         *              * rank [u3, u1(host), u2...]
-         *
-         * */
+    private val nOfDices = 6
+    private val maxNumberOfTries = 3
+
+    fun startMatch(user: User, lobbyId: UUID): MatchCreationResult {
+        return transactionManager.run { ts ->
+            val lobbiesRepo = ts.lobbiesRepository
+            val matchRepo = ts.matchRepository
+            val playersRepo = ts.playersRepository
+            when {
+                !lobbiesRepo.find(lobbyId) -> failure()
+                !lobbiesRepo.isHost(user.id) -> failure()
+                !lobbiesRepo.isReadyToStart(lobbyId) -> failure()
+            }
+            val newMatch = matchRepo.createMatch(lobbyId)
+            playersRepo.updateWaitingPlayersStatus(lobbyId, state = "Playing")
+            success(newMatch)
+        }
+    }
+
+    fun play(holdDices: List<Int>, matchId: UUID, user: User): MatchPlayResult {
+        return transactionManager.run { ts ->
+            val matchRepo = ts.matchRepository
+            val playersRepo = ts.playersRepository
+            val playersHandRepo = ts.playersHandsRepository
+            val playerId = playersRepo.getPlayer(user.id)
+            when {
+                holdDices.isNotValid() -> failure()
+                matchRepo.doesNotExists(matchId) -> failure()
+                matchRepo.getState() != "playing" -> failure() // TODO()
+                matchRepo.isNotPlayerTurn(playerId) -> failure()
+            }
+            if (holdDices.size < nOfDices) { // else hold All Dices
+                val diceToRoll = (0..<nOfDices).filter { it !in holdDices }
+                val newFaces = roll(diceToRoll)
+                if (holdDices.isNotEmpty()) { // else rolled all dices
+                    val lastHand = playersHandRepo.getLastHand(matchId)
+                    newFaces.mapIndexed{idx, face -> if (face=='_') lastHand[idx] else face}
+                }
+                playersHandRepo.insertHand(newFaces, matchId, playerId)
+            }
+            val lastPlay = playersHandRepo.getLast(playerId,matchId)
+            if (holdDices.size == nOfDices || lastPlay.nOfTry == maxNumberOfTries) {
+                matchRepo.updateMatch()
+            }
+            // hold all dices or played three times
+            // update turn && update round
+            // create rounds & update balance
+        }
+    }
+
+    fun completeRound() {
         TODO()
     }
 
-    fun play(){
-        /**
-         * Passo a info de nada se for primeria jogada
-         * senao so dos dados que quiser manter
-         * se der hold de todos passa o proximo turn
-         * */
 
-        //logica end
+    private fun roll(diceToRoll: List<Int>)=
+        (0..<nOfDices).map { if (it in diceToRoll) Hand.newFace else '_' }.joinToString()
 
-        /**
-         * se nao for a turn do user -> buraco
-         * se for a turn e://o  turn tambem é calculado aqui ou usa o repo turn(plays)
-         *      -primeira jogada n recebe body e rolla todos e devolve:
-         *      -outras jogadas e vai aumentar o contador de jogadas
-         *              -dice o nr da tentativa e a mao vencedora com pontos e o user
- *
-         * */
-        TODO()
+
+    private fun List<Int>.isNotValid(): Boolean {
+        val verifyNumbersLessThanZero = this.find { it < 0 }
+        // TODO()
     }
+
 }
