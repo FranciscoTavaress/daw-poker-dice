@@ -32,5 +32,7 @@ class Problem(type: String) {
         val lobbyNotFound = Problem("lobby-not-found")
         val lobbyIsNotWaiting = Problem("lobby-is-not-waiting")
         val userIsNotInLobby = Problem("user-is-not-in-lobby")
+
     }
+
 }

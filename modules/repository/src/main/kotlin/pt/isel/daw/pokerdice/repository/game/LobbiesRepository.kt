@@ -2,10 +2,9 @@ package pt.isel.daw.pokerdice.repository.game
 
 import pt.isel.daw.pokerdice.domain.sketch.Lobby
 import pt.isel.daw.pokerdice.domain.users.User
-import pt.isel.daw.pokerdice.repository.Repository
 import java.util.UUID
 
-interface LobbiesRepository : Repository<Lobby> {
+interface LobbiesRepository  {
 
     fun createLobby(
         name: String,
@@ -25,4 +24,6 @@ interface LobbiesRepository : Repository<Lobby> {
     fun isLobbyNameTaken(name: String) : Boolean
 
     fun findLobbyByUUID(lobbyId: UUID) : Lobby?
+
+    fun findAll() : List<Lobby>
 }

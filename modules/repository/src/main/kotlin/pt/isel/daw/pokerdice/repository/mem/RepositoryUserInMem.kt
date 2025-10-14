@@ -1,23 +1,28 @@
-package pt.isel.repo.mem
+package pt.isel.daw.pokerdice.repository.mem
 
-import pt.isel.domain.PasswordValidationInfo
-import pt.isel.domain.token.Token
-import pt.isel.domain.token.TokenValidationInfo
-import pt.isel.domain.user.User
-import pt.isel.repo.RepositoryUser
-import java.time.Instant
+import pt.isel.daw.pokerdice.domain.users.PasswordValidationInfo
+import pt.isel.daw.pokerdice.domain.users.Token
+import pt.isel.daw.pokerdice.domain.users.TokenValidationInfo
+import pt.isel.daw.pokerdice.domain.users.User
+import pt.isel.daw.pokerdice.repository.game.UsersRepository
 
-class RepositoryUserInMem : RepositoryUser {
+
+class RepositoryUserInMem : UsersRepository {
     private val users = mutableListOf<User>()
     private val tokens = mutableListOf<Token>()
 
-    override fun createUser(
-        name: String,
-        email: String,
+    override fun storeUser(
+        username: String,
         passwordValidation: PasswordValidationInfo,
-    ): User = User(users.size, name, email, passwordValidation).also { users.add(it) }
+    ): Int
+        {
+            val user = User(users.size, username, passwordValidation).also { users.add(it) }
+            return user.id
+        }
 
-    override fun findByEmail(email: String): User? = users.firstOrNull { it.email == email }
+    override fun getUserByUsername(username: String): User? {
+        return users.firstOrNull { it.username == username }
+    }
 
     override fun getTokenByTokenValidationInfo(tokenValidationInfo: TokenValidationInfo): Pair<User, Token>? =
         tokens.firstOrNull { it.tokenValidationInfo == tokenValidationInfo }?.let {
@@ -25,6 +30,10 @@ class RepositoryUserInMem : RepositoryUser {
             requireNotNull(user)
             user to it
         }
+
+    override fun isUserStoredByUsername(username: String): Boolean {
+        return users.any { it.username.equals(username, ignoreCase = true) }
+    }
 
     override fun createToken(
         token: Token,
@@ -42,10 +51,7 @@ class RepositoryUserInMem : RepositoryUser {
         tokens.add(token)
     }
 
-    override fun updateTokenLastUsed(
-        token: Token,
-        now: Instant,
-    ) {
+    override fun updateTokenLastUsed(token: Token, now: kotlinx.datetime.Instant) {
         tokens.removeIf { it.tokenValidationInfo == token.tokenValidationInfo }
         tokens.add(token)
     }
@@ -56,21 +62,6 @@ class RepositoryUserInMem : RepositoryUser {
         return count
     }
 
-    override fun findById(id: Int): User? = users.firstOrNull { it.id == id }
+     private fun findById(id: Int): User? = users.firstOrNull { it.id == id }
 
-    override fun findAll(): List<User> = users.toList()
-
-    override fun save(entity: User) {
-        users.removeIf { it.id == entity.id }
-        users.add(entity)
-    }
-
-    override fun deleteById(id: Int) {
-        users.removeIf { it.id == id }
-    }
-
-    override fun clear() {
-        tokens.clear()
-        users.clear()
-    }
 }

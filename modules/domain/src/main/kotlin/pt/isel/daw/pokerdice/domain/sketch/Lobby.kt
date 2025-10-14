@@ -12,8 +12,8 @@ class Lobby(
     val host: User,
     var state: LobbyState,
     val matchSettings: MatchSettings,
-    val createdAt: Long,
-    val updatedAt: Long
+    var createdAt: Long,
+    var updatedAt: Long
 ) {
 
     fun toDbState(): String = when (state) {

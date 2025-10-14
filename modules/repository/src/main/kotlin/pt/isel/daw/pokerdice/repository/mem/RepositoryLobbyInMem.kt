@@ -10,56 +10,6 @@ import java.util.*
 
 class RepositoryLobbyInMem : LobbiesRepository {
     private val lobbies = mutableListOf<Lobby>()
-    private var idCounter = 0
-
-    override fun createLobby(
-        name: String,
-        description: String,
-        host: User,
-        maxPlayers: Int,
-        numRounds: Int
-    ): Lobby {
-        val id = Id(idCounter++)
-        val name = Name(name)
-        val description = Description(description)
-
-        val currPlayers = mutableListOf<User>()
-        currPlayers.add(host)
-
-        val matchSetup = MatchSetup(maxPlayers, numRounds)
-        val state = Lobby.LobbyState.WaitingForPlayers
-
-        return Lobby(id, name, description, host, state, currPlayers, matchSetup).also {
-            lobbies.add(it)
-        }
-    }
-
-    override fun joinLobby(lobbyId: Int, authUser: User): Lobby {
-        val lobby = lobbies.first { it.id.value == lobbyId }
-        lobby.currentPlayers.add(authUser)
-        if (isLobbyFull(lobby))
-            lobby.state = Lobby.LobbyState.FullLobby
-
-        return lobby
-    }
-
-
-
-    override fun exitLobby(lobbyId: Int, authUser: User): Unit {
-        val lobby = lobbies.find { it.id.value == lobbyId }
-        if (isUserTheHost(lobby, authUser)) {
-            lobby!!.state = Lobby.LobbyState.Closed//signall all players that the lobby is closed
-            //maybe remove the lobby from the list, you can have the lobby but is closed (History)
-        }
-        lobby!!.currentPlayers.remove(authUser)
-    }
-
-
-
-
-    override fun findById(id: Int): Lobby? {
-        return lobbies.find { it.id.value == id }
-    }
 
     override fun createLobby(
         name: String,
@@ -70,42 +20,54 @@ class RepositoryLobbyInMem : LobbiesRepository {
         initialBalance: Int,
         ante: Int
     ): UUID {
-        TODO("Not yet implemented")
+        val uuid = UUID.randomUUID()
+        val lobby = Lobby(
+            id = uuid,
+            name = Name(name),
+            description = Description(description),
+            host = host,
+            state = Lobby.LobbyState.WaitingForPlayers, // ou outro estado inicial que tiveres definido
+            matchSettings = Lobby.MatchSettings(expectedPlayers, rounds, initialBalance, ante),
+            createdAt = System.currentTimeMillis(),
+            updatedAt = System.currentTimeMillis()
+        )
+        lobbies.add(lobby)
+        return uuid
     }
 
+
     override fun updateLobbyState(lobbyId: UUID, state: String) {
-        TODO("Not yet implemented")
+        val lobby = lobbies.find { it.id == lobbyId }
+            ?: throw NoSuchElementException("Lobby com id $lobbyId não encontrado.")
+
+        val newState = when (state.lowercase()) {
+            "waiting" -> Lobby.LobbyState.WaitingForPlayers
+            "full" -> Lobby.LobbyState.Full
+            "started" -> Lobby.LobbyState.InMatch
+            "closed" -> Lobby.LobbyState.ClosedByHost(lobby.host.id)
+            else -> throw IllegalArgumentException("Estado inválido: $state")
+        }
+
+        lobby.state = newState
+        lobby.updatedAt = System.currentTimeMillis()
     }
+
+
+
+    override fun isLobbyNameTaken(name: String): Boolean {
+        return lobbies.any { it.name.value == name }
+    }
+
+
+    override fun findLobbyByUUID(lobbyId: UUID): Lobby? {
+        return lobbies.find { it.id == lobbyId }
+    }
+
+    override fun findAll(): List<Lobby> = lobbies.toList()
+
 
     override fun findByName(name: String): Lobby? {
         return lobbies.find { it.name.value == name }
     }
 
-    override fun isLobbyNameTaken(name: String): Boolean {
-        TODO("Not yet implemented")
-    }
-
-    override fun findLobbyByUUID(lobbyId: UUID): Lobby? {
-        TODO("Not yet implemented")
-    }
-
-    override fun findAll(): List<Lobby> {
-        return lobbies.toList()
-    }
-
-    override fun save(entity: Lobby) {
-        lobbies.removeIf { it.id == entity.id }
-        lobbies.add(entity)
-    }
-
-    override fun deleteById(id: Int) {
-        TODO("Not yet implemented")
-    }
-
-    override fun clear() {
-        lobbies.clear()
-    }
-
-    private fun isLobbyFull(lobby: Lobby): Boolean = lobby.currentPlayers.size == lobby.matchSetup.maxPlayers
-    private fun isUserTheHost(lobby: Lobby?, authUser: User): Boolean = lobby!!.host.id == authUser.id
 }

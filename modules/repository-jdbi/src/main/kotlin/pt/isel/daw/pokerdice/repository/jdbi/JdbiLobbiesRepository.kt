@@ -11,8 +11,6 @@ import java.util.UUID
 class JdbiLobbiesRepository(
     private val handle: Handle
 ) : LobbiesRepository {
-
-
     private val lobbySelectClause = """
         l.id as lobby_id,
         l.name as lobby_name,
@@ -76,7 +74,7 @@ class JdbiLobbiesRepository(
             .singleOrNull()
     }
 
-    override fun findAll(): List<Lobby> =
+     override fun findAll(): List<Lobby> =
         handle.createQuery(
             """
             select $lobbySelectClause            
@@ -132,22 +130,6 @@ class JdbiLobbiesRepository(
             .bind("now", now)
             .bind("id", lobbyId)
             .execute()
-    }
-
-    override fun save(entity: Lobby) {
-        TODO("Not yet implemented")
-    }
-
-    override fun deleteById(id: Int) {
-        TODO("Not yet implemented")
-    }
-
-    override fun clear() {
-        TODO("Not yet implemented")
-    }
-
-    override fun findById(id: Int): Lobby? {
-        TODO("Not yet implemented")
     }
 
 }

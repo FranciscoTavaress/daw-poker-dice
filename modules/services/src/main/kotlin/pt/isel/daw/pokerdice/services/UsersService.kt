@@ -41,7 +41,6 @@ class UsersService(
         if (!usersDomain.isSafePassword(password)) {
             return failure(UserCreationError.InsecurePassword)
         }
-
         val passwordValidationInfo = usersDomain.createPasswordValidationInformation(password)
 
         return transactionManager.run {
@@ -49,7 +48,7 @@ class UsersService(
             if (usersRepository.isUserStoredByUsername(username)) {
                 failure(UserCreationError.UserAlreadyExists)
             } else {
-                val id = usersRepository.storeUser(username, passwordValidationInfo)
+                val id = usersRepository.storeUser(username, passwordValidationInfo).id
                 success(id)
             }
         }

@@ -93,23 +93,4 @@ class JdbiPlayersRepository(
             .one()
 
 
-    override fun findById(id: Int): Player? {
-        TODO("Not yet implemented")
-    }
-
-    override fun findAll(): List<Player> {
-        TODO("Not yet implemented")
-    }
-
-    override fun save(entity: Player) {
-        TODO("Not yet implemented")
-    }
-
-    override fun deleteById(id: Int) {
-        TODO("Not yet implemented")
-    }
-
-    override fun clear() {
-        TODO("Not yet implemented")
-    }
 }
