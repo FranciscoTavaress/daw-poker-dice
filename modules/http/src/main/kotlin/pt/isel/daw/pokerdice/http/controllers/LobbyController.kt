@@ -35,7 +35,6 @@ class LobbyController(
             input.initialBalance,
             input.ante
         )
-
         return when (res) {
             is Success ->
                 ResponseEntity
@@ -44,19 +43,18 @@ class LobbyController(
                         "Location",
                         Uris.Users.byUuid(res.value).toASCIIString(),
                     ).body("Lobby created successfully")
-
             is Failure ->
                 when (res.value) {
-                    LobbyCreationError.InvalidLobbyAttributes -> Problem.response(401, Problem.userAlreadyExists) // TODO()
-                    LobbyCreationError.LobbyAlreadyExists -> Problem.response(401, Problem.userAlreadyExists) // TODO()
-                    LobbyCreationError.InvalidLobbyDescription -> Problem.response(401, Problem.userAlreadyExists) // TODO()
-                    LobbyCreationError.UserAlreadyInLobby -> Problem.response(401, Problem.userAlreadyExists) // TODO()
-                    LobbyCreationError.LobbyNameAlreadyExists -> Problem.response(401, Problem.userAlreadyExists) // TODO()
-                    LobbyCreationError.InitialBalanceLessThanAnte -> Problem.response(401, Problem.userAlreadyExists) // TODO()
-                    LobbyCreationError.InvalidAnte -> Problem.response(401, Problem.userAlreadyExists) // TODO()
-                    LobbyCreationError.InvalidExpectedPlayers -> Problem.response(401, Problem.userAlreadyExists) // TODO()
-                    LobbyCreationError.InvalidInitialBalance -> Problem.response(401, Problem.userAlreadyExists) // TODO()
-                    LobbyCreationError.InvalidRounds -> Problem.response(401, Problem.userAlreadyExists) // TODO()
+                    LobbyCreationError.InvalidLobbyAttributes -> Problem.response(401, Problem.userAlreadyExists)
+                    LobbyCreationError.LobbyAlreadyExists -> Problem.response(400, Problem.lobbyAlreadyExists)
+                    LobbyCreationError.InvalidLobbyDescription -> Problem.response(400, Problem.invalidLobbyDescription)
+                    LobbyCreationError.UserAlreadyInLobby -> Problem.response(400, Problem.userAlreadyInLobby)
+                    LobbyCreationError.LobbyNameAlreadyExists -> Problem.response(400, Problem.lobbyNameAlreadyExists)
+                    LobbyCreationError.InitialBalanceLessThanAnte -> Problem.response(400, Problem.initialAnteLessThanAnt)
+                    LobbyCreationError.InvalidAnte -> Problem.response(400, Problem.invalidAnte)
+                    LobbyCreationError.InvalidExpectedPlayers -> Problem.response(400, Problem.invalidExpectedPlayers)
+                    LobbyCreationError.InvalidInitialBalance -> Problem.response(400, Problem.invalidInitialBalance)
+                    LobbyCreationError.InvalidRounds -> Problem.response(400, Problem.invalidRounds)
                 }
         }
     }
@@ -71,15 +69,13 @@ class LobbyController(
                 ResponseEntity
                     .status(HttpStatus.OK)
                     .body("Successfully joined lobby ${result.value}")
-
             is Failure ->
                 when(result.value) {
-                    LobbyJoinError.LobbyIsFull -> Problem.response(401, Problem.userAlreadyExists) // TODO()
-                    LobbyJoinError.UserAlreadyInLobby -> Problem.response(401, Problem.userAlreadyExists) // TODO()
-                    LobbyJoinError.LobbyNotFound -> Problem.response(401, Problem.userAlreadyExists) // TODO()
-                    LobbyJoinError.LobbyIsNotWaiting -> Problem.response(401, Problem.userAlreadyExists) // TODO()
+                    LobbyJoinError.LobbyIsFull -> Problem.response(400, Problem.lobbyIsFull)
+                    LobbyJoinError.UserAlreadyInLobby -> Problem.response(400, Problem.userAlreadyInLobby)
+                    LobbyJoinError.LobbyNotFound -> Problem.response(400, Problem.lobbyNotFound)
+                    LobbyJoinError.LobbyIsNotWaiting -> Problem.response(400, Problem.lobbyIsNotWaiting)
                 }
-
         }
     }
 
@@ -97,8 +93,8 @@ class LobbyController(
 
             is Failure ->
                 when(result.value) {
-                    LobbyLeaveError.LobbyNotFound -> Problem.response(401, Problem.userAlreadyExists) // TODO()
-                    LobbyLeaveError.UserIsNotInLobby -> Problem.response(401, Problem.userAlreadyExists) // TODO()
+                    LobbyLeaveError.LobbyNotFound -> Problem.response(401, Problem.lobbyNotFound)
+                    LobbyLeaveError.UserIsNotInLobby -> Problem.response(401, Problem.userIsNotInLobby)
                 }
         }
     }

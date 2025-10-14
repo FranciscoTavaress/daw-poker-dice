@@ -25,5 +25,4 @@ interface LobbiesRepository : Repository<Lobby> {
     fun isLobbyNameTaken(name: String) : Boolean
 
     fun findLobbyByUUID(lobbyId: UUID) : Lobby?
-
 }

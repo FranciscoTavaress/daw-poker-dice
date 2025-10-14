@@ -100,7 +100,7 @@ class LobbiesService(
     ) : LobbyJoinResult {
         return transactionManager.run { ts ->
             val lobbyRepo = ts.lobbiesRepository
-            val playerRepo = ts.playerRepository
+            val playerRepo = ts.playersRepository
 
             val lobby = lobbyRepo.findLobbyByUUID(lobbyId)
                 ?: return@run failure(LobbyJoinError.LobbyNotFound)
@@ -138,7 +138,7 @@ class LobbiesService(
     ) : LobbyLeaveResult {
         return transactionManager.run { ts ->
             val lobbyRepo = ts.lobbiesRepository
-            val playerRepo = ts.playerRepository
+            val playerRepo = ts.playersRepository
 
             val lobby = lobbyRepo.findLobbyByUUID(lobbyId)
                 ?: return@run failure(LobbyLeaveError.LobbyNotFound)
