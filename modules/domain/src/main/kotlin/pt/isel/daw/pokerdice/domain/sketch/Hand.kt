@@ -7,7 +7,7 @@ class Hand(
 ) {
     var diceHand =(1..nrOfDices).associateWith{ PokerDice() }
         private set
-
+/*
     fun reroll(toRoll: IntArray = intArrayOf(nrOfDices)) {
         toRoll
             .distinct()
@@ -20,5 +20,5 @@ class Hand(
 
     val handSet: String
         get() = diceHand.values.joinToString(" ") { "${it.face.symbol}" }
-
+*/
 }

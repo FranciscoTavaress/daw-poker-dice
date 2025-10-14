@@ -39,6 +39,7 @@ create table dbo.Players
     user_id    int not null references dbo.Users (id),
     lobby_id   UUID not null references dbo.Lobbies (id),
     state      VARCHAR(24) not null check ( state in ('waiting', 'playing', 'offline') ),
+    game_state VARCHAR(24) not null check ( game_state in ('active', 'folded', 'all-in', 'out') ),
     balance    int         not null check (balance >= 0),
     created_at bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
     updated_at bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
@@ -58,8 +59,19 @@ create table dbo.Round
 (
     id,
     match_id,
-    winner
+    --winner
 );
+
+
+create table dbo.Ranking
+(
+    id,
+    round_id,
+    playier_id,
+    position,
+
+);
+
 
 create table dbo.Match
 (

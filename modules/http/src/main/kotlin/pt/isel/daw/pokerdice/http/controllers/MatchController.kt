@@ -1,6 +1,6 @@
 package pt.isel.daw.pokerdice.http.controllers
 
-import pt.isel.daw.pokerdice.services.MatchService
+import pt.isel.daw.pokerdice.services.match.MatchService
 
 
 class MatchController(
