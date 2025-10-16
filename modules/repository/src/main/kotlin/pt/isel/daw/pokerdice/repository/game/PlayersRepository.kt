@@ -13,4 +13,6 @@ interface PlayersRepository {
     fun isUserInThisLobby(userId: Int, lobbyId: UUID): Boolean
 
     fun countPlayerInLobby(lobbyId: UUID): Int
+
+    fun markPlayersAsPlaying(lobbyId: UUID)
 }

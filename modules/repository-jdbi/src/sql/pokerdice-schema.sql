@@ -39,7 +39,7 @@ create table dbo.Players
     user_id    int not null references dbo.Users (id),
     lobby_id   UUID not null references dbo.Lobbies (id),
     state      VARCHAR(24) not null check ( state in ('waiting', 'playing', 'offline') ),
-    game_state VARCHAR(24) not null check ( game_state in ('not_in_game', 'already_played', 'waiting_turn', 'turn', 'excluded') ),
+    game_state VARCHAR(24) not null check ( game_state in ('not_in_game', 'waiting_for_round', 'already_played', 'waiting_turn', 'turn', 'excluded') ),
     balance    int         not null check (balance >= 0),
     created_at bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
     updated_at bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000
@@ -53,11 +53,19 @@ create table dbo.Match
     total_rounds    int not null,
     ante            int not null,
     current_round   int,            -- NULL se não ha ronda em curso
-    starter_seat    int not null,
     turn_player_id  int references dbo.Players(id),
-    winner          int references dbo.Players(id),
+    winner          int references dbo.Players(id) DEFAULT NULL,
     created_at      bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
     updated_at      bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000
+);
+
+create table dbo.MatchPlayers
+(
+    match_id   uuid not null references dbo.Match(id) on delete cascade,
+    player_id  int  not null references dbo.Players(id),
+    seat       int  not null,                 -- 0..n-1 (host = 0; resto 1..N-1)
+    is_active  boolean not null default true, -- false quando for excluído
+    primary key (match_id, player_id)
 );
 
 create table dbo.Round
@@ -65,6 +73,7 @@ create table dbo.Round
     id              int generated always as identity primary key,
     match_id        UUID not null references dbo.Match(id),
     round_idx       int not null,
+    starter_seat    int not null,
     total_bet       int not null check (total_bet >= 0),           -- total_bet = ante * num_of_players_that_paid
     created_at      bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
     updated_at      bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
@@ -78,7 +87,9 @@ create table dbo.PlayersHands
     round_id        int not null references dbo.Round(id),
     player_id       int not null references dbo.Players(id),
     hand            varchar(5),
+    hold_mask       smallint null check ( hold_mask IS NULL OR hold_mask between 0 and 31),
     num_tries       smallint not null check (num_tries between 1 and 3),
     created_at      bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
-    updated_at      bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000
+    updated_at      bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
+    unique (round_id, player_id, num_tries)
 );

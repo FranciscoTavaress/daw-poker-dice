@@ -93,4 +93,18 @@ class JdbiPlayersRepository(
             .one()
 
 
+    override fun markPlayersAsPlaying(lobbyId: UUID) {
+        handle.createUpdate(
+            """
+        UPDATE dbo.Players
+        SET state = 'playing',
+            game_state = 'waiting_for_round',
+            updated_at = :now
+        WHERE lobby_id = :lobbyId AND state IN ('waiting')
+        """.trimIndent()
+        )
+            .bind("lobbyId", lobbyId)
+            .bind("now", System.currentTimeMillis())
+            .execute()
+    }
 }

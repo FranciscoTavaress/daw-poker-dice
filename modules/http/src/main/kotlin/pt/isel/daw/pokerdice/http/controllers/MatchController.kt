@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import pt.isel.daw.pokerdice.domain.game.Hand
 import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
+import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.http.Uris
 import pt.isel.daw.pokerdice.http.model.Problem
 import pt.isel.daw.pokerdice.services.match.MatchCreationError
@@ -25,19 +26,22 @@ class MatchController(
     fun createMatch(
         @PathVariable lobbyId: String,
         authUser: AuthenticatedUser
-    ) : ResponseEntity<*> {
+    ): ResponseEntity<*> {
         return when (val result = matchServices.createMatch(authUser.user, UUID.fromString(lobbyId))) {
             is Success ->
                 ResponseEntity
                     .status(HttpStatus.CREATED)
                     .body("Match created successfully")
+
             is Failure ->
-                when(result.value) {
+                when (result.value) {
                     MatchCreationError.LobbyNotFound -> Problem.response(404, Problem.lobbyNotFound)
                     MatchCreationError.UserNotInLobby -> Problem.response(404, Problem.lobbyNotFound)
-                    MatchCreationError.InsertingMatch -> Problem.response(404, Problem.lobbyNotFound)
+                    MatchCreationError.MatchAlreadyOnGoing -> Problem.response(404, Problem.lobbyNotFound)
+                    MatchCreationError.LobbyNotFull -> Problem.response(404, Problem.lobbyNotFound)
+                    MatchCreationError.LobbyClosed -> Problem.response(404, Problem.lobbyNotFound)
+                    MatchCreationError.UserNotHost -> Problem.response(404, Problem.lobbyNotFound)
                     MatchCreationError.UpdatingMatchPlayers -> Problem.response(404, Problem.lobbyNotFound)
-                    MatchCreationError.InsertingRound -> Problem.response(404, Problem.lobbyNotFound)
                 }
         }
     }
@@ -47,7 +51,7 @@ class MatchController(
     fun rollDice(
         @PathVariable matchId: String,
         authUser: AuthenticatedUser
-    ) : ResponseEntity<*> {
+    ): ResponseEntity<*> {
         TODO()
     }
 
@@ -55,7 +59,7 @@ class MatchController(
     fun rollDiceAgain(
         @PathVariable matchId: String,
         authUser: AuthenticatedUser
-    ) : ResponseEntity<*> {
+    ): ResponseEntity<*> {
         TODO()
     }
 
@@ -63,21 +67,22 @@ class MatchController(
     fun holdDices(
         @PathVariable matchId: String,
         authUser: AuthenticatedUser
-    ) : ResponseEntity<*> {
+    ): ResponseEntity<*> {
         TODO()
     }
 
     @GetMapping(Uris.Match.GET_HAND)
     fun getPlayerHand(
         @PathVariable matchId: String,
-    ) : ResponseEntity<*> {
+        authUser: AuthenticatedUser
+    ): ResponseEntity<*> {
         TODO()
     }
 
     @PostMapping(Uris.Match.COMPLETE_ROUND)
     fun completeRound(
         @PathVariable matchId: String
-    ) : ResponseEntity<*> {
+    ): ResponseEntity<*> {
         TODO()
     }
 
@@ -85,7 +90,7 @@ class MatchController(
     @PostMapping(Uris.Match.BEGIN_ROUND)
     fun beginRound(
         @PathVariable matchId: String
-    ) : ResponseEntity<*> {
+    ): ResponseEntity<*> {
         TODO()
     }
 

@@ -15,6 +15,7 @@ sealed class MatchCreationError {
     data object LobbyNotFull : MatchCreationError()
     data object LobbyClosed : MatchCreationError()
     data object MatchAlreadyOnGoing : MatchCreationError()
+    data object UpdatingMatchPlayers : MatchCreationError()
 }
 typealias MatchCreationResult = Either<MatchCreationError, UUID>
 
@@ -28,32 +29,49 @@ class MatchService(
     fun createMatch(
         user: User,
         lobbyId: UUID
-    ) : MatchCreationResult {
-        return transactionManager.run { ts ->
-            val lobbyRepo = ts.lobbiesRepository
-            val playerRepo = ts.playersRepository
-            val matchRepo = ts.matchRepository
+    ) : MatchCreationResult = transactionManager.run { ts ->
+        val lobbyRepo  = ts.lobbiesRepository
+        val playerRepo = ts.playersRepository
+        val matchRepo  = ts.matchRepository
 
-            val lobby = lobbyRepo.findLobbyByUUID(lobbyId)
-                ?: return@run failure(MatchCreationError.LobbyNotFound)
+        val lobby = lobbyRepo.findLobbyByUUID(lobbyId)
+            ?: return@run failure(MatchCreationError.LobbyNotFound)
 
-            val currentPlayers = playerRepo.countPlayerInLobby(lobbyId)
+        val currentPlayers = playerRepo.countPlayerInLobby(lobbyId)
 
-            val error = when {
-                lobby.state.equals("closed") -> MatchCreationError.LobbyClosed
-                lobby.state.equals("started") -> MatchCreationError.MatchAlreadyOnGoing
-                !(lobby.state.equals("full")) -> MatchCreationError.LobbyNotFull
-                !(playerRepo.isUserInThisLobby(user.id, lobbyId)) -> MatchCreationError.LobbyNotFound
-                lobby.host.id != user.id -> MatchCreationError.UserNotHost
-                currentPlayers != lobby.matchSettings.maxPlayers -> MatchCreationError.LobbyNotFull
-                else -> null
-            }
-            error?.let { return@run failure(it) }
-
-            val matchId = matchRepo.createMatch(TODO())
-
-            return@run failure(MatchCreationError.InsertingMatch)
+        val error = when {
+            lobby.state.equals("closed")                            -> MatchCreationError.LobbyClosed
+            lobby.state.equals("started")                           -> MatchCreationError.MatchAlreadyOnGoing
+            !lobby.state.equals("full")                             -> MatchCreationError.LobbyNotFull
+            !playerRepo.isUserInThisLobby(user.id, lobbyId) -> MatchCreationError.UserNotInLobby
+            lobby.host.id != user.id                                -> MatchCreationError.UserNotHost
+            currentPlayers != lobby.matchSettings.maxPlayers        -> MatchCreationError.LobbyNotFull
+            else -> null
         }
+        error?.let { return@run failure(it) }
+
+        val matchId = matchRepo.createMatch(
+            lobbyId      = lobbyId,
+            totalRounds  = lobby.matchSettings.maxRounds,
+            ante         = lobby.matchSettings.ante,
+            currentRound = null,
+            turnPlayerId = null
+        )
+
+        val insertedSeats = matchRepo.fillPlayersSeat(
+            matchId = matchId,
+            lobbyId = lobbyId,
+            hostId  = user.id
+        )
+
+        if (insertedSeats != currentPlayers) {
+            return@run failure(MatchCreationError.UpdatingMatchPlayers)
+        }
+
+        playerRepo.markPlayersAsPlaying(lobbyId)
+        lobbyRepo.updateLobbyState(lobbyId, "started")
+
+        success(matchId)
     }
 
 
