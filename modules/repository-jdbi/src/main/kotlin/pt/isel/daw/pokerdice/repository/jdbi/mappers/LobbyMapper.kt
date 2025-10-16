@@ -1,7 +1,6 @@
 package pt.isel.daw.pokerdice.repository.jdbi.mappers
 
-import org.jdbi.v3.core.mapper.ColumnMapper
-import pt.isel.daw.pokerdice.domain.sketch.Lobby
+import pt.isel.daw.pokerdice.domain.game.Lobby
 import org.jdbi.v3.core.mapper.RowMapper
 import org.jdbi.v3.core.statement.StatementContext
 import pt.isel.daw.pokerdice.domain.general.Description

@@ -2,7 +2,7 @@ package pt.isel.daw.pokerdice.repository.mem
 
 import pt.isel.daw.pokerdice.domain.general.Description
 import pt.isel.daw.pokerdice.domain.general.Name
-import pt.isel.daw.pokerdice.domain.sketch.Lobby
+import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.game.LobbiesRepository
 import java.util.*

@@ -1,6 +1,6 @@
 package pt.isel.daw.pokerdice.repository.game
 
-import pt.isel.daw.pokerdice.domain.sketch.Lobby
+import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.users.User
 import java.util.UUID
 

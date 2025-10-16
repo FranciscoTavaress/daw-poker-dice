@@ -8,8 +8,8 @@ import org.springframework.web.context.request.NativeWebRequest
 import org.springframework.web.method.support.HandlerMethodArgumentResolver
 import org.springframework.web.method.support.ModelAndViewContainer
 import org.springframework.web.servlet.HandlerMapping
-import pt.isel.daw.pokerdice.domain.sketch.Lobby
-import pt.isel.daw.pokerdice.services.LobbiesService
+import pt.isel.daw.pokerdice.domain.game.Lobby
+import pt.isel.daw.pokerdice.services.lobby.LobbiesService
 import java.lang.IllegalStateException
 
 @Component

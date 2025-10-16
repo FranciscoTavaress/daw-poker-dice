@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.context.request.WebRequest
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler
-import pt.isel.daw.pokerdice.http.model.Problem
+import pt.isel.daw.pokerdice.http.mappers.Problem
 
 @ControllerAdvice
 class CustomExceptionHandler : ResponseEntityExceptionHandler() {

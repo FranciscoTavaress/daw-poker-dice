@@ -1,5 +1,8 @@
-package pt.isel.daw.pokerdice.domain.sketch
+package pt.isel.daw.pokerdice.domain.game
 
+import pt.isel.daw.pokerdice.domain.game.Match.MatchStatus
+import pt.isel.daw.pokerdice.domain.game.Match.MatchStatus.Completed
+import pt.isel.daw.pokerdice.domain.game.Match.MatchStatus.Started
 import pt.isel.daw.pokerdice.domain.general.Description
 import pt.isel.daw.pokerdice.domain.general.Name
 import pt.isel.daw.pokerdice.domain.users.User
@@ -16,13 +19,6 @@ class Lobby(
     var updatedAt: Long
 ) {
 
-    fun toDbState(): String = when (state) {
-        is LobbyState.WaitingForPlayers -> "waiting"
-        is LobbyState.Full -> "full"
-        is LobbyState.InMatch -> "started"
-        is LobbyState.ClosedByHost -> "closed"
-    }
-
     data class MatchSettings(
         val maxRounds: Int,
         val maxPlayers: Int,
@@ -35,5 +31,6 @@ class Lobby(
         data object Full : LobbyState()
         data object InMatch : LobbyState()
         data class ClosedByHost(val hostId: Int) : LobbyState()
+
     }
 }

@@ -2,7 +2,6 @@ package pt.isel.daw.pokerdice.repository.jdbi
 
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.kotlin.mapTo
-import pt.isel.daw.pokerdice.domain.sketch.Player
 import pt.isel.daw.pokerdice.repository.game.PlayersRepository
 import java.util.*
 
@@ -47,7 +46,7 @@ class JdbiPlayersRepository(
             .execute()
     }
 
-    override fun isUserInAnyLobby(userId: Int): Boolean =
+    override fun isPlayerInAnyLobby(userId: Int): Boolean =
         handle.createQuery(
             """
         select exists(
@@ -63,7 +62,7 @@ class JdbiPlayersRepository(
             .first()
 
 
-    override fun isUserInThisLobby(userId: Int, lobbyId: UUID): Boolean =
+    override fun isPlayerInThisLobby(userId: Int, lobbyId: UUID): Boolean =
         handle.createQuery(
             """
         SELECT exists(

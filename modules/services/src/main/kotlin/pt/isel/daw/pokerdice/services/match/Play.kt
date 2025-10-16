@@ -1,19 +1,8 @@
 package pt.isel.daw.pokerdice.services.match
 
-import pt.isel.daw.pokerdice.domain.game.Hand
 import pt.isel.daw.pokerdice.repository.transaction.Transaction
 import pt.isel.daw.pokerdice.utils.Either
 import java.util.UUID
-
-sealed class MatchPlayError {
-    data object UserNotValid : MatchPlayError()
-    data object MatchNotValid : MatchPlayError()
-    data object HoldNotValid : MatchPlayError()
-    data object RollingDices : MatchPlayError()
-    data object UpdatingMatchTurn : MatchPlayError()
-}
-typealias MatchPlayResult = Either<MatchPlayError, UUID>
-
 
 private const val N_OF_DICES = 6
 

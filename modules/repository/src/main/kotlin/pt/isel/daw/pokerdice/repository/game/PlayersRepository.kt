@@ -1,16 +1,20 @@
 package pt.isel.daw.pokerdice.repository.game
 
-import pt.isel.daw.pokerdice.domain.sketch.Player
+import pt.isel.daw.pokerdice.domain.game.Player
 import java.util.UUID
 
 interface PlayersRepository {
     fun createPlayer(userId: Int, lobbyId: UUID, balance: Int): UUID
 
+    fun findByUserIdInMatch(userId: Int, matchId: UUID) : Player?
+
     fun leaveLobby(userId: Int, lobbyId: UUID)
 
-    fun isUserInAnyLobby(userId: Int): Boolean
+    fun isPlayerInAnyLobby(userId: Int): Boolean
 
-    fun isUserInThisLobby(userId: Int, lobbyId: UUID): Boolean
+    fun isPlayerInThisLobby(userId: Int, lobbyId: UUID): Boolean
+
+    fun alreadyUsedThreeTries(userId: Int, matchId: UUID) : Boolean
 
     fun countPlayerInLobby(lobbyId: UUID): Int
 

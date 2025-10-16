@@ -4,17 +4,6 @@ import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.transaction.Transaction
 import pt.isel.daw.pokerdice.utils.Either
 import java.util.UUID
-
-sealed class MatchCreationError {
-    data object LobbyNotFound : MatchCreationError()
-    data object UserNotInLobby : MatchCreationError()
-    data object UserNotHost : MatchCreationError()
-    data object InsertingMatch : MatchCreationError()
-    data object UpdatingMatchPlayers: MatchCreationError()
-    data object InsertingRound: MatchCreationError()
-}
-typealias MatchCreationResult = Either<MatchCreationError, UUID>
-
 fun MatchService.verifyStartMatchErrors(ts: Transaction, user: User, lobbyId: UUID): MatchCreationError? {
     val lobbyRepo = ts.lobbiesRepository
     return when{

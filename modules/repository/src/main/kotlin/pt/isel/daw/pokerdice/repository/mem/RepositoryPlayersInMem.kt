@@ -12,11 +12,11 @@ class RepositoryPlayersInMem: PlayersRepository{
         TODO("Not yet implemented")
     }
 
-    override fun isUserInAnyLobby(userId: Int): Boolean {
+    override fun isPlayerInAnyLobby(userId: Int): Boolean {
         TODO("Not yet implemented")
     }
 
-    override fun isUserInThisLobby(userId: Int, lobbyId: UUID): Boolean {
+    override fun isPlayerInThisLobby(userId: Int, lobbyId: UUID): Boolean {
         TODO("Not yet implemented")
     }
 

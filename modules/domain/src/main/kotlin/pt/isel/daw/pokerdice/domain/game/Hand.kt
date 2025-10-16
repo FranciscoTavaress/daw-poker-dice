@@ -1,22 +1,49 @@
 package pt.isel.daw.pokerdice.domain.game
 
-class Hand {
+data class Hand(
+    val dice: List<Dice>
+) {
+
+    init {
+        require(dice.size == 5) { "Hand must have 5 dice"}
+    }
+
+    fun reRoll(holds: List<Int>) : Hand {
+        require(holds.all { it in 1..5 }) { "Indices must be between 1 and 5" }
+        val newDice = dice.mapIndexed { idx, dice ->
+            val diceNumber = idx + 1
+            if(diceNumber in holds) dice else dice.roll()
+        }
+        return Hand(newDice)
+    }
 
     companion object {
+        fun fresh() : Hand = Hand(List(5) { Dice.rollNew() })
 
-        val newFace: Face get() = Face.entries.random()
-
-        fun handPoints(hand: String): Int =
-            hand.map { s -> Face.entries.find { it.symbol == s }?.points ?: 0 }.sum()
-
+        fun fromString(hand: String) : Hand {
+            val diceList = hand.map { char ->
+                val symbol = when (char) {
+                    'A' -> "A"
+                    'K' -> "K"
+                    'Q' -> "Q"
+                    'J' -> "J"
+                    'T' -> "10"   // 'T' representa o 10
+                    '9' -> "9"
+                    else -> throw IllegalArgumentException("Invalid face symbol: $char")
+                }
+                Dice(Face.getFace(symbol))
+            }
+            return Hand(diceList)
+        }
     }
 
-    enum class Face(val points: Int, val symbol: Char) {
-        ACE(14, 'A'),
-        KING(13, 'K'),
-        QUEEN(12, 'Q'),
-        JACK(11, 'J'),
-        TEN(10, 'T'),
-        NINE(9, '9'),
+    override fun toString(): String {
+        return dice.joinToString(separator = "") { die ->
+            when (die.face.symbol) {
+                "10" -> "T"
+                else -> die.face.symbol.first().uppercase()
+            }
+        }
     }
 }
+

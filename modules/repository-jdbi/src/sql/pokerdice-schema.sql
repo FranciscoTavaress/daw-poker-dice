@@ -75,6 +75,7 @@ create table dbo.Round
     round_idx       int not null,
     starter_seat    int not null,
     total_bet       int not null check (total_bet >= 0),           -- total_bet = ante * num_of_players_that_paid
+    state           varchar(16) not null check ( state IN ('in_progress', 'done')),
     created_at      bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
     updated_at      bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
     unique(match_id, round_idx)

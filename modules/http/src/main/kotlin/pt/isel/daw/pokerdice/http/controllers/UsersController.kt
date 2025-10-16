@@ -1,5 +1,6 @@
 package pt.isel.daw.pokerdice.http.controllers
 
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -8,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
 import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
 import pt.isel.daw.pokerdice.http.Uris
-import pt.isel.daw.pokerdice.http.model.Problem
+import pt.isel.daw.pokerdice.http.mappers.Problem
 import pt.isel.daw.pokerdice.http.model.user.UserCreateInputModel
 import pt.isel.daw.pokerdice.http.model.user.UserCreateTokenInputModel
 import pt.isel.daw.pokerdice.http.model.user.UserHomeOutputModel
@@ -51,7 +52,7 @@ class UsersController(
         val res = userService.createToken(input.username, input.password)
         return when (res) {
             is Success ->
-                ResponseEntity.status(200)
+                ResponseEntity.status(HttpStatus.OK)
                     .body(UserTokenCreateOutputModel(res.value.tokenValue))
 
             is Failure ->

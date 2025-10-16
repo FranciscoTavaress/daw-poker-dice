@@ -1,6 +1,6 @@
 package pt.isel.daw.pokerdice.http.model.lobby
 
-import pt.isel.daw.pokerdice.domain.sketch.Lobby
+import pt.isel.daw.pokerdice.domain.game.Lobby
 
 data class LobbyOutputModel(
     val name: String,

@@ -1,6 +1,6 @@
 package pt.isel.daw.pokerdice.repository.game
 
-import pt.isel.daw.pokerdice.domain.sketch.Match
+import pt.isel.daw.pokerdice.domain.game.Match
 import java.util.UUID
 
 interface MatchRepository  {
@@ -19,4 +19,6 @@ interface MatchRepository  {
         lobbyId: UUID,
         hostId: Int
     ) : Int
+
+    fun findMatchByUIID(matchId: UUID) : Match?
 }

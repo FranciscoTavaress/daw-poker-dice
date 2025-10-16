@@ -1,30 +1,23 @@
 package pt.isel.daw.pokerdice.services.match
 
+import pt.isel.daw.pokerdice.domain.game.Hand
+import pt.isel.daw.pokerdice.domain.game.HoldMask
+import pt.isel.daw.pokerdice.domain.game.PlayerHand
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
+import pt.isel.daw.pokerdice.services.errors.MatchCreationError
+import pt.isel.daw.pokerdice.services.errors.MatchPlayError
 import pt.isel.daw.pokerdice.utils.Either
 import pt.isel.daw.pokerdice.utils.failure
 import pt.isel.daw.pokerdice.utils.success
 import java.util.*
 
-
-sealed class MatchCreationError {
-    data object LobbyNotFound : MatchCreationError()
-    data object UserNotInLobby : MatchCreationError()
-    data object UserNotHost : MatchCreationError()
-    data object LobbyNotFull : MatchCreationError()
-    data object LobbyClosed : MatchCreationError()
-    data object MatchAlreadyOnGoing : MatchCreationError()
-    data object UpdatingMatchPlayers : MatchCreationError()
-}
 typealias MatchCreationResult = Either<MatchCreationError, UUID>
-
+typealias MatchPlayResult = Either<MatchPlayError, Hand>
 
 class MatchService(
     private val transactionManager: TransactionManager
 ) {
-    private val maxNumberOfTries = 3
-
 
     fun createMatch(
         user: User,
@@ -43,7 +36,7 @@ class MatchService(
             lobby.state.equals("closed")                            -> MatchCreationError.LobbyClosed
             lobby.state.equals("started")                           -> MatchCreationError.MatchAlreadyOnGoing
             !lobby.state.equals("full")                             -> MatchCreationError.LobbyNotFull
-            !playerRepo.isUserInThisLobby(user.id, lobbyId) -> MatchCreationError.UserNotInLobby
+            !playerRepo.isPlayerInThisLobby(user.id, lobbyId) -> MatchCreationError.UserNotInLobby
             lobby.host.id != user.id                                -> MatchCreationError.UserNotHost
             currentPlayers != lobby.matchSettings.maxPlayers        -> MatchCreationError.LobbyNotFull
             else -> null
@@ -76,35 +69,76 @@ class MatchService(
 
 
 
+    fun play(
+        matchId: UUID,
+        user: User,
+        holdDicePositions: List<Int> = emptyList()
+    ) : MatchPlayResult = transactionManager.run { ts ->
+        val matchRepo = ts.matchRepository
+        val playerRepo = ts.playersRepository
+        val roundRepo = ts.roundsRepository
+        val playerHandRepo = ts.playersHandsRepository
 
-//    fun createMatch(user: User, lobbyId: UUID): MatchCreationResult {
-//        return transactionManager.run { ts ->
-//            val lobby = ts.lobbiesRepository.findLobbyByUUID(lobbyId)
-//            verifyStartMatchErrors(ts, user, lobbyId)?.let{ return@run failure(it) }
-//            val newMatchId = startNewMatch(ts, lobbyId) ?: return@run failure(MatchCreationError.InsertingMatch)
-//            updateNewMatchPlayers(ts,lobbyId) ?: return@run failure(MatchCreationError.UpdatingMatchPlayers)
-//            startNewRound(ts,lobbyId)?: return@run failure(MatchCreationError.InsertingRound)
-//            success(newMatchId)
-//        }
-//    }
+        val match = matchRepo.findMatchByUIID(matchId)
+            ?: return@run failure(MatchPlayError.MatchNotFound)
 
+        val player = playerRepo.findByUserIdInMatch(user.id, matchId)
+            ?: return@run failure(MatchPlayError.PlayerNotInThisMatch)
 
-    fun play(matchId: UUID, user: User, holdDices: List<Int> = emptyList()): MatchPlayResult {
-        return transactionManager.run { ts ->
-            verifyPlayErrors(ts, user.id, holdDices)?.let{return@run failure(it)}
-            if(thereIsDiceToRoll(holdDices))
-                rolldices(ts,user.id,matchId, holdDices)?.let{return@run failure(MatchPlayError.RollingDices)}
-            else {
-                updateMatchTurn(ts,matchId)?.let{return@run failure(MatchPlayError.UpdatingMatchTurn)}
+        val hasActiveRound =
+            match.currentRound != null && roundRepo.isRoundInProgress(matchId, match.currentRound!!)
+
+        val commonError = when {
+            match.isCompleted                                             -> MatchPlayError.MatchAlreadyFinished
+            player.isExcluded                                             -> MatchPlayError.PlayerEliminated
+            !hasActiveRound                                               -> MatchPlayError.NoActiveRound
+            match.turnPlayerId != player.id                               -> MatchPlayError.NotPlayerTurn
+            else -> null
+        }
+        commonError?.let { return@run failure(it) }
+
+        val roundId   = roundRepo.getIdByMatchAndIndex(matchId, match.currentRound!!)
+        val triesSoFar = playerHandRepo.maxTry(roundId, player.id)     // retorna 0 se ainda nao jogou
+
+        val hasAlreadyPlayed : Boolean = triesSoFar > 0
+        val hasReachedLimitPlays : Boolean = triesSoFar >= 3
+        val isInitialRoll : Boolean = holdDicePositions.isEmpty()
+
+        if (isInitialRoll) {
+            if (hasAlreadyPlayed) return@run failure(MatchPlayError.AlreadyRolledDice)
+
+            val newFullHand = Hand.fresh()
+            playerHandRepo.insertInitialRoll(roundId, player.id, newFullHand.toString())
+
+            return@run success(newFullHand)
+        } else {
+            val error = when {
+                !(hasAlreadyPlayed) -> MatchPlayError.HasNotRollDiceYet
+                hasReachedLimitPlays -> MatchPlayError.AlreadyUsedThreeTries
+                holdDicePositions.isNotValid() -> MatchPlayError.InvalidHoldDiceInput
+                else -> null
             }
-            updatePlayersAfterPlay(ts,matchId)?.let{return@run failure(MatchPlayError.UpdatingMatchTurn)}
+            error?.let { return@run failure(it)}
+
+            val lastPlay : PlayerHand = playerHandRepo.getLast(roundId, player.id)
+            val nextTry = lastPlay.numTry + 1
+
+            val holdMask : Int = HoldMask.fromList(holdDicePositions)
+            playerHandRepo.updateHoldMaskOfLastPlay(roundId, player.id, lastPlay.numTry, holdMask)
+
+            val newHand = lastPlay.hand.reRoll(holdDicePositions)
+
+            playerHandRepo.insertReroll(roundId, player.id, nextTry, newHand.toString())
+
+            success(newHand)
         }
     }
+
 
     fun completeRound() {
         TODO()
     }
 
-    private fun thereIsDiceToRoll(holdDices: List<Int>): Boolean =
-        holdDices.size < nOfDices
+    private fun List<Int>.isNotValid() : Boolean =
+        all { it in 1..5 } && size == distinct().size && size <= 5
 }
