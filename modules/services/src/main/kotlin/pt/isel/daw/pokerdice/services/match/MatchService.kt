@@ -7,20 +7,69 @@ import pt.isel.daw.pokerdice.utils.failure
 import pt.isel.daw.pokerdice.utils.success
 import java.util.*
 
+
+sealed class MatchCreationError {
+    data object LobbyNotFound : MatchCreationError()
+    data object UserNotInLobby : MatchCreationError()
+    data object UserNotHost : MatchCreationError()
+    data object LobbyNotFull : MatchCreationError()
+    data object LobbyClosed : MatchCreationError()
+    data object MatchAlreadyOnGoing : MatchCreationError()
+}
+typealias MatchCreationResult = Either<MatchCreationError, UUID>
+
+
 class MatchService(
     private val transactionManager: TransactionManager
 ) {
     private val maxNumberOfTries = 3
 
-    fun startMatch(user: User, lobbyId: UUID): MatchCreationResult {
+
+    fun createMatch(
+        user: User,
+        lobbyId: UUID
+    ) : MatchCreationResult {
         return transactionManager.run { ts ->
-            verifyStartMatchErrors(ts, user, lobbyId)?.let{ return@run failure(it) }
-            val newMatchId = startNewMatch(ts, lobbyId) ?: return@run failure(MatchCreationError.InsertingMatch)
-            updateNewMatchPlayers(ts,lobbyId) ?: return@run failure(MatchCreationError.UpdatingMatchPlayers)
-            startNewRound(ts,lobbyId)?: return@run failure(MatchCreationError.InsertingRound)
-            success(newMatchId)
+            val lobbyRepo = ts.lobbiesRepository
+            val playerRepo = ts.playersRepository
+            val matchRepo = ts.matchRepository
+
+            val lobby = lobbyRepo.findLobbyByUUID(lobbyId)
+                ?: return@run failure(MatchCreationError.LobbyNotFound)
+
+            val currentPlayers = playerRepo.countPlayerInLobby(lobbyId)
+
+            val error = when {
+                lobby.state.equals("closed") -> MatchCreationError.LobbyClosed
+                lobby.state.equals("started") -> MatchCreationError.MatchAlreadyOnGoing
+                !(lobby.state.equals("full")) -> MatchCreationError.LobbyNotFull
+                !(playerRepo.isUserInThisLobby(user.id, lobbyId)) -> MatchCreationError.LobbyNotFound
+                lobby.host.id != user.id -> MatchCreationError.UserNotHost
+                currentPlayers != lobby.matchSettings.maxPlayers -> MatchCreationError.LobbyNotFull
+                else -> null
+            }
+            error?.let { return@run failure(it) }
+
+            val matchId = matchRepo.createMatch(TODO())
+
+            return@run failure(MatchCreationError.InsertingMatch)
         }
     }
+
+
+
+
+//    fun createMatch(user: User, lobbyId: UUID): MatchCreationResult {
+//        return transactionManager.run { ts ->
+//            val lobby = ts.lobbiesRepository.findLobbyByUUID(lobbyId)
+//            verifyStartMatchErrors(ts, user, lobbyId)?.let{ return@run failure(it) }
+//            val newMatchId = startNewMatch(ts, lobbyId) ?: return@run failure(MatchCreationError.InsertingMatch)
+//            updateNewMatchPlayers(ts,lobbyId) ?: return@run failure(MatchCreationError.UpdatingMatchPlayers)
+//            startNewRound(ts,lobbyId)?: return@run failure(MatchCreationError.InsertingRound)
+//            success(newMatchId)
+//        }
+//    }
+
 
     fun play(matchId: UUID, user: User, holdDices: List<Int> = emptyList()): MatchPlayResult {
         return transactionManager.run { ts ->

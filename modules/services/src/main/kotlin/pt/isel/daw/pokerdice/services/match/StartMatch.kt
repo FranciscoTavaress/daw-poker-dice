@@ -8,6 +8,7 @@ import java.util.UUID
 sealed class MatchCreationError {
     data object LobbyNotFound : MatchCreationError()
     data object UserNotInLobby : MatchCreationError()
+    data object UserNotHost : MatchCreationError()
     data object InsertingMatch : MatchCreationError()
     data object UpdatingMatchPlayers: MatchCreationError()
     data object InsertingRound: MatchCreationError()

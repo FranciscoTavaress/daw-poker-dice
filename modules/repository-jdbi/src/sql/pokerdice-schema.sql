@@ -39,45 +39,46 @@ create table dbo.Players
     user_id    int not null references dbo.Users (id),
     lobby_id   UUID not null references dbo.Lobbies (id),
     state      VARCHAR(24) not null check ( state in ('waiting', 'playing', 'offline') ),
-    game_state VARCHAR(24) not null check ( game_state in ('active', 'folded', 'all-in', 'out') ),
+    game_state VARCHAR(24) not null check ( game_state in ('not_in_game', 'already_played', 'waiting_turn', 'turn', 'excluded') ),
     balance    int         not null check (balance >= 0),
     created_at bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
-    updated_at bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
-    unique (user_id, lobby_id)
+    updated_at bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000
 );
-
-create table dbo.PlayersHands
-(
-  hand ,
-  player_id,
-  round_id,
-  nOfTry
-);
-
-
-create table dbo.Round
-(
-    id,
-    match_id,
-    --winner
-);
-
-
-create table dbo.Ranking
-(
-    id,
-    round_id,
-    playier_id,
-    position,
-
-);
-
 
 create table dbo.Match
 (
-    id,
-    lobby_id,
-    players_sequence,
-    starter,
-    turn
-)
+    id              UUID PRIMARY KEY      DEFAULT gen_random_uuid(),
+    lobby_id        UUID not null references dbo.Lobbies (id),
+    state           varchar(16) not null check ( state in ('started', 'completed')),
+    total_rounds    int not null,
+    ante            int not null,
+    current_round   int,            -- NULL se não ha ronda em curso
+    starter_seat    int not null,
+    turn_player_id  int references dbo.Players(id),
+    winner          int references dbo.Players(id),
+    created_at      bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
+    updated_at      bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000
+);
+
+create table dbo.Round
+(
+    id              int generated always as identity primary key,
+    match_id        UUID not null references dbo.Match(id),
+    round_idx       int not null,
+    total_bet       int not null check (total_bet >= 0),           -- total_bet = ante * num_of_players_that_paid
+    created_at      bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
+    updated_at      bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
+    unique(match_id, round_idx)
+);
+
+
+create table dbo.PlayersHands
+(
+    id              int generated always as identity primary key,
+    round_id        int not null references dbo.Round(id),
+    player_id       int not null references dbo.Players(id),
+    hand            varchar(5),
+    num_tries       smallint not null check (num_tries between 1 and 3),
+    created_at      bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
+    updated_at      bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000
+);

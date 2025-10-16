@@ -50,10 +50,22 @@ object Uris {
     }
 
 
+    object Match {
+        const val CREATE = "$PREFIX/match/lobby/{lobbyId}"
+        const val PLAY = "$PREFIX/match/{matchId}/play"
+        const val PLAY_AGAIN = "$PREFIX/match/{matchId}/play/again"
+        const val HOLD_DICES = "$PREFIX/match/{matchId}/hold"
+        const val GET_HAND = "$PREFIX/match/{matchId}/hand"
+        const val COMPLETE_ROUND = "$PREFIX/match/{matchId}/round/complete"
+        const val BEGIN_ROUND = "$PREFIX/match/{matchId}/round/begin"
+    }
+
+
     object Status {
         const val HOSTNAME = "$PREFIX/status/hostname"
         const val IP = "$PREFIX/status/ip"
     }
+
 
     object Chat {
         const val LISTEN = "$PREFIX/chat/listen"
