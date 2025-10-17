@@ -1,6 +1,6 @@
 package pt.isel.daw.pokerdice.http.mappers
 
-import pt.isel.daw.pokerdice.services.errors.LobbyError
+import pt.isel.daw.pokerdice.services.verification.errors.LobbyError
 
 /** ------------------------------LOBBY CREATION------------------------------------------**/
 private val createErrorMap: Map<LobbyError.Creation, Pair<StatusCode, Problem>> = mapOf(

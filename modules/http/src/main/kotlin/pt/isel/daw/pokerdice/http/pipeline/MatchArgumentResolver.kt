@@ -9,7 +9,7 @@ import org.springframework.web.method.support.HandlerMethodArgumentResolver
 import org.springframework.web.method.support.ModelAndViewContainer
 import org.springframework.web.servlet.HandlerMapping
 import pt.isel.daw.pokerdice.domain.game.Match
-import pt.isel.daw.pokerdice.services.match.MatchService
+import pt.isel.daw.pokerdice.services.MatchService
 import java.util.UUID
 
 

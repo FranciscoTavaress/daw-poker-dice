@@ -1,6 +1,7 @@
 package pt.isel.daw.pokerdice
 
 import kotlinx.datetime.Clock
+import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.Jdbi
 import org.postgresql.ds.PGSimpleDataSource
 import org.slf4j.LoggerFactory
@@ -8,7 +9,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.context.annotation.Primary
+import org.springframework.context.annotation.Profile
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
+import org.springframework.web.context.annotation.RequestScope
 import org.springframework.web.method.support.HandlerMethodArgumentResolver
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
@@ -17,7 +21,10 @@ import pt.isel.daw.pokerdice.domain.users.UsersDomainConfig
 import pt.isel.daw.pokerdice.http.pipeline.AuthenticatedUserArgumentResolver
 import pt.isel.daw.pokerdice.http.pipeline.AuthenticationInterceptor
 import pt.isel.daw.pokerdice.repository.jdbi.configureWithAppRequirements
+import pt.isel.daw.pokerdice.repository.jdbi.transaction.JdbiTransaction
+import pt.isel.daw.pokerdice.repository.transaction.Transaction
 import kotlin.time.Duration.Companion.hours
+import pt.isel.daw.pokerdice.repository.transaction.MemTransaction
 
 @SpringBootApplication
 class PokerDiceApplication {
@@ -46,6 +53,23 @@ class PokerDiceApplication {
             tokenRollingTtl = 1.hours,
             maxTokensPerUser = 3,
         )
+
+
+    @Bean
+    @RequestScope
+    fun handle(jdbi: Jdbi): Handle = jdbi.open()
+
+
+    @Bean
+    @Profile("Jdbi")
+    fun jdbiTransaction(handle: Handle): Transaction = JdbiTransaction(handle)
+
+
+    @Bean
+    @Profile("In-Memory")
+    @Primary
+    fun memTransaction(): Transaction = MemTransaction()
+
 }
 
 @Configuration

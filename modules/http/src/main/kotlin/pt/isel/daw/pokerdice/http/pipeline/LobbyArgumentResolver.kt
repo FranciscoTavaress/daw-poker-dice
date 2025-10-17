@@ -9,7 +9,7 @@ import org.springframework.web.method.support.HandlerMethodArgumentResolver
 import org.springframework.web.method.support.ModelAndViewContainer
 import org.springframework.web.servlet.HandlerMapping
 import pt.isel.daw.pokerdice.domain.game.Lobby
-import pt.isel.daw.pokerdice.services.lobby.LobbiesService
+import pt.isel.daw.pokerdice.services.LobbiesService
 import java.lang.IllegalStateException
 
 @Component

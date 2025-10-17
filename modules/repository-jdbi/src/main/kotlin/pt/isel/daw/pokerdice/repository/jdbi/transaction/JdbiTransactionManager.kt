@@ -1,11 +1,11 @@
 package pt.isel.daw.pokerdice.repository.jdbi.transaction
 
-import jakarta.inject.Named
 import org.jdbi.v3.core.Jdbi
+import org.springframework.stereotype.Component
 import pt.isel.daw.pokerdice.repository.transaction.Transaction
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
 
-@Named
+@Component
 class JdbiTransactionManager(
     private val jdbi: Jdbi,
 ) : TransactionManager {

@@ -4,46 +4,75 @@ data class Hand(
     val dice: List<Dice>
 ) {
 
-    init {
-        require(dice.size == 5) { "Hand must have 5 dice"}
+    companion object {
+        fun fresh(): Hand = Hand(List(5) { Dice.rollNew() })
+
+        fun fromString(hand: String): Hand = Hand(dice = hand.map { Dice(Face.getFace(it)) })
     }
 
-    fun reRoll(holds: List<Int>) : Hand {
+    init {
+        require(dice.size == 5) { "Hand must have 5 dice" }
+    }
+
+    override fun toString(): String = dice.joinToString(separator = "")
+
+    fun reRoll(holds: List<Int>): Hand {
         require(holds.all { it in 1..5 }) { "Indices must be between 1 and 5" }
         val newDice = dice.mapIndexed { idx, dice ->
             val diceNumber = idx + 1
-            if(diceNumber in holds) dice else dice.roll()
+            if (diceNumber in holds) dice else dice.roll()
         }
         return Hand(newDice)
     }
 
-    companion object {
-        fun fresh() : Hand = Hand(List(5) { Dice.rollNew() })
+    fun handPoints(): Int {
+        val faces = dice.map { it.face }
+        val faceCounts = faces.groupingBy { it }.eachCount()
+        val faceRanks = faces.map { it.rank }.sortedDescending()
 
-        fun fromString(hand: String) : Hand {
-            val diceList = hand.map { char ->
-                val symbol = when (char) {
-                    'A' -> "A"
-                    'K' -> "K"
-                    'Q' -> "Q"
-                    'J' -> "J"
-                    'T' -> "10"   // 'T' representa o 10
-                    '9' -> "9"
-                    else -> throw IllegalArgumentException("Invalid face symbol: $char")
-                }
-                Dice(Face.getFace(symbol))
-            }
-            return Hand(diceList)
+        return when {
+            isFiveOfAKind(faceCounts) -> 50
+            isFourOfAKind(faceCounts) -> 40
+            isFullHouse(faceCounts) -> 30
+            isStraight(faceRanks) -> 25
+            isThreeOfAKind(faceCounts) -> 20
+            isTwoPairs(faceCounts) -> 15
+            isOnePair(faceCounts) -> 10
+            else -> 0
         }
     }
+}
 
-    override fun toString(): String {
-        return dice.joinToString(separator = "") { die ->
-            when (die.face.symbol) {
-                "10" -> "T"
-                else -> die.face.symbol.first().uppercase()
-            }
-        }
-    }
+
+private fun isFiveOfAKind(faceCounts: Map<Face, Int>): Boolean {
+    return faceCounts.size == 1
+}
+
+private fun isFourOfAKind(faceCounts: Map<Face, Int>): Boolean {
+    return faceCounts.any { it.value == 4 }
+}
+
+private fun isFullHouse(faceCounts: Map<Face, Int>): Boolean {
+    return faceCounts.size == 2 && faceCounts.any { it.value == 3 }
+}
+
+private fun isStraight(faceRanks: List<Int>): Boolean {
+    // Check for both possible straights: A-K-Q-J-10 and K-Q-J-10-9
+    val highStraight = listOf(6, 5, 4, 3, 2) // A-K-Q-J-10
+    val lowStraight = listOf(5, 4, 3, 2, 1)  // K-Q-J-10-9
+
+    return faceRanks == highStraight || faceRanks == lowStraight
+}
+
+private fun isThreeOfAKind(faceCounts: Map<Face, Int>): Boolean {
+    return faceCounts.any { it.value == 3 } && faceCounts.size == 3
+}
+
+private fun isTwoPairs(faceCounts: Map<Face, Int>): Boolean {
+    return faceCounts.count { it.value == 2 } == 2
+}
+
+private fun isOnePair(faceCounts: Map<Face, Int>): Boolean {
+    return faceCounts.count { it.value == 2 } == 1 && faceCounts.size == 4
 }
 

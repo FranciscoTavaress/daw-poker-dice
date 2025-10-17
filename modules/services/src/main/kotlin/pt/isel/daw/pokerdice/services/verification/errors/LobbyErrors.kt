@@ -1,4 +1,4 @@
-package pt.isel.daw.pokerdice.services.errors
+package pt.isel.daw.pokerdice.services.verification.errors
 
 
 sealed class LobbyError {

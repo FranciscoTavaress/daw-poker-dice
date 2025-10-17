@@ -11,7 +11,7 @@ import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
 import pt.isel.daw.pokerdice.http.Uris
 import pt.isel.daw.pokerdice.http.mappers.handler
 import pt.isel.daw.pokerdice.http.mappers.toHttp
-import pt.isel.daw.pokerdice.services.match.MatchService
+import pt.isel.daw.pokerdice.services.MatchService
 import java.util.UUID
 
 @RestController

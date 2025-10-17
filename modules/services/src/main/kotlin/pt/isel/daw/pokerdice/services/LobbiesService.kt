@@ -1,10 +1,10 @@
-package pt.isel.daw.pokerdice.services.lobby
+package pt.isel.daw.pokerdice.services
 
-import jakarta.inject.Named
+import org.springframework.stereotype.Service
 import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
-import pt.isel.daw.pokerdice.services.errors.LobbyError
+import pt.isel.daw.pokerdice.services.verification.errors.LobbyError
 import pt.isel.daw.pokerdice.utils.Either
 import pt.isel.daw.pokerdice.utils.failure
 import pt.isel.daw.pokerdice.utils.success
@@ -14,7 +14,7 @@ typealias LobbyCreationResult = Either<LobbyError.Creation, UUID>
 typealias LobbyJoinResult = Either<LobbyError.Join, UUID>
 typealias LobbyLeaveResult = Either<LobbyError.Leave, UUID>
 
-@Named
+@Service
 class LobbiesService(
     private val transactionManager: TransactionManager,
 ) {

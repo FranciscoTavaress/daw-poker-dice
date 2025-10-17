@@ -5,14 +5,11 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
 import pt.isel.daw.pokerdice.http.Uris
-import pt.isel.daw.pokerdice.http.mappers.Problem
 import pt.isel.daw.pokerdice.http.mappers.handler
 import pt.isel.daw.pokerdice.http.mappers.toHttp
 import pt.isel.daw.pokerdice.http.model.lobby.LobbyInputModel
 import pt.isel.daw.pokerdice.http.model.lobby.LobbyOutputModel
-import pt.isel.daw.pokerdice.services.lobby.LobbiesService
-import pt.isel.daw.pokerdice.utils.Failure
-import pt.isel.daw.pokerdice.utils.Success
+import pt.isel.daw.pokerdice.services.LobbiesService
 import java.util.UUID
 
 @RestController

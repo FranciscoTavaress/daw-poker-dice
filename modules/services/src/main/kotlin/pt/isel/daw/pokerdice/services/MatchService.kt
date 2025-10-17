@@ -1,6 +1,6 @@
-package pt.isel.daw.pokerdice.services.match
+package pt.isel.daw.pokerdice.services
 
-import jakarta.inject.Named
+import org.springframework.stereotype.Service
 import pt.isel.daw.pokerdice.domain.game.Hand
 import pt.isel.daw.pokerdice.domain.game.HoldMask
 import pt.isel.daw.pokerdice.domain.game.Match
@@ -12,7 +12,7 @@ import pt.isel.daw.pokerdice.repository.game.PlayersRepository
 import pt.isel.daw.pokerdice.repository.game.MatchPlayersRepository
 import pt.isel.daw.pokerdice.repository.transaction.Transaction
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
-import pt.isel.daw.pokerdice.services.errors.MatchError
+import pt.isel.daw.pokerdice.services.verification.errors.MatchError
 import pt.isel.daw.pokerdice.services.verification.MatchVerifier
 import pt.isel.daw.pokerdice.services.verification.StartRoundError
 import pt.isel.daw.pokerdice.utils.Either
@@ -30,7 +30,7 @@ typealias MatchPlayResult = Either<MatchPlayError, Hand>
 
 typealias StartRoundResult = Either<StartRoundError, Int>
 
-@Named
+@Service
 class MatchService(
     private val transactionManager: TransactionManager
 ) {

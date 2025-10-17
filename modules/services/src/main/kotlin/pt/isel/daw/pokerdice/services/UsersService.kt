@@ -1,8 +1,8 @@
 package pt.isel.daw.pokerdice.services
 
-import jakarta.inject.Named
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
+import org.springframework.stereotype.Service
 import pt.isel.daw.pokerdice.domain.users.Token
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.domain.users.UsersDomain
@@ -28,12 +28,13 @@ sealed class TokenCreationError {
 }
 typealias TokenCreationResult = Either<TokenCreationError, TokenExternalInfo>
 
-@Named
+@Service
 class UsersService(
     private val transactionManager: TransactionManager,
     private val usersDomain: UsersDomain,
     private val clock: Clock,
 ) {
+
     fun createUser(
         username: String,
         password: String,
@@ -48,7 +49,7 @@ class UsersService(
             if (usersRepository.isUserStoredByUsername(username)) {
                 failure(UserCreationError.UserAlreadyExists)
             } else {
-                val id = usersRepository.storeUser(username, passwordValidationInfo).id
+                val id = usersRepository.storeUser(username, passwordValidationInfo)
                 success(id)
             }
         }

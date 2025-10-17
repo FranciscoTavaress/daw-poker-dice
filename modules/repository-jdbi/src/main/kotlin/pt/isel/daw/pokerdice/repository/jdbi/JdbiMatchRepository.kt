@@ -1,12 +1,14 @@
 package pt.isel.daw.pokerdice.repository.jdbi
 
 import org.jdbi.v3.core.Handle
+import org.springframework.context.annotation.Profile
+import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.Match
 import pt.isel.daw.pokerdice.repository.game.MatchRepository
 import java.util.UUID
 
-
-
+@Repository
+@Profile("Jdbi")
 class JdbiMatchRepository(
     private val handle: Handle
 ): MatchRepository {
@@ -77,6 +79,10 @@ class JdbiMatchRepository(
     }
 
     override fun findMatchByUIID(matchId: UUID): Match? {
+        TODO("Not yet implemented")
+    }
+
+    override fun updateMatchOnStartRound(matchId: UUID, currentRound: Int, turnPlayerId: Int) {
         TODO("Not yet implemented")
     }
 

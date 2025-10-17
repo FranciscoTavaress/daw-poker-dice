@@ -2,9 +2,14 @@ package pt.isel.daw.pokerdice.repository.jdbi
 
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.kotlin.mapTo
+import org.springframework.context.annotation.Profile
+import org.springframework.stereotype.Repository
+import pt.isel.daw.pokerdice.domain.game.Player
 import pt.isel.daw.pokerdice.repository.game.PlayersRepository
 import java.util.*
 
+@Repository
+@Profile("Jdbi")
 class JdbiPlayersRepository(
     private val handle: Handle
 ): PlayersRepository {
@@ -27,6 +32,13 @@ class JdbiPlayersRepository(
             .executeAndReturnGeneratedKeys("id")
             .mapTo(UUID::class.java)
             .one()
+    }
+
+    override fun findByUserIdInMatch(
+        userId: Int,
+        matchId: UUID
+    ): Player? {
+        TODO("Not yet implemented")
     }
 
     override fun leaveLobby(userId: Int, lobbyId: UUID) {
@@ -105,5 +117,17 @@ class JdbiPlayersRepository(
             .bind("lobbyId", lobbyId)
             .bind("now", System.currentTimeMillis())
             .execute()
+    }
+
+    override fun findPlayerByUUID(playerId: Int): Player? {
+        TODO("Not yet implemented")
+    }
+
+    override fun updatePlayerBalance(playerId: Int, newBalance: Int) {
+        TODO("Not yet implemented")
+    }
+
+    override fun updatePlayerState(playerId: Int, state: String) {
+        TODO("Not yet implemented")
     }
 }

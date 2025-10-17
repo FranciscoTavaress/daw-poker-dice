@@ -2,12 +2,15 @@ package pt.isel.daw.pokerdice.repository.jdbi
 
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.kotlin.mapTo
+import org.springframework.context.annotation.Profile
+import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.game.LobbiesRepository
 import java.util.UUID
 
-
+@Repository
+@Profile("Jdbi")
 class JdbiLobbiesRepository(
     private val handle: Handle
 ) : LobbiesRepository {
