@@ -76,7 +76,7 @@ class MatchController(
 
 
     @PostMapping(Uris.Match.BEGIN_ROUND)
-    fun beginRound(
+    fun startRound(
         @PathVariable matchId: String
     ): ResponseEntity<*> {
         TODO()

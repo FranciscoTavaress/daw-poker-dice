@@ -19,4 +19,10 @@ interface PlayersRepository {
     fun countPlayerInLobby(lobbyId: UUID): Int
 
     fun markPlayersAsPlaying(lobbyId: UUID)
+
+    fun findPlayerByUUID(playerId: UUID): Player?
+
+    fun updatePlayerBalance(playerId: UUID, newBalance: Int): Unit
+
+    fun updateGameState(playerId: UUID, state: String): Unit
 }

@@ -16,6 +16,8 @@ interface Transaction {
 
     val playersHandsRepository : PlayerHandsRepository
 
+    val matchPlayersRepository: MatchPlayersRepository
+
     // other repository types
     fun rollback()
 }
