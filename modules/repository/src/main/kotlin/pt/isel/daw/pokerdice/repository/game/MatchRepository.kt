@@ -22,5 +22,5 @@ interface MatchRepository  {
 
     fun findMatchByUIID(matchId: UUID) : Match?
 
-    fun updateMatchOnStartRound(matchId: UUID, currentRound: Int, turnPlayerId: UUID) : Unit?
+    fun updateMatchOnStartRound(matchId: UUID, currentRound: Int, turnPlayerId: Int) : Unit?
 }

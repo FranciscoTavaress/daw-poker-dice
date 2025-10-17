@@ -7,5 +7,5 @@ interface MatchPlayersRepository {
 
     fun getActiveMatchPlayers(matchId: UUID): Array<MatchPlayers>?
 
-    fun deactivatePlayer(playerId: UUID, matchId: UUID): Unit
+    fun deactivatePlayer(playerId: Int, matchId: UUID): Unit
 }

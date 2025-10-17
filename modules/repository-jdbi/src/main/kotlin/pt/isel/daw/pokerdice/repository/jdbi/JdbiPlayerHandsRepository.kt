@@ -39,7 +39,7 @@ class JdbiPlayerHandsRepository(
         TODO("Not yet implemented")
     }
 
-    override fun maxTry(roundId: Int, playerId: Int): Int {
+    override fun getPlayerTries(roundId: Int, playerId: Int): Int {
         TODO("Not yet implemented")
     }
 

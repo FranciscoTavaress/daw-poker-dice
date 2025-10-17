@@ -14,15 +14,13 @@ interface PlayersRepository {
 
     fun isPlayerInThisLobby(userId: Int, lobbyId: UUID): Boolean
 
-    fun alreadyUsedThreeTries(userId: Int, matchId: UUID) : Boolean
-
     fun countPlayerInLobby(lobbyId: UUID): Int
 
     fun markPlayersAsPlaying(lobbyId: UUID)
 
-    fun findPlayerByUUID(playerId: UUID): Player?
+    fun findPlayerByUUID(playerId:  Int): Player?
 
-    fun updatePlayerBalance(playerId: UUID, newBalance: Int): Unit
+    fun updatePlayerBalance(playerId: Int, newBalance: Int): Unit
 
-    fun updateGameState(playerId: UUID, state: String): Unit
+    fun updatePlayerState(playerId: Int, state: String): Unit
 }

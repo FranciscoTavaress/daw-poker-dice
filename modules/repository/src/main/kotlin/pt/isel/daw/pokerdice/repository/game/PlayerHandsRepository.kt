@@ -9,11 +9,11 @@ interface PlayerHandsRepository {
 
     fun insertReroll(roundId: Int, playerId: Int, nextTry: Int, newHand: String): Int
 
+    fun finalizeCurrentHand(roundId: Int, playerId: Int)
+
     fun updateHoldMaskOfLastPlay(roundId: Int, playerId: Int, numTry: Int, holdMask: Int)
 
     fun existsAny(roundId: Int, playerId: Int) : Boolean
 
-    fun maxTry(roundId: Int, playerId: Int) : Int
-
-    fun getLast(roundInt: Int, playerId: Int) : PlayerHand
+    fun getLastHand(roundInt: Int, playerId: Int) : PlayerHand?
 }

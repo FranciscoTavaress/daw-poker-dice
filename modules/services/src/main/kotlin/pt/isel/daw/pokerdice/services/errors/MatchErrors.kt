@@ -1,26 +1,27 @@
 package pt.isel.daw.pokerdice.services.errors
 
+sealed class MatchError {
 
+    sealed class Play : MatchError() {
+        data object MatchNotFound : Play()
+        data object MatchAlreadyFinished : Play()
+        data object PlayerNotInThisMatch : Play()
+        data object PlayerEliminated : Play()
+        data object NoActiveRound : Play()
+        data object NotPlayerTurn : Play()
+        data object HasNotRollDiceYet : Play()
+        data object AlreadyUsedThreeTries : Play()
+        data object InvalidHoldDiceInput : Play()
+        data object AlreadyRolledDice : Play()
+    }
 
-sealed class MatchCreationError {
-    data object LobbyNotFound : MatchCreationError()
-    data object UserNotInLobby : MatchCreationError()
-    data object UserNotHost : MatchCreationError()
-    data object LobbyNotFull : MatchCreationError()
-    data object LobbyClosed : MatchCreationError()
-    data object MatchAlreadyOnGoing : MatchCreationError()
-    data object UpdatingMatchPlayers : MatchCreationError()
-}
-
-sealed class MatchPlayError {
-    data object MatchNotFound : MatchPlayError()
-    data object MatchAlreadyFinished : MatchPlayError()
-    data object PlayerNotInThisMatch : MatchPlayError()
-    data object NotPlayerTurn : MatchPlayError()
-    data object NoActiveRound : MatchPlayError()
-    data object AlreadyUsedThreeTries : MatchPlayError()
-    data object PlayerEliminated : MatchPlayError()
-    data object HasNotRollDiceYet : MatchPlayError()
-    data object InvalidHoldDiceInput : MatchPlayError()
-    data object AlreadyRolledDice : MatchPlayError()
+    sealed class Creation : MatchError() {
+        data object LobbyNotFound : Creation()
+        data object UserNotInLobby : Creation()
+        data object UserNotHost : Creation()
+        data object LobbyNotFull : Creation()
+        data object LobbyClosed : Creation()
+        data object MatchAlreadyOnGoing : Creation()
+        data object UpdatingMatchPlayers : Creation()
+    }
 }

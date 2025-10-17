@@ -1,31 +1,31 @@
 package pt.isel.daw.pokerdice.services.errors
 
 
+sealed class LobbyError {
 
-sealed class LobbyCreationError {
-    data object LobbyAlreadyExists : LobbyCreationError()
-    data object LobbyNameAlreadyExists : LobbyCreationError()
-    data object InvalidLobbyAttributes : LobbyCreationError()
-    data object InvalidLobbyDescription : LobbyCreationError()
-    data object UserAlreadyInLobby : LobbyCreationError()
-    data object InvalidExpectedPlayers : LobbyCreationError()
-    data object InvalidRounds : LobbyCreationError()
-    data object InvalidAnte : LobbyCreationError()
-    data object InvalidInitialBalance : LobbyCreationError()
-    data object InitialBalanceLessThanAnte : LobbyCreationError()
-}
+    sealed class Creation : LobbyError() {
+        data object LobbyAlreadyExists : Creation()
+        data object LobbyNameAlreadyExists : Creation()
+        data object InvalidLobbyAttributes : Creation()
+        data object InvalidLobbyDescription : Creation()
+        data object UserAlreadyInLobby : Creation()
+        data object InvalidExpectedPlayers : Creation()
+        data object InvalidRounds : Creation()
+        data object InvalidAnte : Creation()
+        data object InvalidInitialBalance : Creation()
+        data object InitialBalanceLessThanAnte : Creation()
+    }
 
+    sealed class Join : LobbyError() {
+        data object UserAlreadyInLobby : Join()
+        data object LobbyIsFull : Join()
+        data object LobbyNotFound : Join()
+        data object LobbyIsNotWaiting : Join()
+    }
 
-sealed class LobbyJoinError {
-    data object UserAlreadyInLobby : LobbyJoinError()
-    data object LobbyIsFull : LobbyJoinError()
-    data object LobbyNotFound : LobbyJoinError()
-    data object LobbyIsNotWaiting : LobbyJoinError()
-}
-
-
-sealed class LobbyLeaveError {
-    data object LobbyNotFound : LobbyLeaveError()
-    data object UserIsNotInLobby : LobbyLeaveError()
+    sealed class Leave : LobbyError() {
+        data object LobbyNotFound : Leave()
+        data object UserIsNotInLobby : Leave()
+    }
 }
 

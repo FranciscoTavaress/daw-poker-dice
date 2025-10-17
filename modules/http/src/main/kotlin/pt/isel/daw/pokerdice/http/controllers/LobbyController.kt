@@ -55,7 +55,8 @@ class LobbyController(
         authUser: AuthenticatedUser
     ) : ResponseEntity<*> =
         handler(lobbiesService.leaveLobby(UUID.fromString(lobbyId), authUser.user), HttpStatus.OK) {
-            error -> error.toHttp() }
+            error -> error.toHttp()
+        }
 
 
 

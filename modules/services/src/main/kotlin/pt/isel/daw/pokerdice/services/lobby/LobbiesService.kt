@@ -4,17 +4,15 @@ import jakarta.inject.Named
 import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
-import pt.isel.daw.pokerdice.services.errors.LobbyCreationError
-import pt.isel.daw.pokerdice.services.errors.LobbyJoinError
-import pt.isel.daw.pokerdice.services.errors.LobbyLeaveError
+import pt.isel.daw.pokerdice.services.errors.LobbyError
 import pt.isel.daw.pokerdice.utils.Either
 import pt.isel.daw.pokerdice.utils.failure
 import pt.isel.daw.pokerdice.utils.success
 import java.util.*
 
-typealias LobbyCreationResult = Either<LobbyCreationError, UUID>
-typealias LobbyJoinResult = Either<LobbyJoinError, UUID>
-typealias LobbyLeaveResult = Either<LobbyLeaveError, UUID>
+typealias LobbyCreationResult = Either<LobbyError.Creation, UUID>
+typealias LobbyJoinResult = Either<LobbyError.Join, UUID>
+typealias LobbyLeaveResult = Either<LobbyError.Leave, UUID>
 
 @Named
 class LobbiesService(
@@ -35,13 +33,13 @@ class LobbiesService(
             val playerRepo = ts.playersRepository
 
             val error = when {
-                playerRepo.isPlayerInAnyLobby(host.id) -> LobbyCreationError.UserAlreadyInLobby
-                lobbyRepo.isLobbyNameTaken(name) -> LobbyCreationError.LobbyNameAlreadyExists
-                expectedPlayers < 2 -> LobbyCreationError.InvalidExpectedPlayers
-                rounds <= 0 ->  LobbyCreationError.InvalidRounds
-                ante <= 0 -> LobbyCreationError.InvalidAnte
-                initialBalance <= 0 -> LobbyCreationError.InvalidInitialBalance
-                initialBalance < ante -> LobbyCreationError.InitialBalanceLessThanAnte
+                playerRepo.isPlayerInAnyLobby(host.id) -> LobbyError.Creation.UserAlreadyInLobby
+                lobbyRepo.isLobbyNameTaken(name) -> LobbyError.Creation.LobbyNameAlreadyExists
+                expectedPlayers < 2 -> LobbyError.Creation.InvalidExpectedPlayers
+                rounds <= 0 ->  LobbyError.Creation.InvalidRounds
+                ante <= 0 -> LobbyError.Creation.InvalidAnte
+                initialBalance <= 0 -> LobbyError.Creation.InvalidInitialBalance
+                initialBalance < ante -> LobbyError.Creation.InitialBalanceLessThanAnte
                 else -> null
             }
 
@@ -79,14 +77,14 @@ class LobbiesService(
             val playerRepo = ts.playersRepository
 
             val lobby = lobbyRepo.findLobbyByUUID(lobbyId)
-                ?: return@run failure(LobbyJoinError.LobbyNotFound)
+                ?: return@run failure(LobbyError.Join.LobbyNotFound)
 
             val numOfCurrentPlayers = playerRepo.countPlayerInLobby(lobbyId)
 
             val error = when {
-                playerRepo.isPlayerInAnyLobby(user.id) -> LobbyJoinError.UserAlreadyInLobby
-                lobby.state !is Lobby.LobbyState.WaitingForPlayers -> LobbyJoinError.LobbyIsNotWaiting
-                numOfCurrentPlayers >= lobby.matchSettings.maxPlayers -> LobbyJoinError.LobbyIsFull
+                playerRepo.isPlayerInAnyLobby(user.id) -> LobbyError.Join.UserAlreadyInLobby
+                lobby.state !is Lobby.LobbyState.WaitingForPlayers -> LobbyError.Join.LobbyIsNotWaiting
+                numOfCurrentPlayers >= lobby.matchSettings.maxPlayers -> LobbyError.Join.LobbyIsFull
                 else -> null
             }
 
@@ -117,10 +115,10 @@ class LobbiesService(
             val playerRepo = ts.playersRepository
 
             val lobby = lobbyRepo.findLobbyByUUID(lobbyId)
-                ?: return@run failure(LobbyLeaveError.LobbyNotFound)
+                ?: return@run failure(LobbyError.Leave.LobbyNotFound)
 
             if(!(playerRepo.isPlayerInThisLobby(user.id, lobbyId))) {
-                return@run failure(LobbyLeaveError.UserIsNotInLobby)
+                return@run failure(LobbyError.Leave.UserIsNotInLobby)
             }
 
             playerRepo.leaveLobby(user.id, lobbyId)

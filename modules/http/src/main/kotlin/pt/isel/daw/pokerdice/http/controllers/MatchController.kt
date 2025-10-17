@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RestController
 import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
 import pt.isel.daw.pokerdice.http.Uris
 import pt.isel.daw.pokerdice.http.mappers.handler
@@ -13,7 +14,7 @@ import pt.isel.daw.pokerdice.http.mappers.toHttp
 import pt.isel.daw.pokerdice.services.match.MatchService
 import java.util.UUID
 
-
+@RestController
 class MatchController(
     private val matchServices: MatchService
 ) {
@@ -55,9 +56,10 @@ class MatchController(
     fun holdDices(
         @PathVariable matchId: String,
         authUser: AuthenticatedUser
-    ): ResponseEntity<*> {
-        TODO()
-    }
+    ): ResponseEntity<*> =
+        handler(matchServices.endPlay(UUID.fromString(matchId), authUser.user), HttpStatus.OK) {
+            error -> error.toHttp()
+        }
 
     @GetMapping(Uris.Match.GET_HAND)
     fun getPlayerHand(
