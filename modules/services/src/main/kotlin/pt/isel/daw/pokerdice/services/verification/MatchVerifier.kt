@@ -3,32 +3,18 @@ package pt.isel.daw.pokerdice.services.verification
 import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.game.Match
 import pt.isel.daw.pokerdice.domain.game.MatchPlayers
-
-sealed class StartRoundError {
-    data object FindingMatch : StartRoundError()
-    data object FindingLobby : StartRoundError()
-    data object GettingActiveMatchPlayers : StartRoundError()
-    data object UpdatingBalance : StartRoundError()
-    data object NotEnoughPlayersToStart : StartRoundError()
-    data object CreatingRound : StartRoundError()
-    data object UpdatingMatch : StartRoundError()
-    data object MatchAlreadyCompleted : StartRoundError()
-    data object LobbyNotInMatchState : StartRoundError()
-    data object NoActivePlayers : StartRoundError()
-    data object MaxRoundsReached : StartRoundError()
-    data object RoundAlreadyInProgress : StartRoundError()
-}
+import pt.isel.daw.pokerdice.services.verification.errors.MatchError
 
 object MatchVerifier {
 
-    fun startRound(match: Match, lobby: Lobby, matchPlayers: Array<MatchPlayers>): StartRoundError? {
+    fun startRound(match: Match, lobby: Lobby, matchPlayers: Array<MatchPlayers>): MatchError.OpenRound? {
         return when {
-            match.isCompleted -> StartRoundError.MatchAlreadyCompleted
-            lobby.state != Lobby.LobbyState.InMatch -> StartRoundError.LobbyNotInMatchState
-            matchPlayers.isEmpty() -> StartRoundError.NoActivePlayers
-            matchPlayers.size < 2 -> StartRoundError.NotEnoughPlayersToStart
-            match.currentRound != null && match.currentRound!! >= match.totalRounds -> StartRoundError.MaxRoundsReached
-            match.currentRound != null && isRoundInProgress(match) -> StartRoundError.RoundAlreadyInProgress
+            match.isCompleted -> MatchError.OpenRound.MatchAlreadyCompleted
+            lobby.state != Lobby.LobbyState.InMatch -> MatchError.OpenRound.LobbyNotInMatchState
+            matchPlayers.isEmpty() -> MatchError.OpenRound.NoActivePlayers
+            matchPlayers.size < 2 -> MatchError.OpenRound.NotEnoughPlayersToStart
+            match.currentRound != null && match.currentRound!! >= match.totalRounds -> MatchError.OpenRound.MaxRoundsReached
+            match.currentRound != null && isRoundInProgress(match) -> MatchError.OpenRound.RoundAlreadyInProgress
             else -> null
         }
     }

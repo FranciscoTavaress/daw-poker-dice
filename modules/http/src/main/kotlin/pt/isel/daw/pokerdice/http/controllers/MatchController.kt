@@ -57,7 +57,7 @@ class MatchController(
         @PathVariable matchId: String,
         authUser: AuthenticatedUser
     ): ResponseEntity<*> =
-        handler(matchServices.endPlay(UUID.fromString(matchId), authUser.user), HttpStatus.OK) {
+        handler(matchServices.lastPlay(UUID.fromString(matchId), authUser.user), HttpStatus.OK) {
             error -> error.toHttp()
         }
 

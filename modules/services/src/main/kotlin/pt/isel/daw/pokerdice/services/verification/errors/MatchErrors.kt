@@ -25,30 +25,30 @@ sealed class MatchError {
         data object UpdatingMatchPlayers : Creation()
     }
 
-    sealed class CompleteRoundError {
-        data object MatchNotFound : CompleteRoundError()
-        data object NoActiveRound : CompleteRoundError()
-        data object RoundNotFound : CompleteRoundError()
-        data object RoundAlreadyCompleted : CompleteRoundError()
-        data object GettingActivePlayers : CompleteRoundError()
-        data object FindingWinner : CompleteRoundError()
-        data object UpdatingRound : CompleteRoundError()
-        data object DistributingPrize : CompleteRoundError()
-        data object UpdatingMatch : CompleteRoundError()
+    sealed class CloseRound : MatchError(){
+        data object MatchNotFound : CloseRound()
+        data object NoActiveRound : CloseRound()
+        data object RoundNotFound : CloseRound()
+        data object RoundAlreadyCompleted : CloseRound()
+        data object GettingActivePlayers : CloseRound()
+        data object FindingWinner : CloseRound()
+        data object UpdatingRound : CloseRound()
+        data object DistributingPrize : CloseRound()
+        data object UpdatingMatch : CloseRound()
     }
 
-    sealed class StartRoundError {
-        data object FindingMatch : StartRoundError()
-        data object FindingLobby : StartRoundError()
-        data object GettingActiveMatchPlayers : StartRoundError()
-        data object UpdatingBalance : StartRoundError()
-        data object NotEnoughPlayersToStart : StartRoundError()
-        data object CreatingRound : StartRoundError()
-        data object UpdatingMatch : StartRoundError()
-        data object MatchAlreadyCompleted : StartRoundError()
-        data object LobbyNotInMatchState : StartRoundError()
-        data object NoActivePlayers : StartRoundError()
-        data object MaxRoundsReached : StartRoundError()
-        data object RoundAlreadyInProgress : StartRoundError()
+    sealed class OpenRound: MatchError() {
+        data object FindingMatch : OpenRound()
+        data object FindingLobby : OpenRound()
+        data object GettingActiveMatchPlayers : OpenRound()
+        data object UpdatingBalance : OpenRound()
+        data object NotEnoughPlayersToStart : OpenRound()
+        data object CreatingRound : OpenRound()
+        data object UpdatingMatch : OpenRound()
+        data object MatchAlreadyCompleted : OpenRound()
+        data object LobbyNotInMatchState : OpenRound()
+        data object NoActivePlayers : OpenRound()
+        data object MaxRoundsReached : OpenRound()
+        data object RoundAlreadyInProgress : OpenRound()
     }
 }

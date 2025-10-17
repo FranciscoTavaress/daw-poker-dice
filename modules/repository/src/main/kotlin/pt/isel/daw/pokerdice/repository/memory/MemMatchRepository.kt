@@ -30,4 +30,8 @@ class MemMatchRepository(): MatchRepository {
     override fun updateMatchOnStartRound(matchId: UUID, currentRound: Int, turnPlayerId: Int) {
         TODO("Not yet implemented")
     }
+
+    override fun updateMatchOnRoundCompletion(matchId: UUID) {
+        TODO("Not yet implemented")
+    }
 }

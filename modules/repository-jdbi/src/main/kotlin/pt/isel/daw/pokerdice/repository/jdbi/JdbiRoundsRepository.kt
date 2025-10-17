@@ -33,4 +33,12 @@ class JdbiRoundsRepository(
     ): Int? {
         TODO("Not yet implemented")
     }
+
+    override fun findRoundById(roundId: Int): Round? {
+        TODO("Not yet implemented")
+    }
+
+    override fun updateRoundCompletion(roundId: Int, winnerId: Int) {
+        TODO("Not yet implemented")
+    }
 }

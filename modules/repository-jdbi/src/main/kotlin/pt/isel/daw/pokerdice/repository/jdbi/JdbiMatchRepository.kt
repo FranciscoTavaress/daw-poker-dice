@@ -86,4 +86,8 @@ class JdbiMatchRepository(
         TODO("Not yet implemented")
     }
 
+    override fun updateMatchOnRoundCompletion(matchId: UUID) {
+        TODO("Not yet implemented")
+    }
+
 }

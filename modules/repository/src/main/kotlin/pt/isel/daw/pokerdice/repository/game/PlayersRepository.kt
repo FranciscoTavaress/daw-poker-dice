@@ -23,4 +23,7 @@ interface PlayersRepository {
     fun updatePlayerBalance(playerId: Int, newBalance: Int): Unit
 
     fun updatePlayerState(playerId: Int, state: String): Unit
+
+    fun updateGameState(playerId: Int, newState: String): Unit
+
 }

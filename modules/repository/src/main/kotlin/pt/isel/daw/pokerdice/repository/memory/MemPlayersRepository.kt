@@ -51,4 +51,8 @@ class MemPlayersRepository(): PlayersRepository {
     override fun updatePlayerState(playerId: Int, state: String) {
         TODO("Not yet implemented")
     }
+
+    override fun updateGameState(playerId: Int, newState: String) {
+        TODO("Not yet implemented")
+    }
 }
