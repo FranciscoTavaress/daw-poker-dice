@@ -5,33 +5,65 @@ import pt.isel.daw.pokerdice.domain.game.Player
 import java.util.UUID
 
 interface PlayersRepository {
-    fun createPlayer(userId: Int, lobbyId: UUID, balance: Int): Int
+    fun createPlayer(
+        userId: Int,
+        lobbyId: UUID,
+        balance: Int,
+    ): Int
 
-    fun findByUserIdInMatch(userId: Int, matchId: UUID) : Player?
+    fun findByUserIdInMatch(
+        userId: Int,
+        matchId: UUID,
+    ): Player?
 
-    fun leaveLobby(userId: Int, lobbyId: UUID)
+    fun leaveLobby(
+        userId: Int,
+        lobbyId: UUID,
+    )
 
     fun isPlayerInAnyLobby(userId: Int): Boolean
 
-    fun isPlayerInThisLobby(userId: Int, lobbyId: UUID): Boolean
+    fun isPlayerInThisLobby(
+        userId: Int,
+        lobbyId: UUID,
+    ): Boolean
 
     fun countPlayersInLobby(lobbyId: UUID): Int
 
     fun markPlayersAsPlaying(lobbyId: UUID)
 
-    fun updatePlayerBalance(playerId: Int, amount: Int): Unit
+    fun updatePlayerBalance(
+        playerId: Int,
+        amount: Int,
+    ): Unit
 
-    fun updatePlayerState(playerId: Int, state: Player.GameState): Unit
+    fun updatePlayerState(
+        playerId: Int,
+        state: Player.GameState,
+    ): Unit
 
-    fun setAllGameState(matchId: UUID, state: Player.GameState)
+    fun setAllGameState(
+        matchId: UUID,
+        state: Player.GameState,
+    )
 
-    fun refundAnte(matchId: UUID, ante: Int)
+    fun refundAnte(
+        matchId: UUID,
+        ante: Int,
+    )
 
-    fun getActivePlayersOrdered(matchId: UUID) : List<ActivePlayerMatch>
+    fun getActivePlayersOrdered(matchId: UUID): List<ActivePlayerMatch>
 
-    fun excludePlayers(matchId: UUID, playerIds: List<Int>)
+    fun excludePlayers(
+        matchId: UUID,
+        playerIds: List<Int>,
+    )
 
-    fun debitBalances(matchId: UUID, playersIds: List<Int>, ante: Int)
+    fun debitBalances(
+        matchId: UUID,
+        playersIds: List<Int>,
+        ante: Int,
+    )
 
     fun resetPlayerStates(lobbyId: UUID)
 }

@@ -14,9 +14,8 @@ import java.lang.IllegalStateException
 
 @Component
 class LobbyArgumentResolver(
-    private val lobbyService: LobbiesService
+    private val lobbyService: LobbiesService,
 ) : HandlerMethodArgumentResolver {
-
     override fun supportsParameter(parameter: MethodParameter): Boolean {
         return parameter.parameterType == Lobby::class.java
     }
@@ -25,18 +24,20 @@ class LobbyArgumentResolver(
         parameter: MethodParameter,
         mavContainer: ModelAndViewContainer?,
         webRequest: NativeWebRequest,
-        binderFactory: WebDataBinderFactory?
+        binderFactory: WebDataBinderFactory?,
     ): Any? {
-        val request =
-            webRequest.getNativeRequest(HttpServletRequest::class.java)
-                ?: throw IllegalStateException("TODO")
-
-        val pathVariables= request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE)
-                                as? Map<String, String> ?:emptyMap()
-
-        val lobbyId = pathVariables[PATH_VARIABLE_NAME] ?: throw IllegalStateException("TODO")
-
-        return lobbyService.getLobby(lobbyId.toInt())
+//        val request =
+//            webRequest.getNativeRequest(HttpServletRequest::class.java)
+//                ?: throw IllegalStateException("TODO")
+//
+//        val pathVariables =
+//            request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE)
+//                as? Map<String, String> ?: emptyMap()
+//
+//        val lobbyId = pathVariables[PATH_VARIABLE_NAME] ?: throw IllegalStateException("TODO")
+//
+//        return lobbyService.getLobby(lobbyId.toInt())
+        TODO()
     }
 
     companion object {

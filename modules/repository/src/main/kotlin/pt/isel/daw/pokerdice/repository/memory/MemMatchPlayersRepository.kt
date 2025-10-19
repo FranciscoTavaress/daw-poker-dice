@@ -14,7 +14,7 @@ class MemMatchPlayersRepository(
     private val matchPlayers: MutableList<MatchPlayers>,
     private val players: MutableList<Player>,
 ) : MatchPlayersRepository {
-    override fun getActiveMatchPlayers(matchId: UUID): List<MatchPlayers>?  {
+    override fun getActiveMatchPlayers(matchId: UUID): List<MatchPlayers>? {
         val p = matchPlayers.filter { it.matchId == matchId && it.isActive }
         return p.ifEmpty { null }
     }

@@ -21,11 +21,9 @@ dependencies {
     implementation("org.springframework:spring-tx")
     implementation("org.springframework:spring-jdbc")
 
-
     testImplementation(project(":repository-jdbi"))
     testImplementation("org.jdbi:jdbi3-core:3.37.1")
     testImplementation("org.postgresql:postgresql:42.7.2")
-
 
     testImplementation(kotlin("test"))
     testImplementation("org.springframework.boot:spring-boot-starter-test")

@@ -5,11 +5,15 @@ import kotlin.reflect.KParameter
 @Target(AnnotationTarget.VALUE_PARAMETER)
 @Retention(AnnotationRetention.RUNTIME)
 annotation class SimpleDescription(
-    val maxLength: Int = 500
+    val maxLength: Int = 500,
 )
 
 @Throws(IllegalArgumentException::class)
-fun validateSimpleDescription(param: KParameter, value: Any?, annotation: SimpleDescription) {
+fun validateSimpleDescription(
+    param: KParameter,
+    value: Any?,
+    annotation: SimpleDescription,
+) {
     val str = value as? String ?: throw IllegalArgumentException("${param.name} must be a String")
 
     require(str.isNotBlank()) { "${param.name} must not be blank" }

@@ -9,7 +9,7 @@ import java.util.UUID
 class PlayerMapper : RowMapper<Player> {
     override fun map(
         rs: ResultSet,
-        ctx: StatementContext?
+        ctx: StatementContext?,
     ): Player {
         return Player(
             id = rs.getInt("id"),
@@ -19,7 +19,7 @@ class PlayerMapper : RowMapper<Player> {
             gameState = Player.GameState.fromDbState(rs.getString("game_state")),
             balance = rs.getInt("balance"),
             createdAt = rs.getLong("created_at"),
-            updatedAt = rs.getLong("updated_at")
+            updatedAt = rs.getLong("updated_at"),
         )
     }
 }

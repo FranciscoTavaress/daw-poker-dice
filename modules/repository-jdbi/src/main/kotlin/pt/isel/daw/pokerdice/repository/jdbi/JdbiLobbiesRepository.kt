@@ -12,9 +12,10 @@ import java.util.UUID
 @Repository
 @Profile("Jdbi")
 class JdbiLobbiesRepository(
-    private val handle: Handle
+    private val handle: Handle,
 ) : LobbiesRepository {
-    private val lobbySelectClause = """
+    private val lobbySelectClause =
+        """
         l.id as lobby_id,
         l.name as lobby_name,
         l.description as lobby_description,
@@ -29,7 +30,7 @@ class JdbiLobbiesRepository(
         u.id as user_id,
         u.username,
         u.password_validation
-    """.trimIndent()
+        """.trimIndent()
 
     override fun createLobby(
         name: String,
@@ -38,14 +39,14 @@ class JdbiLobbiesRepository(
         expectedPlayers: Int,
         rounds: Int,
         initialBalance: Int,
-        ante: Int
+        ante: Int,
     ): UUID {
         val now = System.currentTimeMillis()
         return handle.createUpdate(
             """
             INSERT INTO dbo.Lobbies (name, description, host_id, expected_players, rounds, initial_balance, ante, state, created_at, updated_at)
             VALUES (:name, :description, :host_id, :expected_players, :rounds, :initial_balance, :ante, :state, :created_at, :updated_at)
-            """.trimIndent()
+            """.trimIndent(),
         )
             .bind("name", name)
             .bind("description", description)
@@ -65,11 +66,11 @@ class JdbiLobbiesRepository(
     override fun findByName(name: String): Lobby? {
         return handle.createQuery(
             """
-        SELECT $lobbySelectClause
-        FROM dbo.Lobbies as l
-        JOIN dbo.Users as u ON l.host_id = u.id
-        WHERE l.name = :name
-        """.trimIndent()
+            SELECT $lobbySelectClause
+            FROM dbo.Lobbies as l
+            JOIN dbo.Users as u ON l.host_id = u.id
+            WHERE l.name = :name
+            """.trimIndent(),
         )
             .bind("name", name)
             .mapTo<Lobby>()
@@ -83,56 +84,55 @@ class JdbiLobbiesRepository(
             from dbo.Lobbies as l
             join dbo.Users as u on l.host_id = u.id
             order by l.created_at desc
-            """.trimIndent()
+            """.trimIndent(),
         )
             .mapTo<Lobby>()
             .list() as List<Lobby>
 
-
     override fun isLobbyNameTaken(name: String): Boolean =
         handle.createQuery(
             """
-        select exists(
-          select 1
-          from dbo.Lobbies
-          where name = :name
-        )
-        """.trimIndent()
+            select exists(
+              select 1
+              from dbo.Lobbies
+              where name = :name
+            )
+            """.trimIndent(),
         )
             .bind("name", name)
             .mapTo<Boolean>()
             .first()
 
-
-    override fun findLobbyByUUID(lobbyId: UUID) : Lobby? {
+    override fun findLobbyByUUID(lobbyId: UUID): Lobby? {
         return handle.createQuery(
             """
-        SELECT $lobbySelectClause        
-        FROM dbo.Lobbies as l
-        JOIN dbo.Users as u ON l.host_id = u.id
-        WHERE l.id = :lobbyId
-        """.trimIndent()
+            SELECT $lobbySelectClause        
+            FROM dbo.Lobbies as l
+            JOIN dbo.Users as u ON l.host_id = u.id
+            WHERE l.id = :lobbyId
+            """.trimIndent(),
         )
             .bind("lobbyId", lobbyId)
             .mapTo<Lobby>()
             .singleOrNull()
     }
 
-    override fun updateLobbyState(lobbyId: UUID, state: Lobby.LobbyState) {
+    override fun updateLobbyState(
+        lobbyId: UUID,
+        state: Lobby.LobbyState,
+    ) {
         val now = System.currentTimeMillis()
         handle.createUpdate(
             """
-        UPDATE dbo.Lobbies
-        SET state = :state,
-            updated_at = :now
-        WHERE id = :id
-        """.trimIndent()
+            UPDATE dbo.Lobbies
+            SET state = :state,
+                updated_at = :now
+            WHERE id = :id
+            """.trimIndent(),
         )
-            .bind("state", state.toDbValue())   // 'waiting' | 'full' | 'started' | 'closed'
+            .bind("state", state.toDbValue()) // 'waiting' | 'full' | 'started' | 'closed'
             .bind("now", now)
             .bind("id", lobbyId)
             .execute()
     }
-
-
 }

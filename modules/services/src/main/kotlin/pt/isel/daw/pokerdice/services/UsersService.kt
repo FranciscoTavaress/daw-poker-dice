@@ -34,7 +34,6 @@ class UsersService(
     private val usersDomain: UsersDomain,
     private val clock: Clock,
 ) {
-
     fun createUser(
         username: String,
         password: String,

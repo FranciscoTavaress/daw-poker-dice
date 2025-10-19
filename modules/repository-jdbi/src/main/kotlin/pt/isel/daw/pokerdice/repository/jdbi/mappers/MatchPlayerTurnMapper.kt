@@ -9,13 +9,13 @@ import java.sql.ResultSet
 class MatchPlayerTurnMapper : RowMapper<MatchPlayerTurn> {
     override fun map(
         rs: ResultSet,
-        ctx: StatementContext?
+        ctx: StatementContext?,
     ): MatchPlayerTurn {
         return MatchPlayerTurn(
             playerId = rs.getInt("player_id"),
             seat = rs.getInt("seat"),
             isActive = rs.getBoolean("is_active"),
-            gameState = Player.GameState.fromDbState(rs.getString("game_state"))
+            gameState = Player.GameState.fromDbState(rs.getString("game_state")),
         )
     }
 }

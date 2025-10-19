@@ -1,7 +1,12 @@
 package pt.isel.daw.pokerdice.repository.transaction
 
-
-import pt.isel.daw.pokerdice.repository.game.*
+import pt.isel.daw.pokerdice.repository.game.LobbiesRepository
+import pt.isel.daw.pokerdice.repository.game.MatchPlayersRepository
+import pt.isel.daw.pokerdice.repository.game.MatchRepository
+import pt.isel.daw.pokerdice.repository.game.PlayerHandsRepository
+import pt.isel.daw.pokerdice.repository.game.PlayersRepository
+import pt.isel.daw.pokerdice.repository.game.RoundsRepository
+import pt.isel.daw.pokerdice.repository.game.UsersRepository
 
 interface Transaction {
     val usersRepository: UsersRepository
@@ -12,9 +17,9 @@ interface Transaction {
 
     val playersRepository: PlayersRepository
 
-    val roundsRepository : RoundsRepository
+    val roundsRepository: RoundsRepository
 
-    val playersHandsRepository : PlayerHandsRepository
+    val playersHandsRepository: PlayerHandsRepository
 
     val matchPlayersRepository: MatchPlayersRepository
 

@@ -5,5 +5,5 @@ Content-Type: application/json
 
 {
   "username": "chico",
-  "password": "metallica"
+  "password": "password"
 }

@@ -7,5 +7,5 @@ data class LobbyOutputModel(
     val description: String,
     val hostName: String,
     val state: String,
-    val matchSetup: Lobby.MatchSettings
+    val matchSetup: Lobby.MatchSettings,
 )

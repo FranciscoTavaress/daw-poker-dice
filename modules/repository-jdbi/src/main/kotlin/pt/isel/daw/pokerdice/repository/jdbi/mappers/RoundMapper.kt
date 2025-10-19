@@ -7,7 +7,10 @@ import java.sql.ResultSet
 import java.util.UUID
 
 class RoundMapper : RowMapper<Round> {
-    override fun map(rs: ResultSet, ctx: StatementContext?): Round {
+    override fun map(
+        rs: ResultSet,
+        ctx: StatementContext?,
+    ): Round {
         return Round(
             id = rs.getInt("id"),
             matchId = rs.getObject("match_id", UUID::class.java),
@@ -17,7 +20,7 @@ class RoundMapper : RowMapper<Round> {
             state = Round.RoundState.fromDb(rs.getString("state")),
             winnerId = rs.getObject("winner_id")?.let { (it as Number).toInt() },
             createdAt = rs.getLong("created_at"),
-            updatedAt = rs.getLong("updated_at")
+            updatedAt = rs.getLong("updated_at"),
         )
     }
 }

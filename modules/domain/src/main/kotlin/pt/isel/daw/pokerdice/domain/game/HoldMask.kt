@@ -1,9 +1,7 @@
 package pt.isel.daw.pokerdice.domain.game
 
-
 // ajuda a inteligencia artificial (01101) -> (1,3,4)
 object HoldMask {
-
     /**
      * Converte uma lista de índices (1-based, ex: [1,3,5])
      * numa máscara de bits (ex: 10101 -> 21).
@@ -25,7 +23,5 @@ object HoldMask {
     /**
      * Devolve a máscara como string binária legível (ex: "11011").
      */
-    fun toBinaryString(mask: Int): String =
-        mask.toString(2).padStart(5, '0')
+    fun toBinaryString(mask: Int): String = mask.toString(2).padStart(5, '0')
 }
-

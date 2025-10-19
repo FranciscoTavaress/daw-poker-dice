@@ -1,9 +1,8 @@
 package pt.isel.daw.pokerdice.domain.game
 
 data class Hand(
-    val dice: List<Dice>
+    val dice: List<Dice>,
 ) {
-
     companion object {
         fun fresh(): Hand = Hand(List(5) { Dice.rollNew() })
 
@@ -18,10 +17,11 @@ data class Hand(
 
     fun reRoll(holds: List<Int>): Hand {
         require(holds.all { it in 1..5 }) { "Indices must be between 1 and 5" }
-        val newDice = dice.mapIndexed { idx, dice ->
-            val diceNumber = idx + 1
-            if (diceNumber in holds) dice else dice.roll()
-        }
+        val newDice =
+            dice.mapIndexed { idx, dice ->
+                val diceNumber = idx + 1
+                if (diceNumber in holds) dice else dice.roll()
+            }
         return Hand(newDice)
     }
 
@@ -43,7 +43,6 @@ data class Hand(
     }
 }
 
-
 private fun isFiveOfAKind(faceCounts: Map<Face, Int>): Boolean {
     return faceCounts.size == 1
 }
@@ -59,7 +58,7 @@ private fun isFullHouse(faceCounts: Map<Face, Int>): Boolean {
 private fun isStraight(faceRanks: List<Int>): Boolean {
     // Check for both possible straights: A-K-Q-J-10 and K-Q-J-10-9
     val highStraight = listOf(6, 5, 4, 3, 2) // A-K-Q-J-10
-    val lowStraight = listOf(5, 4, 3, 2, 1)  // K-Q-J-10-9
+    val lowStraight = listOf(5, 4, 3, 2, 1) // K-Q-J-10-9
 
     return faceRanks == highStraight || faceRanks == lowStraight
 }
@@ -75,4 +74,3 @@ private fun isTwoPairs(faceCounts: Map<Face, Int>): Boolean {
 private fun isOnePair(faceCounts: Map<Face, Int>): Boolean {
     return faceCounts.count { it.value == 2 } == 1 && faceCounts.size == 4
 }
-

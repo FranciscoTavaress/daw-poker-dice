@@ -1,4 +1,3 @@
 package pt.isel.daw.pokerdice
 
-class MemMatchRepositoryTest {
-}
+class MemMatchRepositoryTest

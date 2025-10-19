@@ -10,7 +10,7 @@ class JdbiTransaction(
 ) : Transaction {
     override val usersRepository: UsersRepository = JdbiUsersRepository(handle)
     override val lobbiesRepository: LobbiesRepository = JdbiLobbiesRepository(handle)
-    override val matchRepository: MatchRepository= JdbiMatchRepository(handle)
+    override val matchRepository: MatchRepository = JdbiMatchRepository(handle)
     override val playersRepository: PlayersRepository = JdbiPlayersRepository(handle)
     override val matchPlayersRepository: MatchPlayersRepository = JdbiMatchPlayersRepository(handle)
     override val roundsRepository: RoundsRepository = JdbiRoundsRepository(handle)

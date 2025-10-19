@@ -65,7 +65,7 @@ class MemRoundsRepository(
 
     override fun findRoundById(roundId: Int): Round? = rounds.find { it.id == roundId }
 
-     fun updateRoundCompletion(
+    fun updateRoundCompletion(
         roundId: Int,
         winnerId: Int,
     ) {
@@ -97,10 +97,12 @@ class MemRoundsRepository(
         }
     }
 
-    override fun setWinner(roundId: Int, winnerId: Int) {
-        rounds.find { it.id == roundId }?.let{
+    override fun setWinner(
+        roundId: Int,
+        winnerId: Int,
+    ) {
+        rounds.find { it.id == roundId }?.let {
             it.winnerId = winnerId
         }
-
     }
 }

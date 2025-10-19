@@ -16,85 +16,82 @@ import java.util.UUID
 
 @RestController
 class MatchController(
-    private val matchServices: MatchService
+    private val matchServices: MatchService,
 ) {
-
     @PostMapping(Uris.Match.CREATE)
     fun createMatch(
         @PathVariable lobbyId: String,
-        authUser: AuthenticatedUser
+        authUser: AuthenticatedUser,
     ): ResponseEntity<*> =
         handler(matchServices.createMatch(authUser.user, UUID.fromString(lobbyId)), HttpStatus.CREATED) {
-                error -> error.toHttp()
+                error ->
+            error.toHttp()
         }
-
 
     @PostMapping(Uris.Match.PLAY)
     fun rollDice(
         @PathVariable matchId: String,
-        authUser: AuthenticatedUser
+        authUser: AuthenticatedUser,
     ): ResponseEntity<*> =
         handler(matchServices.play(UUID.fromString(matchId), authUser.user), HttpStatus.OK) {
-                error -> error.toHttp()
+                error ->
+            error.toHttp()
         }
-
-
 
     @PostMapping(Uris.Match.PLAY_AGAIN)
     fun rollDiceAgain(
         @PathVariable matchId: String,
         @RequestBody holdDiceInput: List<Int>,
-        authUser: AuthenticatedUser
+        authUser: AuthenticatedUser,
     ): ResponseEntity<*> =
         handler(matchServices.play(UUID.fromString(matchId), authUser.user, holdDiceInput), HttpStatus.OK) {
-                error -> error.toHttp()
+                error ->
+            error.toHttp()
         }
-
-
 
     @PostMapping(Uris.Match.HOLD_DICES)
     fun holdDices(
         @PathVariable matchId: String,
-        authUser: AuthenticatedUser
+        authUser: AuthenticatedUser,
     ): ResponseEntity<*> =
         handler(matchServices.endPlay(UUID.fromString(matchId), authUser.user), HttpStatus.OK) {
-                error -> error.toHttp()
+                error ->
+            error.toHttp()
         }
-
 
     @GetMapping(Uris.Match.GET_HAND)
     fun getPlayerHand(
         @PathVariable matchId: String,
-        authUser: AuthenticatedUser
+        authUser: AuthenticatedUser,
     ): ResponseEntity<*> =
         handler(matchServices.getPlayerHand(UUID.fromString(matchId), authUser.user), HttpStatus.OK) {
-                error -> error.toHttp()
+                error ->
+            error.toHttp()
         }
 
     @GetMapping(Uris.Match.GET_HANDS)
     fun getPlayersHands(
         @PathVariable matchId: String,
-        authUser: AuthenticatedUser
-    ) : ResponseEntity<*> {
+        authUser: AuthenticatedUser,
+    ): ResponseEntity<*> {
         TODO()
     }
 
     @PostMapping(Uris.Match.COMPLETE_ROUND)
     fun completeRound(
-        @PathVariable matchId: String
+        @PathVariable matchId: String,
     ): ResponseEntity<*> =
         handler(matchServices.completeRound(UUID.fromString(matchId)), HttpStatus.OK) {
-                error -> error.toHttp()
+                error ->
+            error.toHttp()
         }
-
 
     @PostMapping(Uris.Match.BEGIN_ROUND)
     fun startRound(
-        @PathVariable matchId: String
+        @PathVariable matchId: String,
     ): ResponseEntity<*> =
         handler(matchServices.startRound(UUID.fromString(matchId)), HttpStatus.OK) {
-                error -> error.toHttp()
+                error ->
+            error.toHttp()
         }
-
-
 }

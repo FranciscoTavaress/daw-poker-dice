@@ -4,8 +4,7 @@ import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.users.User
 import java.util.UUID
 
-interface LobbiesRepository  {
-
+interface LobbiesRepository {
     fun createLobby(
         name: String,
         description: String,
@@ -13,17 +12,19 @@ interface LobbiesRepository  {
         expectedPlayers: Int,
         rounds: Int,
         initialBalance: Int,
-        ante: Int
-    ) : UUID
+        ante: Int,
+    ): UUID
 
-
-    fun updateLobbyState(lobbyId: UUID, state: Lobby.LobbyState)
+    fun updateLobbyState(
+        lobbyId: UUID,
+        state: Lobby.LobbyState,
+    )
 
     fun findByName(name: String): Lobby?
 
-    fun isLobbyNameTaken(name: String) : Boolean
+    fun isLobbyNameTaken(name: String): Boolean
 
-    fun findLobbyByUUID(lobbyId: UUID) : Lobby?
+    fun findLobbyByUUID(lobbyId: UUID): Lobby?
 
-    fun findAll() : List<Lobby>
+    fun findAll(): List<Lobby>
 }

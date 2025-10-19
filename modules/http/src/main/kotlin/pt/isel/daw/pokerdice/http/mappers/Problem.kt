@@ -10,11 +10,12 @@ class Problem(type: String) {
     companion object {
         const val MEDIA_TYPE = "application/problem+json"
 
-        fun response(status: Int, problem: Problem) =
-            ResponseEntity.status(status)
-                .header("Content-Type", MEDIA_TYPE)
-                .body<Any>(problem)
-
+        fun response(
+            status: Int,
+            problem: Problem,
+        ) = ResponseEntity.status(status)
+            .header("Content-Type", MEDIA_TYPE)
+            .body<Any>(problem)
 
         /** ------------------------------INTERNAL / AUTH------------------------------------------**/
         val internalServerError = Problem("internal-server-error")
@@ -67,7 +68,5 @@ class Problem(type: String) {
         val notEnoughPlayersToStart = Problem("not-enough-players-to-start")
         val maxRoundsReached = Problem("max-rounds-reached")
         val distributionFailed = Problem("distribution-failed")
-
     }
-
 }

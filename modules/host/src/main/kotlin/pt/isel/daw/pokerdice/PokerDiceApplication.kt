@@ -16,15 +16,23 @@ import org.springframework.web.context.annotation.RequestScope
 import org.springframework.web.method.support.HandlerMethodArgumentResolver
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
+import pt.isel.daw.pokerdice.domain.game.Lobby
+import pt.isel.daw.pokerdice.domain.game.Match
+import pt.isel.daw.pokerdice.domain.game.MatchPlayers
+import pt.isel.daw.pokerdice.domain.game.Player
+import pt.isel.daw.pokerdice.domain.game.PlayerHand
+import pt.isel.daw.pokerdice.domain.game.Round
 import pt.isel.daw.pokerdice.domain.users.Sha256TokenEncoder
+import pt.isel.daw.pokerdice.domain.users.Token
+import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.domain.users.UsersDomainConfig
 import pt.isel.daw.pokerdice.http.pipeline.AuthenticatedUserArgumentResolver
 import pt.isel.daw.pokerdice.http.pipeline.AuthenticationInterceptor
 import pt.isel.daw.pokerdice.repository.jdbi.configureWithAppRequirements
 import pt.isel.daw.pokerdice.repository.jdbi.transaction.JdbiTransaction
+import pt.isel.daw.pokerdice.repository.transaction.MemTransaction
 import pt.isel.daw.pokerdice.repository.transaction.Transaction
 import kotlin.time.Duration.Companion.hours
-import pt.isel.daw.pokerdice.repository.transaction.MemTransaction
 
 @SpringBootApplication
 class PokerDiceApplication {
@@ -54,22 +62,66 @@ class PokerDiceApplication {
             maxTokensPerUser = 3,
         )
 
-
-    @Bean
-    @RequestScope
-    fun handle(jdbi: Jdbi): Handle = jdbi.open()
-
-
     @Bean
     @Profile("Jdbi")
-    fun jdbiTransaction(handle: Handle): Transaction = JdbiTransaction(handle)
+    @Primary
+    fun jdbiTransaction(jdbi: Jdbi): Transaction = JdbiTransaction(jdbi.open())
 
+    // ------------------------IN MEMORY ----------------------------------//
+    @Bean
+    @Profile("In-Memory")
+    open fun sharedUsers(): MutableList<User> = mutableListOf()
 
     @Bean
     @Profile("In-Memory")
-    @Primary
-    fun memTransaction(): Transaction = MemTransaction()
+    open fun sharedTokens(): MutableList<Token> = mutableListOf()
 
+    @Bean
+    @Profile("In-Memory")
+    open fun sharedLobbies(): MutableList<Lobby> = mutableListOf()
+
+    @Bean
+    @Profile("In-Memory")
+    open fun sharedMatches(): MutableList<Match> = mutableListOf()
+
+    @Bean
+    @Profile("In-Memory")
+    open fun sharedPlayers(): MutableList<Player> = mutableListOf()
+
+    @Bean
+    @Profile("In-Memory")
+    open fun sharedRounds(): MutableList<Round> = mutableListOf()
+
+    @Bean
+    @Profile("In-Memory")
+    open fun sharedPlayersHand(): MutableList<PlayerHand> = mutableListOf()
+
+    @Bean
+    @Profile("In-Memory")
+    open fun sharedMatchPlayers(): MutableList<MatchPlayers> = mutableListOf()
+
+    @Bean
+    @Profile("In-Memory")
+    fun memTransaction(
+        sharedUsers: MutableList<User>,
+        sharedTokens: MutableList<Token>,
+        sharedLobbies: MutableList<Lobby>,
+        sharedMatch: MutableList<Match>,
+        sharedPlayers: MutableList<Player>,
+        sharedRounds: MutableList<Round>,
+        sharedPlayersHand: MutableList<PlayerHand>,
+        sharedMatchPlayers: MutableList<MatchPlayers>,
+    ): Transaction =
+        MemTransaction(
+            sharedUsers,
+            sharedTokens,
+            sharedLobbies,
+            sharedMatch,
+            sharedPlayers,
+            sharedRounds,
+            sharedPlayersHand,
+            sharedMatchPlayers,
+        )
 }
 
 @Configuration

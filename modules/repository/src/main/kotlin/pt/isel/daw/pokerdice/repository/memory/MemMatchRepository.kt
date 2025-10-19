@@ -76,7 +76,7 @@ class MemMatchRepository(
         }
     }
 
-     fun updateMatchOnRoundCompletion(matchId: UUID) {
+    fun updateMatchOnRoundCompletion(matchId: UUID) {
         val match = matches.find { it.id == matchId }
         match?.let {
             val newCurrentRound = (it.currentRound ?: 0) + 1
@@ -123,6 +123,5 @@ class MemMatchRepository(
         }
     }
 
-    override fun findActiveByLobby(lobbyId: UUID): Match? =
-        matches.find { it.lobbyId == lobbyId && it.isStarted && !it.isCompleted}
+    override fun findActiveByLobby(lobbyId: UUID): Match? = matches.find { it.lobbyId == lobbyId && it.isStarted && !it.isCompleted }
 }

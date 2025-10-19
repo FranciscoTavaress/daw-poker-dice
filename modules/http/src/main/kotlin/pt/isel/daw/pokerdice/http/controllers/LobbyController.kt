@@ -14,23 +14,23 @@ import java.util.UUID
 
 @RestController
 class LobbyController(
-    private val lobbiesService: LobbiesService
+    private val lobbiesService: LobbiesService,
 ) {
-
     @PostMapping(Uris.Lobby.CREATE)
     fun createLobby(
         @RequestBody input: LobbyInputModel,
-        authUser: AuthenticatedUser
+        authUser: AuthenticatedUser,
     ): ResponseEntity<*> {
-        val result = lobbiesService.createLobby(
-            input.name,
-            input.description,
-            authUser.user,
-            input.expectedPlayers,
-            input.rounds,
-            input.initialBalance,
-            input.ante
-        )
+        val result =
+            lobbiesService.createLobby(
+                input.name,
+                input.description,
+                authUser.user,
+                input.expectedPlayers,
+                input.rounds,
+                input.initialBalance,
+                input.ante,
+            )
 
         return handler(result, HttpStatus.CREATED) { error -> error.toHttp() }
     }
@@ -38,38 +38,37 @@ class LobbyController(
     @PostMapping(Uris.Lobby.JOIN)
     fun joinLobby(
         @PathVariable lobbyId: String,
-        authUser: AuthenticatedUser
+        authUser: AuthenticatedUser,
     ): ResponseEntity<*> =
         handler(lobbiesService.join(UUID.fromString(lobbyId), authUser.user), HttpStatus.OK) {
-            error -> error.toHttp()
+                error ->
+            error.toHttp()
         }
-
-
 
     @PutMapping(Uris.Lobby.LEAVE)
     fun leaveLobby(
         @PathVariable lobbyId: String,
-        authUser: AuthenticatedUser
-    ) : ResponseEntity<*> =
+        authUser: AuthenticatedUser,
+    ): ResponseEntity<*> =
         handler(lobbiesService.leaveLobby(UUID.fromString(lobbyId), authUser.user), HttpStatus.OK) {
-            error -> error.toHttp()
+                error ->
+            error.toHttp()
         }
-
-
 
     @GetMapping(Uris.Lobby.LIST)
     fun getAllLobbies(): ResponseEntity<*> {
         return ResponseEntity
             .status(HttpStatus.OK)
-            .body(lobbiesService.getAll().map {
-                LobbyOutputModel(
-                    it.name.value,
-                    it.description.value,
-                    it.host.username,
-                    it.state.toString(),
-                    it.matchSettings
-                )
-            })
+            .body(
+                lobbiesService.getAll().map {
+                    LobbyOutputModel(
+                        it.name.value,
+                        it.description.value,
+                        it.host.username,
+                        it.state.toString(),
+                        it.matchSettings,
+                    )
+                },
+            )
     }
-
 }

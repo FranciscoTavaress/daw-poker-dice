@@ -12,16 +12,19 @@ import java.util.*
 @Repository
 @Profile("Jdbi")
 class JdbiPlayersRepository(
-    private val handle: Handle
-): PlayersRepository {
-
-    override fun createPlayer(userId: Int, lobbyId: UUID, balance: Int): Int {
+    private val handle: Handle,
+) : PlayersRepository {
+    override fun createPlayer(
+        userId: Int,
+        lobbyId: UUID,
+        balance: Int,
+    ): Int {
         val now = System.currentTimeMillis()
         return handle.createUpdate(
             """
             INSERT INTO dbo.Players (user_id, lobby_id, state, game_state, balance, created_at, updated_at)
             VALUES (:user_id, :lobby_id, :state, :game_state, :balance, :created_at, :updated_at)
-            """.trimIndent()
+            """.trimIndent(),
         )
             .bind("user_id", userId)
             .bind("lobby_id", lobbyId)
@@ -37,26 +40,26 @@ class JdbiPlayersRepository(
 
     override fun findByUserIdInMatch(
         userId: Int,
-        matchId: UUID
+        matchId: UUID,
     ): Player? {
         return handle.createQuery(
             """
-        SELECT 
-            p.id,
-            p.user_id,
-            p.lobby_id,
-            p.state,
-            p.game_state,
-            p.balance,
-            p.created_at,
-            p.updated_at
-        FROM dbo.Players p
-        JOIN dbo.MatchPlayers mp ON mp.player_id = p.id
-        WHERE mp.match_id = :matchId
-          AND p.user_id = :userId
-          AND mp.is_active = TRUE
-        LIMIT 1
-        """.trimIndent()
+            SELECT 
+                p.id,
+                p.user_id,
+                p.lobby_id,
+                p.state,
+                p.game_state,
+                p.balance,
+                p.created_at,
+                p.updated_at
+            FROM dbo.Players p
+            JOIN dbo.MatchPlayers mp ON mp.player_id = p.id
+            WHERE mp.match_id = :matchId
+              AND p.user_id = :userId
+              AND mp.is_active = TRUE
+            LIMIT 1
+            """.trimIndent(),
         )
             .bind("matchId", matchId)
             .bind("userId", userId)
@@ -64,16 +67,19 @@ class JdbiPlayersRepository(
             .firstOrNull()
     }
 
-    override fun leaveLobby(userId: Int, lobbyId: UUID) {
+    override fun leaveLobby(
+        userId: Int,
+        lobbyId: UUID,
+    ) {
         val now = System.currentTimeMillis()
         handle.createUpdate(
             """ 
-                UPDATE dbo.Players
-                SET state = :state,
-                    game_state = 'not_in_game',
-                    updated_at = :now
-                WHERE user_id = :userId AND lobby_id = :lobbyId
-            """.trimIndent()
+            UPDATE dbo.Players
+            SET state = :state,
+                game_state = 'not_in_game',
+                updated_at = :now
+            WHERE user_id = :userId AND lobby_id = :lobbyId
+            """.trimIndent(),
         )
             .bind("state", Player.PlayerState.PlayerOffline.toDbValue())
             .bind("now", now)
@@ -85,72 +91,74 @@ class JdbiPlayersRepository(
     override fun isPlayerInAnyLobby(userId: Int): Boolean =
         handle.createQuery(
             """
-        select exists(
-          select 1
-          from dbo.Players
-          where user_id = :userId
-            and state in ('waiting', 'playing')
-        )
-        """.trimIndent()
+            select exists(
+              select 1
+              from dbo.Players
+              where user_id = :userId
+                and state in ('waiting', 'playing')
+            )
+            """.trimIndent(),
         )
             .bind("userId", userId)
             .mapTo<Boolean>()
             .first()
 
-
-    override fun isPlayerInThisLobby(userId: Int, lobbyId: UUID): Boolean =
+    override fun isPlayerInThisLobby(
+        userId: Int,
+        lobbyId: UUID,
+    ): Boolean =
         handle.createQuery(
             """
-        SELECT exists(
-            select 1
-            from dbo.Players
-            WHERE lobby_id = :lobbyId AND user_id = :userId AND state IN ('waiting','playing')
-        )
-        """.trimIndent()
+            SELECT exists(
+                select 1
+                from dbo.Players
+                WHERE lobby_id = :lobbyId AND user_id = :userId AND state IN ('waiting','playing')
+            )
+            """.trimIndent(),
         )
             .bind("lobbyId", lobbyId)
             .bind("userId", userId)
             .mapTo<Boolean>()
             .first()
 
-
-
     override fun countPlayersInLobby(lobbyId: UUID): Int =
         handle.createQuery(
             """
-        SELECT COUNT(*)::int
-        FROM dbo.Players
-        WHERE lobby_id = :lobbyId AND state IN ('waiting', 'playing')
-        """.trimIndent()
+            SELECT COUNT(*)::int
+            FROM dbo.Players
+            WHERE lobby_id = :lobbyId AND state IN ('waiting', 'playing')
+            """.trimIndent(),
         )
             .bind("lobbyId", lobbyId)
             .mapTo<Int>()
             .one()
 
-
     override fun markPlayersAsPlaying(lobbyId: UUID) {
         handle.createUpdate(
             """
-        UPDATE dbo.Players
-        SET state = 'playing',
-            game_state = 'waiting_for_round',
-            updated_at = :now
-        WHERE lobby_id = :lobbyId AND state = 'waiting'
-        """.trimIndent()
+            UPDATE dbo.Players
+            SET state = 'playing',
+                game_state = 'waiting_for_round',
+                updated_at = :now
+            WHERE lobby_id = :lobbyId AND state = 'waiting'
+            """.trimIndent(),
         )
             .bind("lobbyId", lobbyId)
             .bind("now", System.currentTimeMillis())
             .execute()
     }
 
-    override fun updatePlayerBalance(playerId: Int, amount: Int) {
+    override fun updatePlayerBalance(
+        playerId: Int,
+        amount: Int,
+    ) {
         handle.createUpdate(
             """
-        UPDATE dbo.Players
-        SET balance = balance + :amount,
-            updated_at = :now
-        WHERE id = :playerId
-        """.trimIndent()
+            UPDATE dbo.Players
+            SET balance = balance + :amount,
+                updated_at = :now
+            WHERE id = :playerId
+            """.trimIndent(),
         )
             .bind("playerId", playerId)
             .bind("amount", amount)
@@ -158,14 +166,17 @@ class JdbiPlayersRepository(
             .execute()
     }
 
-    override fun updatePlayerState(playerId: Int, state: Player.GameState) {
+    override fun updatePlayerState(
+        playerId: Int,
+        state: Player.GameState,
+    ) {
         handle.createUpdate(
             """
-        UPDATE dbo.Players
-        SET game_state = :gameState,
-            updated_at = :now
-        WHERE id = :playerId
-        """.trimIndent()
+            UPDATE dbo.Players
+            SET game_state = :gameState,
+                updated_at = :now
+            WHERE id = :playerId
+            """.trimIndent(),
         )
             .bind("playerId", playerId)
             .bind("gameState", state.toDbValue())
@@ -173,20 +184,22 @@ class JdbiPlayersRepository(
             .execute()
     }
 
-
-    override fun setAllGameState(matchId: UUID, state: Player.GameState) {
+    override fun setAllGameState(
+        matchId: UUID,
+        state: Player.GameState,
+    ) {
         handle.createUpdate(
             """
-        UPDATE dbo.Players p
-        SET game_state = :gameState,
-            updated_at = :now
-        WHERE p.id IN (
-            SELECT mp.player_id
-            FROM dbo.MatchPlayers mp
-            WHERE mp.match_id = :matchId
-              AND mp.is_active = TRUE
-        )
-        """.trimIndent()
+            UPDATE dbo.Players p
+            SET game_state = :gameState,
+                updated_at = :now
+            WHERE p.id IN (
+                SELECT mp.player_id
+                FROM dbo.MatchPlayers mp
+                WHERE mp.match_id = :matchId
+                  AND mp.is_active = TRUE
+            )
+            """.trimIndent(),
         )
             .bind("matchId", matchId)
             .bind("gameState", state.toDbValue())
@@ -194,19 +207,22 @@ class JdbiPlayersRepository(
             .execute()
     }
 
-    override fun refundAnte(matchId: UUID, ante: Int) {
+    override fun refundAnte(
+        matchId: UUID,
+        ante: Int,
+    ) {
         handle.createUpdate(
             """
-        UPDATE dbo.Players
-        SET balance = balance + :ante,
-            updated_at = :now
-        WHERE id IN (
-            SELECT mp.player_id
-            FROM dbo.MatchPlayers mp
-            WHERE mp.match_id = :matchId
-              AND mp.is_active = TRUE
-        )
-        """.trimIndent()
+            UPDATE dbo.Players
+            SET balance = balance + :ante,
+                updated_at = :now
+            WHERE id IN (
+                SELECT mp.player_id
+                FROM dbo.MatchPlayers mp
+                WHERE mp.match_id = :matchId
+                  AND mp.is_active = TRUE
+            )
+            """.trimIndent(),
         )
             .bind("matchId", matchId)
             .bind("ante", ante)
@@ -218,36 +234,39 @@ class JdbiPlayersRepository(
     override fun getActivePlayersOrdered(matchId: UUID): List<ActivePlayerMatch> {
         return handle.createQuery(
             """
-        SELECT 
-            mp.player_id,
-            mp.seat,
-            p.balance
-        FROM dbo.MatchPlayers mp
-        JOIN dbo.Players p ON p.id = mp.player_id
-        WHERE mp.match_id = :matchId
-          AND mp.is_active = TRUE
-        ORDER BY mp.seat ASC
-        """.trimIndent()
+            SELECT 
+                mp.player_id,
+                mp.seat,
+                p.balance
+            FROM dbo.MatchPlayers mp
+            JOIN dbo.Players p ON p.id = mp.player_id
+            WHERE mp.match_id = :matchId
+              AND mp.is_active = TRUE
+            ORDER BY mp.seat ASC
+            """.trimIndent(),
         )
             .bind("matchId", matchId)
             .mapTo<ActivePlayerMatch>()
             .list()
     }
 
-    override fun excludePlayers(matchId: UUID, playerIds: List<Int>) {
+    override fun excludePlayers(
+        matchId: UUID,
+        playerIds: List<Int>,
+    ) {
         handle.createUpdate(
             """
-        UPDATE dbo.Players p
-        SET game_state = 'excluded',
-            updated_at = :now
-        WHERE p.id = ANY(:playerIds)
-          AND EXISTS (
-              SELECT 1
-              FROM dbo.MatchPlayers mp
-              WHERE mp.match_id = :matchId
-                AND mp.player_id = p.id
-          )
-        """.trimIndent()
+            UPDATE dbo.Players p
+            SET game_state = 'excluded',
+                updated_at = :now
+            WHERE p.id = ANY(:playerIds)
+              AND EXISTS (
+                  SELECT 1
+                  FROM dbo.MatchPlayers mp
+                  WHERE mp.match_id = :matchId
+                    AND mp.player_id = p.id
+              )
+            """.trimIndent(),
         )
             .bind("matchId", matchId)
             .bind("playerIds", playerIds)
@@ -255,21 +274,25 @@ class JdbiPlayersRepository(
             .execute()
     }
 
-    override fun debitBalances(matchId: UUID, playersIds: List<Int>, ante: Int) {
+    override fun debitBalances(
+        matchId: UUID,
+        playersIds: List<Int>,
+        ante: Int,
+    ) {
         handle.createUpdate(
             """
-        UPDATE dbo.Players p
-        SET balance = balance - :ante,
-            updated_at = :now
-        WHERE p.id = ANY(:playersIds)
-          AND EXISTS (
-              SELECT 1
-              FROM dbo.MatchPlayers mp
-              WHERE mp.match_id = :matchId
-                AND mp.player_id = p.id
-                AND mp.is_active = TRUE
-          )
-        """.trimIndent()
+            UPDATE dbo.Players p
+            SET balance = balance - :ante,
+                updated_at = :now
+            WHERE p.id = ANY(:playersIds)
+              AND EXISTS (
+                  SELECT 1
+                  FROM dbo.MatchPlayers mp
+                  WHERE mp.match_id = :matchId
+                    AND mp.player_id = p.id
+                    AND mp.is_active = TRUE
+              )
+            """.trimIndent(),
         )
             .bind("matchId", matchId)
             .bind("playersIds", playersIds)
@@ -278,20 +301,19 @@ class JdbiPlayersRepository(
             .execute()
     }
 
-
     // quando a partida acaba, voltam para o respetivo lobby
     override fun resetPlayerStates(lobbyId: UUID) {
         handle.createUpdate(
             """
-        UPDATE dbo.Players p
-        SET state = 'waiting',
-            game_state = 'not_in_game',
-            balance = l.initial_balance,
-            updated_at = :now
-        FROM dbo.Lobbies l
-        WHERE p.lobby_id = l.id
-          AND l.id = :lobbyId
-        """.trimIndent()
+            UPDATE dbo.Players p
+            SET state = 'waiting',
+                game_state = 'not_in_game',
+                balance = l.initial_balance,
+                updated_at = :now
+            FROM dbo.Lobbies l
+            WHERE p.lobby_id = l.id
+              AND l.id = :lobbyId
+            """.trimIndent(),
         )
             .bind("lobbyId", lobbyId)
             .bind("now", System.currentTimeMillis())

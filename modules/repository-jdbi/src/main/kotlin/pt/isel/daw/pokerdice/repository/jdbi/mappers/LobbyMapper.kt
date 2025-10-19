@@ -1,8 +1,8 @@
 package pt.isel.daw.pokerdice.repository.jdbi.mappers
 
-import pt.isel.daw.pokerdice.domain.game.Lobby
 import org.jdbi.v3.core.mapper.RowMapper
 import org.jdbi.v3.core.statement.StatementContext
+import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.general.Description
 import pt.isel.daw.pokerdice.domain.general.Name
 import pt.isel.daw.pokerdice.domain.users.PasswordValidationInfo
@@ -13,27 +13,30 @@ import java.util.UUID
 class LobbyMapper : RowMapper<Lobby> {
     override fun map(
         rs: ResultSet,
-        ctx: StatementContext?
+        ctx: StatementContext?,
     ): Lobby {
-        val matchSettings = Lobby.MatchSettings(
-            maxRounds = rs.getInt("rounds"),
-            maxPlayers = rs.getInt("expected_players"),
-            ante = rs.getInt("ante"),
-            initialBalance = rs.getInt("initial_balance")
-        )
+        val matchSettings =
+            Lobby.MatchSettings(
+                maxRounds = rs.getInt("rounds"),
+                maxPlayers = rs.getInt("expected_players"),
+                ante = rs.getInt("ante"),
+                initialBalance = rs.getInt("initial_balance"),
+            )
 
         val stateStr = rs.getString("state")
-        val state = if (stateStr == "closed") {
-            Lobby.LobbyState.ClosedByHost(rs.getInt("host_id"))
-        } else {
-            Lobby.LobbyState.fromDbValue(stateStr)
-        }
+        val state =
+            if (stateStr == "closed") {
+                Lobby.LobbyState.ClosedByHost(rs.getInt("host_id"))
+            } else {
+                Lobby.LobbyState.fromDbValue(stateStr)
+            }
 
-        val user = User(
-            id = rs.getInt("user_id"),
-            username = rs.getString("username"),
-            passwordValidation = PasswordValidationInfo(rs.getString("password_validation"))
-        )
+        val user =
+            User(
+                id = rs.getInt("user_id"),
+                username = rs.getString("username"),
+                passwordValidation = PasswordValidationInfo(rs.getString("password_validation")),
+            )
 
         return Lobby(
             id = rs.getObject("lobby_id", UUID::class.java),
@@ -43,8 +46,7 @@ class LobbyMapper : RowMapper<Lobby> {
             state = state,
             matchSettings = matchSettings,
             createdAt = rs.getLong("created_at"),
-            updatedAt = rs.getLong("updated_at")
+            updatedAt = rs.getLong("updated_at"),
         )
     }
-
 }

@@ -14,7 +14,6 @@ import pt.isel.daw.pokerdice.domain.game.Round
 import pt.isel.daw.pokerdice.domain.users.PasswordValidationInfo
 import pt.isel.daw.pokerdice.domain.users.TokenValidationInfo
 import pt.isel.daw.pokerdice.repository.jdbi.mappers.ActivePlayerMatchMapper
-import pt.isel.daw.pokerdice.repository.jdbi.mappers.BoardMapper
 import pt.isel.daw.pokerdice.repository.jdbi.mappers.InstantMapper
 import pt.isel.daw.pokerdice.repository.jdbi.mappers.LobbyMapper
 import pt.isel.daw.pokerdice.repository.jdbi.mappers.MatchMapper
@@ -31,7 +30,7 @@ fun Jdbi.configureWithAppRequirements(): Jdbi {
 
     registerColumnMapper(PasswordValidationInfo::class.java, PasswordValidationInfoMapper())
     registerColumnMapper(TokenValidationInfo::class.java, TokenValidationInfoMapper())
-    registerColumnMapper(BoardMapper())
+    // registerColumnMapper(BoardMapper())
     registerColumnMapper(Instant::class.java, InstantMapper())
 
     registerRowMapper(Lobby::class.java, LobbyMapper())

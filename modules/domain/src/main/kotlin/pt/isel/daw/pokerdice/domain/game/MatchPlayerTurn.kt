@@ -4,5 +4,5 @@ data class MatchPlayerTurn(
     val playerId: Int,
     val seat: Int,
     val isActive: Boolean,
-    val gameState: Player.GameState
+    val gameState: Player.GameState,
 )
