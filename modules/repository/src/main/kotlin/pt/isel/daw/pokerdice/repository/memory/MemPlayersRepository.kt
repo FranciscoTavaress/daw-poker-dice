@@ -2,57 +2,191 @@ package pt.isel.daw.pokerdice.repository.memory
 
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Repository
+import pt.isel.daw.pokerdice.domain.game.ActivePlayerMatch
 import pt.isel.daw.pokerdice.domain.game.Player
 import pt.isel.daw.pokerdice.repository.game.PlayersRepository
 import java.util.*
 
 @Repository
 @Profile("In-Memory")
-class MemPlayersRepository(): PlayersRepository {
-    override fun createPlayer(userId: Int, lobbyId: UUID, balance: Int): UUID {
-        TODO("Not yet implemented")
+class MemPlayersRepository(
+    private val players: MutableList<Player>,
+) : PlayersRepository {
+    private var playerIdCounter = 0
+
+    override fun createPlayer(
+        userId: Int,
+        lobbyId: UUID,
+        balance: Int,
+    ): Int {
+        val newPlayerId = ++playerIdCounter
+        val now = System.currentTimeMillis()
+
+        val player =
+            Player(
+                id = newPlayerId,
+                userId = userId,
+                lobbyId = lobbyId,
+                state = Player.PlayerState.WaitingInLobby,
+                gameState = Player.GameState.NotInGame,
+                balance = balance,
+                createdAt = now,
+                updatedAt = now,
+            )
+
+        players.add(player)
+        return newPlayerId
     }
 
     override fun findByUserIdInMatch(
         userId: Int,
-        matchId: UUID
-    ): Player? {
-        TODO("Not yet implemented")
+        matchId: UUID,
+    ): Player? = players.find { it.userId == userId && it.lobbyId == matchId }
+
+    override fun leaveLobby(
+        userId: Int,
+        lobbyId: UUID,
+    ) {
+        players.removeIf { it.userId == userId && it.lobbyId == lobbyId }
     }
 
-    override fun leaveLobby(userId: Int, lobbyId: UUID) {
-        TODO("Not yet implemented")
-    }
+    override fun isPlayerInAnyLobby(userId: Int): Boolean = players.any { it.userId == userId }
 
-    override fun isPlayerInAnyLobby(userId: Int): Boolean {
-        TODO("Not yet implemented")
-    }
+    override fun isPlayerInThisLobby(
+        userId: Int,
+        lobbyId: UUID,
+    ): Boolean = players.any { it.userId == userId && it.lobbyId == lobbyId }
 
-    override fun isPlayerInThisLobby(userId: Int, lobbyId: UUID): Boolean {
-        TODO("Not yet implemented")
-    }
-
-    override fun countPlayersInLobby(lobbyId: UUID): Int {
-        TODO("Not yet implemented")
-    }
+    override fun countPlayersInLobby(lobbyId: UUID): Int = players.count { it.lobbyId == lobbyId }
 
     override fun markPlayersAsPlaying(lobbyId: UUID) {
-        TODO("Not yet implemented")
+        val now = System.currentTimeMillis()
+        players.replaceAll { player ->
+            if (player.lobbyId == lobbyId) {
+                player.copy(
+                    state = Player.PlayerState.CurrentlyPlaying,
+                    gameState = Player.GameState.WaitingForRound,
+                    updatedAt = now,
+                )
+            } else {
+                player
+            }
+        }
     }
 
-    override fun findPlayerById(playerId: Int): Player? {
-        TODO("Not yet implemented")
+    fun findPlayerByUUID(playerId: Int): Player? = players.find { it.id == playerId }
+
+    override fun updatePlayerBalance(
+        playerId: Int,
+        newBalance: Int,
+    ) {
+        val now = System.currentTimeMillis()
+        players.replaceAll { player ->
+            if (player.id == playerId) {
+                player.copy(balance = newBalance, updatedAt = now)
+            } else {
+                player
+            }
+        }
     }
 
-    override fun updatePlayerBalance(playerId: Int, newBalance: Int) {
-        TODO("Not yet implemented")
+    override fun updatePlayerState(
+        playerId: Int,
+        state: Player.GameState,
+    ) {
+        val now = System.currentTimeMillis()
+        val newState = Player.PlayerState.fromDbState(state.toDbValue())
+        players.replaceAll { player ->
+            if (player.id == playerId) {
+                player.copy(state = newState, updatedAt = now)
+            } else {
+                player
+            }
+        }
     }
 
-    override fun updatePlayerState(playerId: Int, state: String) {
-        TODO("Not yet implemented")
+    override fun setAllGameState(
+        matchId: UUID,
+        state: Player.GameState,
+    ) {
+        val now = System.currentTimeMillis()
+        val newGameState = Player.GameState.fromDbState(state.toDbValue())
+        players.replaceAll { player ->
+            if (player.lobbyId == matchId) {
+                player.copy(gameState = newGameState, updatedAt = now)
+            } else {
+                player
+            }
+        }
     }
 
-    override fun updateGameState(playerId: Int, newState: String) {
-        TODO("Not yet implemented")
+    override fun refundAnte(
+        matchId: UUID,
+        ante: Int,
+    ) {
+        val now = System.currentTimeMillis()
+        players.replaceAll { player ->
+            if (player.lobbyId == matchId) {
+                player.copy(balance = player.balance + ante, updatedAt = now)
+            } else {
+                player
+            }
+        }
+    }
+
+    override fun getActivePlayersOrdered(matchId: UUID): List<ActivePlayerMatch> =
+        players
+            .filter { it.lobbyId == matchId && it.state == Player.PlayerState.CurrentlyPlaying }
+            .map { ActivePlayerMatch(it.id, 0, it.balance) }
+            .sortedBy { it.playerId }
+
+    override fun excludePlayers(
+        matchId: UUID,
+        playerIds: List<Int>,
+    ) {
+        val now = System.currentTimeMillis()
+        players.replaceAll { player ->
+            if (player.lobbyId == matchId && player.id in playerIds) {
+                player.copy(
+                    gameState = Player.GameState.Excluded,
+                    updatedAt = now,
+                )
+            } else {
+                player
+            }
+        }
+    }
+
+    override fun debitBalances(
+        matchId: UUID,
+        playersIds: List<Int>,
+        ante: Int,
+    ) {
+        val now = System.currentTimeMillis()
+        players.replaceAll { player ->
+            if (player.lobbyId == matchId && player.id in playersIds) {
+                player.copy(
+                    balance = player.balance - ante,
+                    updatedAt = now,
+                )
+            } else {
+                player
+            }
+        }
+    }
+
+    override fun resetPlayerStates(lobbyId: UUID) {
+        val now = System.currentTimeMillis()
+        players.replaceAll { player ->
+            if (player.lobbyId == lobbyId) {
+                player.copy(
+                    state = Player.PlayerState.WaitingInLobby,
+                    gameState = Player.GameState.NotInGame,
+                    updatedAt = now,
+                )
+            } else {
+                player
+            }
+        }
     }
 }

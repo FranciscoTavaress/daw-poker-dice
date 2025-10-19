@@ -6,5 +6,5 @@ data class MatchPlayers (
     val matchId : UUID,
     val playerId: Int,
     val seatNumber: Int,
-    val isActive: Boolean
+    var isActive: Boolean
 )

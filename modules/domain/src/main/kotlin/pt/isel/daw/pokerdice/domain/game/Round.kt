@@ -10,7 +10,7 @@ data class Round(
     val starterSeat: Int,
     val totalBet: Int,
     val state: RoundState,
-    val winnerId: Int?,
+    var winnerId: Int?,
     val createdAt: Long,
     val updatedAt: Long
 ) {

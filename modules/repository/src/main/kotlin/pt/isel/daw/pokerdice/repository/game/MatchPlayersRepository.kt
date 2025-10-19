@@ -5,6 +5,7 @@ import pt.isel.daw.pokerdice.domain.game.MatchPlayerTurn
 import java.util.UUID
 
 interface MatchPlayersRepository {
+    fun getActiveMatchPlayers(matchId: UUID): List<MatchPlayers>?
 
     fun deactivatePlayers(matchId: UUID, playerIds: List<Int>): Unit
 

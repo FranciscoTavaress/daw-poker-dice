@@ -11,35 +11,83 @@ import pt.isel.daw.pokerdice.repository.game.UsersRepository
 
 @Repository
 @Profile("In-Memory")
-class MemUsersRepository(): UsersRepository {
+class MemUsersRepository(
+    private val users: MutableList<User>,
+    private val tokens: MutableList<Token>,
+) : UsersRepository {
+    private var userIdCounter = 0
+
     override fun storeUser(
         username: String,
-        passwordValidation: PasswordValidationInfo
+        passwordValidation: PasswordValidationInfo,
     ): Int {
-        TODO("Not yet implemented")
+        val newUserId = ++userIdCounter
+        val user =
+            User(
+                id = newUserId,
+                username = username,
+                passwordValidation = passwordValidation,
+            )
+        users.add(user)
+        return newUserId
     }
 
-    override fun getUserByUsername(username: String): User? {
-        TODO("Not yet implemented")
-    }
+    override fun getUserByUsername(username: String): User? = users.find { it.username == username }
 
     override fun getTokenByTokenValidationInfo(tokenValidationInfo: TokenValidationInfo): Pair<User, Token>? {
-        TODO("Not yet implemented")
+        val token = tokens.find { it.tokenValidationInfo == tokenValidationInfo }
+        return token?.let {
+            val user = users.find { user -> user.id == token.userId }
+            user?.let { Pair(it, token) }
+        }
     }
 
-    override fun isUserStoredByUsername(username: String): Boolean {
-        TODO("Not yet implemented")
+    override fun isUserStoredByUsername(username: String): Boolean = users.any { it.username == username }
+
+    override fun createToken(
+        token: Token,
+        maxTokens: Int,
+    ) {
+        val userTokens = tokens.filter { it.userId == token.userId }
+        if (userTokens.size >= maxTokens) {
+            val tokensToRemove =
+                userTokens
+                    .sortedBy { it.createdAt }
+                    .take(userTokens.size - maxTokens + 1)
+            tokens.removeAll(tokensToRemove.toSet())
+        }
+
+        tokens.add(token)
     }
 
-    override fun createToken(token: Token, maxTokens: Int) {
-        TODO("Not yet implemented")
-    }
-
-    override fun updateTokenLastUsed(token: Token, now: Instant) {
-        TODO("Not yet implemented")
+    override fun updateTokenLastUsed(
+        token: Token,
+        now: Instant,
+    ) {
+        val existingToken =
+            tokens.find {
+                it.tokenValidationInfo == token.tokenValidationInfo && it.userId == token.userId
+            }
+        existingToken?.let {
+            tokens.remove(it)
+            tokens.add(
+                Token(
+                    tokenValidationInfo = it.tokenValidationInfo,
+                    userId = it.userId,
+                    createdAt = it.createdAt,
+                    lastUsedAt = now,
+                ),
+            )
+        }
     }
 
     override fun removeTokenByValidationInfo(tokenValidationInfo: TokenValidationInfo): Int {
-        TODO("Not yet implemented")
+        val token = tokens.find { it.tokenValidationInfo == tokenValidationInfo }
+        return if (token != null) {
+            tokens.remove(token)
+            1
+        } else {
+            0
+        }
     }
 }

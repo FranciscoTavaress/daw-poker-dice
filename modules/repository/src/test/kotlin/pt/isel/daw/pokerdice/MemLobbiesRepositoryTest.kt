@@ -7,7 +7,6 @@ import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.general.Name
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.domain.users.PasswordValidationInfo
-import pt.isel.daw.pokerdice.repository.memory.MemLobbiesRepository
 import java.util.*
 
 class MemLobbiesRepositoryTests {

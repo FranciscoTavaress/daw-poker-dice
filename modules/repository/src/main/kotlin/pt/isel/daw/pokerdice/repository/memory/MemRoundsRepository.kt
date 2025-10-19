@@ -8,33 +8,99 @@ import java.util.*
 
 @Repository
 @Profile("In-Memory")
-class MemRoundsRepository(): RoundsRepository {
-    override fun isRoundInProgress(matchId: UUID, currentRoundIdx: Int): Boolean {
-        TODO("Not yet implemented")
+class MemRoundsRepository(
+    private val rounds: MutableList<Round>,
+) : RoundsRepository {
+    private var roundIdCounter = 0
+
+    override fun isRoundInProgress(
+        matchId: UUID,
+        currentRoundIdx: Int,
+    ): Boolean {
+        return rounds.any {
+            it.matchId == matchId &&
+                it.roundIdx == currentRoundIdx &&
+                it.state == Round.RoundState.InProgress
+        }
     }
 
-    override fun getIdByMatchAndIndex(matchId: UUID, currentRoundIdx: Int): Int {
-        TODO("Not yet implemented")
-    }
+    override fun getIdByMatchAndIndex(
+        matchId: UUID,
+        currentRoundIdx: Int,
+    ): Int =
+        rounds
+            .find { it.matchId == matchId && it.roundIdx == currentRoundIdx }
+            ?.id ?: throw NoSuchElementException("Round not found for match $matchId and index $currentRoundIdx")
 
-    override fun getLastRound(matchId: UUID): Round? {
-        TODO("Not yet implemented")
-    }
+    override fun getLastRound(matchId: UUID): Round? =
+        rounds
+            .filter { it.matchId == matchId }
+            .maxByOrNull { it.roundIdx }
 
     override fun createRound(
         matchId: UUID,
         roundIdx: Int,
         starterSeat: Int,
-        totalBet: Int
+        totalBet: Int,
     ): Int? {
-        TODO("Not yet implemented")
+        val newRoundId = ++roundIdCounter
+        val now = System.currentTimeMillis()
+
+        val round =
+            Round(
+                id = newRoundId,
+                matchId = matchId,
+                roundIdx = roundIdx,
+                starterSeat = starterSeat,
+                totalBet = totalBet,
+                state = Round.RoundState.InProgress,
+                winnerId = null,
+                createdAt = now,
+                updatedAt = now,
+            )
+
+        rounds.add(round)
+        return newRoundId
     }
 
-    override fun findRoundById(roundId: Int): Round? {
-        TODO("Not yet implemented")
+    override fun findRoundById(roundId: Int): Round? = rounds.find { it.id == roundId }
+
+     fun updateRoundCompletion(
+        roundId: Int,
+        winnerId: Int,
+    ) {
+        val now = System.currentTimeMillis()
+        rounds.replaceAll { round ->
+            if (round.id == roundId) {
+                round.copy(
+                    state = Round.RoundState.Done,
+                    winnerId = winnerId,
+                    updatedAt = now,
+                )
+            } else {
+                round
+            }
+        }
     }
 
-    override fun updateRoundCompletion(roundId: Int, winnerId: Int) {
-        TODO("Not yet implemented")
+    override fun markCompleted(roundId: Int) {
+        val now = System.currentTimeMillis()
+        rounds.replaceAll { round ->
+            if (round.id == roundId) {
+                round.copy(
+                    state = Round.RoundState.Done,
+                    updatedAt = now,
+                )
+            } else {
+                round
+            }
+        }
+    }
+
+    override fun setWinner(roundId: Int, winnerId: Int) {
+        rounds.find { it.id == roundId }?.let{
+            it.winnerId = winnerId
+        }
+
     }
 }
