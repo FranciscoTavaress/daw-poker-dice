@@ -1,54 +1,49 @@
 package pt.isel.daw.pokerdice.services.verification.errors
 
-sealed class MatchError {
 
-    sealed class Play : MatchError() {
-        data object MatchNotFound : Play()
-        data object MatchAlreadyFinished : Play()
-        data object PlayerNotInThisMatch : Play()
-        data object PlayerEliminated : Play()
-        data object NoActiveRound : Play()
-        data object NotPlayerTurn : Play()
-        data object HasNotRollDiceYet : Play()
-        data object AlreadyUsedThreeTries : Play()
-        data object InvalidHoldDiceInput : Play()
-        data object AlreadyRolledDice : Play()
-    }
+sealed class MatchError(
+    val code: String,
+    val category: Category,
+    val status: Int
+) {
 
-    sealed class Creation : MatchError() {
-        data object LobbyNotFound : Creation()
-        data object UserNotInLobby : Creation()
-        data object UserNotHost : Creation()
-        data object LobbyNotFull : Creation()
-        data object LobbyClosed : Creation()
-        data object MatchAlreadyOnGoing : Creation()
-        data object UpdatingMatchPlayers : Creation()
-    }
 
-    sealed class CloseRound : MatchError(){
-        data object MatchNotFound : CloseRound()
-        data object NoActiveRound : CloseRound()
-        data object RoundNotFound : CloseRound()
-        data object RoundAlreadyCompleted : CloseRound()
-        data object GettingActivePlayers : CloseRound()
-        data object FindingWinner : CloseRound()
-        data object UpdatingRound : CloseRound()
-        data object DistributingPrize : CloseRound()
-        data object UpdatingMatch : CloseRound()
-    }
+    enum class Category { PLAY, HAND, BEGIN_ROUND, CLOSE_ROUND, CREATION, GENERIC }
 
-    sealed class OpenRound: MatchError() {
-        data object FindingMatch : OpenRound()
-        data object FindingLobby : OpenRound()
-        data object GettingActiveMatchPlayers : OpenRound()
-        data object UpdatingBalance : OpenRound()
-        data object NotEnoughPlayersToStart : OpenRound()
-        data object CreatingRound : OpenRound()
-        data object UpdatingMatch : OpenRound()
-        data object MatchAlreadyCompleted : OpenRound()
-        data object LobbyNotInMatchState : OpenRound()
-        data object NoActivePlayers : OpenRound()
-        data object MaxRoundsReached : OpenRound()
-        data object RoundAlreadyInProgress : OpenRound()
-    }
+    /** ------------------------------GENERIC------------------------------------------**/
+    data object MatchNotFound : MatchError("MATCH_NOT_FOUND", Category.GENERIC, 404)
+    data object PlayerNotInThisMatch : MatchError("PLAYER_NOT_IN_MATCH", Category.GENERIC, 403)
+    data object PlayerEliminated : MatchError("PLAYER_ELIMINATED", Category.GENERIC, 409)
+    data object NoActiveRound : MatchError("NO_ACTIVE_ROUND", Category.GENERIC, 409)
+    data object MatchAlreadyFinished : MatchError("MATCH_ALREADY_FINISHED", Category.GENERIC, 409)
+
+    /** ------------------------------PLAY / HAND------------------------------------------**/
+    data object NotPlayerTurn : MatchError("NOT_PLAYER_TURN", Category.PLAY, 403)
+    data object HasNotRolledYet : MatchError("HAS_NOT_ROLLED_YET", Category.HAND, 409)
+    data object AlreadyRolledDice : MatchError("ALREADY_ROLLED_DICE", Category.PLAY, 409)
+    data object AlreadyUsedThreeTries : MatchError("ALREADY_USED_THREE_TRIES", Category.PLAY, 409)
+    data object InvalidHoldDiceInput : MatchError("INVALID_HOLD_INPUT", Category.PLAY, 400)
+
+    /** ------------------------------BEGIN ROUND------------------------------------------**/
+    data object NotEnoughPlayersToStart : MatchError("NOT_ENOUGH_PLAYERS", Category.BEGIN_ROUND, 409)
+    data object RoundAlreadyInProgress : MatchError("ROUND_IN_PROGRESS", Category.BEGIN_ROUND, 409)
+    data object MaxRoundsReached : MatchError("MAX_ROUNDS_REACHED", Category.BEGIN_ROUND, 409)
+    data object NotEnoughActivePlayers : MatchError("NOT_ENOUGH_ACTIVE_PLAYERS", Category.BEGIN_ROUND, 409)
+    data object HasReachedRoundsLimit : MatchError("HAS_REACHED_ROUNDS_LIMIT", Category.BEGIN_ROUND, 409)
+    data object CreatingRound : MatchError("CREATING_ROUND", Category.BEGIN_ROUND, 500)
+    data object UpdatingMatch : MatchError("UPDATING_MATCH", Category.BEGIN_ROUND, 500)
+
+    /** ------------------------------CLOSE ROUND------------------------------------------**/
+    data object RoundAlreadyCompleted : MatchError("ROUND_ALREADY_COMPLETED", Category.CLOSE_ROUND, 409)
+    data object DistributingPrize : MatchError("DISTRIBUTION_FAILED", Category.CLOSE_ROUND, 500)
+    data object MissingFinalHands : MatchError("MISSING_FINAL_HANDS", Category.CLOSE_ROUND, 500)
+
+    /** ------------------------------CREATION------------------------------------------**/
+    data object LobbyNotFound : MatchError("LOBBY_NOT_FOUND", Category.CREATION, 404)
+    data object UserNotInLobby : MatchError("USER_NOT_IN_LOBBY", Category.CREATION, 403)
+    data object UserNotHost : MatchError("USER_NOT_HOST", Category.CREATION, 403)
+    data object LobbyNotFull : MatchError("LOBBY_NOT_FULL", Category.CREATION, 409)
+    data object LobbyClosed : MatchError("LOBBY_CLOSED", Category.CREATION, 409)
+    data object MatchAlreadyOngoing : MatchError("MATCH_ALREADY_ONGOING", Category.CREATION, 409)
+    data object UpdatingMatchPlayers : MatchError("UPDATING_MATCH_PLAYERS", Category.CREATION, 500)
 }

@@ -54,11 +54,9 @@ class JdbiPlayerHandsRepository(
         TODO("Not yet implemented")
     }
 
-    override fun getPlayerTries(roundId: Int, playerId: Int): Int {
+    override fun getFinalHands(roundId: Int): List<PlayerHand> {
         TODO("Not yet implemented")
     }
 
-    override fun getLast(roundInt: Int, playerId: Int): PlayerHand {
-        TODO("Not yet implemented")
-    }
+
 }

@@ -16,4 +16,6 @@ interface PlayerHandsRepository {
     fun existsAny(roundId: Int, playerId: Int) : Boolean
 
     fun getLastHand(roundInt: Int, playerId: Int) : PlayerHand?
+
+    fun getFinalHands(roundId: Int) : List<PlayerHand>
 }

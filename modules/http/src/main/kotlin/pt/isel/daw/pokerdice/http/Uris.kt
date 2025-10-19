@@ -56,6 +56,7 @@ object Uris {
         const val PLAY_AGAIN = "$PREFIX/match/{matchId}/play/again"
         const val HOLD_DICES = "$PREFIX/match/{matchId}/hold"
         const val GET_HAND = "$PREFIX/match/{matchId}/hand"
+        const val GET_HANDS = "$PREFIX/match/{matchId}/hands"
         const val COMPLETE_ROUND = "$PREFIX/match/{matchId}/round/complete"
         const val BEGIN_ROUND = "$PREFIX/match/{matchId}/round/begin"
     }

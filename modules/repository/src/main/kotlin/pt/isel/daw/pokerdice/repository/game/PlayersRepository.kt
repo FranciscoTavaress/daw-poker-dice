@@ -1,5 +1,6 @@
 package pt.isel.daw.pokerdice.repository.game
 
+import pt.isel.daw.pokerdice.domain.game.ActivePlayerMatch
 import pt.isel.daw.pokerdice.domain.game.Player
 import java.util.UUID
 
@@ -26,4 +27,15 @@ interface PlayersRepository {
 
     fun updateGameState(playerId: Int, newState: String): Unit
 
+    fun setAllGameState(matchId: UUID, state: String)
+
+    fun refundAnte(matchId: UUID, ante: Int)
+
+    fun getActivePlayersOrdered(matchId: UUID) : List<ActivePlayerMatch>
+
+    fun excludePlayers(matchId: UUID, playerIds: List<Int>)
+
+    fun debitBalances(matchId: UUID, playersIds: List<Int>, ante: Int)
+
+    fun resetPlayerStates(lobbyId: UUID)
 }

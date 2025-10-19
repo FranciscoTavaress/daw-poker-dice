@@ -20,9 +20,15 @@ interface MatchRepository  {
         hostId: Int
     ) : Int
 
+    fun finishMatch(matchId: UUID, winnerId: Int)
+
     fun findMatchByUIID(matchId: UUID) : Match?
 
     fun updateMatchOnStartRound(matchId: UUID, currentRound: Int, turnPlayerId: Int) : Unit?
 
     fun updateMatchOnRoundCompletion(matchId: UUID): Unit?
+
+    fun clearTurn(matchId: UUID)
+
+    fun updateTurn(matchId: UUID, playerId: Int)
 }

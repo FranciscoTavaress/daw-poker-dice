@@ -2,43 +2,35 @@ package pt.isel.daw.pokerdice.http.mappers
 
 import pt.isel.daw.pokerdice.services.verification.errors.LobbyError
 
-/** ------------------------------LOBBY CREATION------------------------------------------**/
-private val createErrorMap: Map<LobbyError.Creation, Pair<StatusCode, Problem>> = mapOf(
-    LobbyError.Creation.LobbyAlreadyExists       to (409 to Problem.lobbyAlreadyExists),
-    LobbyError.Creation.LobbyNameAlreadyExists   to (409 to Problem.lobbyNameAlreadyExists),
-    LobbyError.Creation.UserAlreadyInLobby       to (409 to Problem.userAlreadyInLobby),
-    LobbyError.Creation.InvalidLobbyAttributes   to (400 to Problem.invalidRequestContent),
-    LobbyError.Creation.InvalidLobbyDescription  to (400 to Problem.invalidLobbyDescription),
-    LobbyError.Creation.InvalidExpectedPlayers   to (400 to Problem.invalidExpectedPlayers),
-    LobbyError.Creation.InvalidRounds            to (400 to Problem.invalidRounds),
-    LobbyError.Creation.InvalidAnte              to (400 to Problem.invalidAnte),
-    LobbyError.Creation.InvalidInitialBalance    to (400 to Problem.invalidInitialBalance),
-    LobbyError.Creation.InitialBalanceLessThanAnte to (400 to Problem.initialAnteLessThanAnt)
+
+
+private val lobbyErrorMap: Map<LobbyError, Problem> = mapOf(
+    /** ------------------------------CREATION------------------------------------------**/
+    LobbyError.LobbyAlreadyExists         to Problem.lobbyAlreadyExists,
+    LobbyError.LobbyNameAlreadyExists     to Problem.lobbyNameAlreadyExists,
+    LobbyError.UserAlreadyInLobby         to Problem.userAlreadyInLobby,
+    LobbyError.InvalidLobbyAttributes     to Problem.invalidRequestContent,
+    LobbyError.InvalidLobbyDescription    to Problem.invalidLobbyDescription,
+    LobbyError.InvalidExpectedPlayers     to Problem.invalidExpectedPlayers,
+    LobbyError.InvalidRounds              to Problem.invalidRounds,
+    LobbyError.InvalidAnte                to Problem.invalidAnte,
+    LobbyError.InvalidInitialBalance      to Problem.invalidInitialBalance,
+    LobbyError.InitialBalanceLessThanAnte to Problem.initialAnteLessThanAnt,
+
+    /** ------------------------------JOIN------------------------------------------**/
+    LobbyError.LobbyNotFound          to Problem.lobbyNotFound,
+    LobbyError.LobbyIsFull            to Problem.lobbyIsFull,
+    LobbyError.LobbyIsNotWaiting      to Problem.lobbyIsNotWaiting,
+    LobbyError.UserAlreadyInLobbyJoin to Problem.userAlreadyInLobby,
+
+    /** ------------------------------LEAVE------------------------------------------**/
+    LobbyError.LobbyNotFoundLeave to Problem.lobbyNotFound,
+    LobbyError.UserIsNotInLobby   to Problem.userIsNotInLobby
 )
 
-fun LobbyError.Creation.toHttp(): Pair<StatusCode, Problem> =
-    createErrorMap[this] ?: (500 to Problem.internalServerError)
-
-
-
-/** ------------------------------JOIN LOBBY------------------------------------------**/
-private val joinErrorMap: Map<LobbyError.Join, Pair<StatusCode, Problem>> = mapOf(
-    LobbyError.Join.LobbyNotFound      to (404 to Problem.lobbyNotFound),
-    LobbyError.Join.LobbyIsFull        to (409 to Problem.lobbyIsFull),
-    LobbyError.Join.UserAlreadyInLobby to (409 to Problem.userAlreadyInLobby),
-    LobbyError.Join.LobbyIsNotWaiting  to (409 to Problem.lobbyIsNotWaiting)
-)
-
-fun LobbyError.Join.toHttp(): Pair<StatusCode, Problem> =
-    joinErrorMap[this] ?: (500 to Problem.internalServerError)
-
-
-/** ------------------------------LEAVE LOBBY------------------------------------------**/
-private val lobbyLeaveErrorMap: Map<LobbyError.Leave, Pair<StatusCode, Problem>> = mapOf(
-    LobbyError.Leave.LobbyNotFound     to (404 to Problem.lobbyNotFound),
-    LobbyError.Leave.UserIsNotInLobby  to (409 to Problem.userIsNotInLobby)
-)
-
-fun LobbyError.Leave.toHttp(): Pair<StatusCode, Problem> =
-    lobbyLeaveErrorMap[this] ?: (500 to Problem.internalServerError)
+/**
+ * Converte um LobbyError no par (status, Problem)
+ */
+fun LobbyError.toHttp(): Pair<Int, Problem> =
+    this.status to (lobbyErrorMap[this] ?: Problem.internalServerError)
 

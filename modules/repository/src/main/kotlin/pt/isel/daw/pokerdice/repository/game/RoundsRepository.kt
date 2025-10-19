@@ -2,7 +2,6 @@ package pt.isel.daw.pokerdice.repository.game
 
 import pt.isel.daw.pokerdice.domain.game.Round
 import java.util.UUID
-import javax.annotation.processing.Completion
 
 interface RoundsRepository {
 
@@ -17,4 +16,6 @@ interface RoundsRepository {
     fun findRoundById(roundId: Int): Round?
 
     fun updateRoundCompletion(roundId: Int, winnerId: Int): Unit?
+
+    fun markCompleted(roundId: Int)
 }

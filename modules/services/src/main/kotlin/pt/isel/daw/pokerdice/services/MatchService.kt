@@ -9,14 +9,21 @@ import pt.isel.daw.pokerdice.services.verification.errors.MatchError
 import pt.isel.daw.pokerdice.utils.*
 import java.util.*
 
-typealias MatchCreationError = MatchError.Creation
-typealias MatchCreationResult = Either<MatchCreationError, UUID>
 
-typealias MatchPlayError = MatchError.Play
-typealias MatchPlayResult = Either<MatchPlayError, Hand>
+typealias MatchCreationResult = Either<MatchError, UUID>
 
-typealias StartRoundResult = Either<MatchError.OpenRound, Int>
-typealias CompleteRoundResult = Either<MatchError.CloseRound, UUID>
+typealias MatchPlayResult = Either<MatchError, Hand>
+
+typealias GetHandResult = Either<MatchError, Hand>
+
+typealias CompleteRoundResult = Either<MatchError, Unit>
+
+sealed class StartRoundOutcome {
+    data class RoundStarted(val roundId: Int): StartRoundOutcome()
+    data class MatchCompletedEarly(val winnerId: Int): StartRoundOutcome()
+}
+typealias StartRoundResult = Either<MatchError, StartRoundOutcome>
+
 @Service
 class MatchService(
     private val transactionManager: TransactionManager
@@ -31,17 +38,17 @@ class MatchService(
         val matchRepo  = ts.matchRepository
 
         val lobby = lobbyRepo.findLobbyByUUID(lobbyId)
-            ?: return@run failure(MatchError.Creation.LobbyNotFound)
+            ?: return@run failure(MatchError.LobbyNotFound)
 
         val currentPlayers = playerRepo.countPlayerInLobby(lobbyId)
 
         val error = when {
-            lobby.state.equals("closed")                            -> MatchError.Creation.LobbyClosed
-            lobby.state.equals("started")                           -> MatchError.Creation.MatchAlreadyOnGoing
-            !lobby.state.equals("full")                             -> MatchError.Creation.LobbyNotFull
-            !playerRepo.isPlayerInThisLobby(user.id, lobbyId) -> MatchError.Creation.UserNotInLobby
-            lobby.host.id != user.id                                -> MatchError.Creation.UserNotHost
-            currentPlayers != lobby.matchSettings.maxPlayers        -> MatchError.Creation.LobbyNotFull
+            lobby.state.equals("closed")                            -> MatchError.LobbyClosed
+            lobby.state.equals("started")                           -> MatchError.MatchAlreadyOngoing
+            !lobby.state.equals("full")                             -> MatchError.LobbyNotFull
+            !playerRepo.isPlayerInThisLobby(user.id, lobbyId) -> MatchError.UserNotInLobby
+            lobby.host.id != user.id                                -> MatchError.UserNotHost
+            currentPlayers != lobby.matchSettings.maxPlayers        -> MatchError.LobbyNotFull
             else -> null
         }
         error?.let { return@run failure(it) }
@@ -61,7 +68,7 @@ class MatchService(
         )
 
         if (insertedSeats != currentPlayers) {
-            return@run failure(MatchError.Creation.UpdatingMatchPlayers)
+            return@run failure(MatchError.UpdatingMatchPlayers)
         }
 
         playerRepo.markPlayersAsPlaying(lobbyId)
@@ -78,25 +85,24 @@ class MatchService(
         val roundRepo = ts.roundsRepository
         val playerHandRepo = ts.playersHandsRepository
 
-        val (match, player) = when(val res = validateMatchAndPlayer(matchId, user, ts)) {
+        val (match, player) = when(val res = validateMatchAndPlayer(matchId, user, ts, requireTurn = true)) {
             is Success -> res.value
             is Failure -> return@run failure(res.value)
         }
 
-        val roundId   = roundRepo.getIdByMatchAndIndex(matchId, match.currentRound!!)
-            ?: return@run failure(MatchError.Play.HasNotRollDiceYet)//TODO ALTERAR O ERROR
+        val roundId   = roundRepo.getIdByMatchAndIndex(matchId, match.currentRound!!)!!
         val lastPlayerHand : PlayerHand? = playerHandRepo.getLastHand(roundId, player.id)  // retorna 0 se o jogador ainda nao jogou
 
         val isInitialRoll : Boolean = holdDicePositions.isEmpty()
 
         val result = if (isInitialRoll) {
-            if (lastPlayerHand != null) return@run failure(MatchError.Play.AlreadyRolledDice)
+            if (lastPlayerHand != null) return@run failure(MatchError.AlreadyRolledDice)
             Hand.fresh().also { playerHandRepo.insertInitialRoll(roundId, player.id, it.toString()) }
         } else {
             val error = when {
-                lastPlayerHand == null -> MatchError.Play.HasNotRollDiceYet
-                lastPlayerHand.numTry >= 3 -> MatchError.Play.AlreadyUsedThreeTries
-                holdDicePositions.isNotValid() -> MatchError.Play.InvalidHoldDiceInput
+                lastPlayerHand == null -> MatchError.HasNotRolledYet
+                lastPlayerHand.numTry >= 3 -> MatchError.AlreadyUsedThreeTries
+                holdDicePositions.isNotValid() -> MatchError.InvalidHoldDiceInput
                 else -> null
             }
             error?.let { return@run failure(it)}
@@ -113,133 +119,197 @@ class MatchService(
         success(result)
     }
 
-    fun lastPlay(
+    fun endPlay(
         matchId: UUID,
         user: User
     ) : MatchPlayResult = transactionManager.run { ts ->
         val playerRepo = ts.playersRepository
         val roundRepo = ts.roundsRepository
         val playerHandRepo = ts.playersHandsRepository
+        val matchRepo = ts.matchRepository
+        val matchPlayersRepo = ts.matchPlayersRepository
 
-        val (match, player) = when(val res = validateMatchAndPlayer(matchId, user, ts)) {
+        val (match, player) = when(val res = validateMatchAndPlayer(matchId, user, ts, requireTurn = true)) {
             is Success -> res.value
             is Failure -> return@run failure(res.value)
         }
 
-        val roundId   = roundRepo.getIdByMatchAndIndex(matchId, match.currentRound!!)
-            ?: return@run failure(MatchError.Play.HasNotRollDiceYet)//TODO CHANGE THE ERROR
-        val lastPlayerHand : PlayerHand? = playerHandRepo.getLastHand(roundId, player.id)
+        val roundId = roundRepo.getIdByMatchAndIndex(matchId, match.currentRound!!)!!
+        val playerHand : PlayerHand? = playerHandRepo.getLastHand(roundId, player.id)
 
-        if(lastPlayerHand == null) {
-            return@run failure(MatchError.Play.HasNotRollDiceYet)
+        if(playerHand == null) {
+            return@run failure(MatchError.HasNotRolledYet)
         }
+
 
         playerHandRepo.finalizeCurrentHand(roundId, player.id)
         playerRepo.updatePlayerState(player.id, "already_played")
 
-        success(lastPlayerHand.hand)
+        val currentRound = roundRepo.findRoundById(roundId)!!
+        val matchPlayersRows : List<TurnRow> = matchPlayersRepo.getMatchPlayers(matchId)
+
+        val nextPlayerId = getNextPlayerId(
+            rows = matchPlayersRows,
+            startedSeat = currentRound.starterSeat,
+            currentPlayerId = player.id
+        )
+
+        if(nextPlayerId == null) {
+            // Todos os jogadores já jogaram nesta ronda → ronda concluída (aguarda completeRound)
+            matchRepo.clearTurn(matchId) // turn_player_id = NULL
+            return@run success(playerHand.hand)
+        }
+
+        matchRepo.updateTurn(matchId, nextPlayerId)
+        playerRepo.updatePlayerState(nextPlayerId, "turn")
+        success(playerHand.hand)
     }
 
-    fun completeRound(matchId: UUID):CompleteRoundResult = transactionManager.run { ts ->
-        // Repositories
+    fun getPlayerHand(
+        matchId: UUID,
+        user: User
+    ) : GetHandResult = transactionManager.run { ts ->
+        val (match, player) = when (val res = validateMatchAndPlayer(matchId, user, ts, requireTurn = false)) {
+            is Success -> res.value
+            is Failure -> return@run failure(res.value)
+        }
+
+        val roundId = ts.roundsRepository.getIdByMatchAndIndex(match.id, match.currentRound!!)!!
+        val last = ts.playersHandsRepository.getLastHand(roundId, player.id)
+            ?: return@run failure(MatchError.HasNotRolledYet)
+
+        success(last.hand)
+    }
+
+    fun completeRound(
+        matchId: UUID
+    ) : CompleteRoundResult = transactionManager.run { ts ->
         val matchRepo = ts.matchRepository
-        val roundRepo = ts.roundsRepository
-        val playerHandRepo = ts.playersHandsRepository
-        val playerRepo = ts.playersRepository
-        val matchPlayerRepo = ts.matchPlayersRepository
+        val roundsRepo = ts.roundsRepository
+        val playersRepo = ts.playersRepository
+        val playersHandsRepo = ts.playersHandsRepository
 
-        // Get objects
         val match = matchRepo.findMatchByUIID(matchId)
-            ?: return@run failure(MatchError.CloseRound.MatchNotFound)
-        val currentRound = match.currentRound
-            ?: return@run failure(MatchError.CloseRound.NoActiveRound)
-        val roundId = roundRepo.getIdByMatchAndIndex(matchId, currentRound)
-            ?: return@run failure(MatchError.CloseRound.RoundNotFound)
-        val round = roundRepo.findRoundById(roundId)
-            ?: return@run failure(MatchError.CloseRound.RoundNotFound)
+            ?: return@run failure(MatchError.MatchNotFound)
 
-        // Verify round can be completed
-        if (round.state == Round.RoundState.fromDb("done")) {
-            return@run failure(MatchError.CloseRound.RoundAlreadyCompleted)
+
+        val error = when {
+            match.isCompleted -> MatchError.MatchAlreadyFinished
+            match.turnPlayerId != null -> MatchError.RoundAlreadyInProgress
+            match.currentRound == null -> MatchError.NoActiveRound
+            else -> null
+        }
+        error?.let { return@run failure(it) }
+
+        val roundId = roundsRepo.getIdByMatchAndIndex(matchId, match.currentRound!!)
+            ?: return@run failure(MatchError.NoActiveRound)
+
+        val round = roundsRepo.findRoundById(roundId)!!
+        if (round.state is Round.RoundState.Done) return@run success(Unit)
+
+        val finalHands = playersHandsRepo.getFinalHands(roundId)
+        if (finalHands.isEmpty()) {
+            return@run failure(MatchError.MissingFinalHands)
         }
 
-        // Get all active players in the match
-        val activePlayers = matchPlayerRepo.getActiveMatchPlayers(matchId)
-            ?: return@run failure(MatchError.CloseRound.GettingActivePlayers)
+        val winners : List<Int> = findRoundWinners(finalHands)
 
-        // Find the winner (player with highest hand points)
-        val roundWinner = findRoundWinner(roundId, activePlayers.map { it.playerId }, playerHandRepo, playerRepo)
-            ?: return@run failure(MatchError.CloseRound.FindingWinner)
+        val isTie = winners.size != 1
+        if(isTie) {
+            playersRepo.refundAnte(matchId, match.ante)
+        } else {
+            playersRepo.updatePlayerBalance(winners.first(), round.totalBet)
+        }
 
-        // Update round with winner and mark as completed
-        val roundUpdated = roundRepo.updateRoundCompletion(roundId, roundWinner.id)
-            ?: return@run failure(MatchError.CloseRound.UpdatingRound)
+        roundsRepo.markCompleted(roundId)
+        playersRepo.setAllGameState(matchId, "waiting_for_round")
 
-        // Distribute winnings to the winner
-        val prizeDistributed = distributePrize(roundWinner.id, round.totalBet, playerRepo)
 
-        // Update match state (clear current round and turn player)
-        val matchUpdated = matchRepo.updateMatchOnRoundCompletion(matchId)
-            ?: return@run failure(MatchError.CloseRound.UpdatingMatch)
-
-        // Update players' game states for next round
-        updatePlayersForNextRound(activePlayers.map { it.playerId }, playerRepo)
-
-        success(matchId)
+        return@run success(Unit)
     }
 
-    fun startRound(matchId: UUID): StartRoundResult =
-        transactionManager.run { ts ->
-            //Repositories
-            val lobbyRepo = ts.lobbiesRepository
-            val playerRepo = ts.playersRepository
-            val matchRepo = ts.matchRepository
-            val matchPlayerRepo = ts.matchPlayersRepository
-            val roundRepo = ts.roundsRepository
+    fun startRound(
+        matchId: UUID
+    ) : StartRoundResult = transactionManager.run { ts ->
+        val lobbyRepo = ts.lobbiesRepository
+        val matchRepo = ts.matchRepository
+        val playerRepo = ts.playersRepository
+        val matchPlayersRepo = ts.matchPlayersRepository
+        val roundRepo = ts.roundsRepository
 
-            //Objects
-            val match = matchRepo.findMatchByUIID(matchId)
-                    ?: return@run failure(MatchError.OpenRound.FindingMatch)
-            val lobby = lobbyRepo.findLobbyByUUID(match.lobbyId)
-                    ?: return@run failure(MatchError.OpenRound.FindingLobby)
-            val activeMatchPlayers = matchPlayerRepo.getActiveMatchPlayers(matchId)
-                    ?: return@run failure(MatchError.OpenRound.GettingActiveMatchPlayers)
+        val match = matchRepo.findMatchByUIID(matchId)
+            ?: return@run failure(MatchError.MatchNotFound)
 
-            //Validations
-            MatchVerifier.startRound(match, lobby, activeMatchPlayers)?.let { return@run failure(it) }
-
-            //values
-            val lastRound = roundRepo.getLastRound(matchId)
-            val newRoundIdx: Int = lastRound?.roundIdx?.plus(1) ?: 0
-            val totalBet = activeMatchPlayers.updateBalance(playerRepo, matchPlayerRepo, match)
-                ?: return@run failure(MatchError.OpenRound.UpdatingBalance)
-
-            val remainingActivePlayers = matchPlayerRepo.getActiveMatchPlayers(matchId) ?: return@run failure(MatchError.OpenRound.GettingActiveMatchPlayers)
-            if(remainingActivePlayers.size <2) return@run failure(MatchError.OpenRound.NotEnoughPlayersToStart)
-
-
-            val sortedMatchPlayers = remainingActivePlayers.sortedBy{it.seatNumber}
-            val newStarter =
-                if(lastRound==null)
-                    sortedMatchPlayers.first()
-                else
-                    sortedMatchPlayers.first{ it.seatNumber > lastRound.starterSeat  }
-
-            val roundId = roundRepo.createRound(
-                matchId = matchId,
-                roundIdx = newRoundIdx,
-                starterSeat = newStarter.seatNumber,
-                totalBet = totalBet
-            ) ?: return@run failure(MatchError.OpenRound.CreatingRound)
-
-            matchRepo.updateMatchOnStartRound(
-                matchId = matchId,
-                currentRound = newRoundIdx,
-                turnPlayerId = newStarter.playerId
-            ) ?: return@run failure(MatchError.OpenRound.UpdatingMatch)
-
-            success(roundId)
+        val baseError = when {
+            match.isCompleted -> MatchError.MatchAlreadyFinished
+            match.turnPlayerId != null -> MatchError.RoundAlreadyInProgress
+            else -> null
         }
+        baseError?.let { return@run failure(it) }
+
+        val activePlayers = playerRepo.getActivePlayersOrdered(matchId)
+        if(activePlayers.size < 2) {
+            return@run failure(MatchError.NotEnoughActivePlayers)
+        }
+
+        val nextRoundIndex = (match.currentRound ?: -1) + 1
+
+        if(nextRoundIndex >= match.totalRounds) {
+            return@run failure(MatchError.HasReachedRoundsLimit)
+        }
+
+        val (canPay, cannotPay) = activePlayers.partition { it.balance >= match.ante }
+
+
+        // ACABAR A PARTIDA
+        if(canPay.size == 1) {
+            val winner = canPay.first()
+
+            matchRepo.finishMatch(
+                matchId = matchId,
+                winnerId = winner.playerId
+            )
+
+            playerRepo.resetPlayerStates(match.lobbyId)
+            lobbyRepo.updateLobbyState(match.lobbyId, "full")
+
+            return@run success(StartRoundOutcome.MatchCompletedEarly(winner.playerId))
+        }
+
+        if(cannotPay.isNotEmpty()) {
+            val playersToExclude = cannotPay.map { it.playerId }
+            playerRepo.excludePlayers(matchId, playersToExclude)
+            matchPlayersRepo.deactivatePlayers(matchId, playersToExclude)
+        }
+
+        val payersIds = canPay.map { it.playerId }
+        playerRepo.debitBalances(matchId, payersIds, match.ante)
+
+        val totalBet = canPay.size * match.ante
+        val lastRound : Round? = roundRepo.getLastRound(matchId)
+        val orderedPayers = canPay.sortedBy { it.seatNumber }
+
+        val starterPlayer = if(lastRound == null) {
+            orderedPayers.first()
+        } else {
+            orderedPayers.firstOrNull { it.seatNumber > lastRound.starterSeat } ?: orderedPayers.first()
+        }
+
+        val roundId = roundRepo.createRound(
+            matchId = matchId,
+            roundIdx = nextRoundIndex,
+            starterSeat = starterPlayer.seatNumber,
+            totalBet = totalBet
+        ) ?: return@run failure(MatchError.CreatingRound)
+
+        matchRepo.updateMatchOnStartRound(
+            matchId = matchId,
+            currentRound = nextRoundIndex,
+            turnPlayerId = starterPlayer.playerId
+        ) ?: return@run failure(MatchError.UpdatingMatch)
+
+        success(StartRoundOutcome.RoundStarted(roundId))
+    }
 
 
 }

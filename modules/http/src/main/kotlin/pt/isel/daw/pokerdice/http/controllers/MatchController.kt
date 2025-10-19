@@ -57,24 +57,35 @@ class MatchController(
         @PathVariable matchId: String,
         authUser: AuthenticatedUser
     ): ResponseEntity<*> =
-        handler(matchServices.lastPlay(UUID.fromString(matchId), authUser.user), HttpStatus.OK) {
+        handler(matchServices.endPlay(UUID.fromString(matchId), authUser.user), HttpStatus.OK) {
             error -> error.toHttp()
         }
+
 
     @GetMapping(Uris.Match.GET_HAND)
     fun getPlayerHand(
         @PathVariable matchId: String,
         authUser: AuthenticatedUser
-    ): ResponseEntity<*> {
+    ): ResponseEntity<*> =
+        handler(matchServices.getPlayerHand(UUID.fromString(matchId), authUser.user), HttpStatus.OK) {
+            error -> error.toHttp()
+        }
+
+    @GetMapping(Uris.Match.GET_HANDS)
+    fun getPlayersHands(
+        @PathVariable matchId: String,
+        authUser: AuthenticatedUser
+    ) : ResponseEntity<*> {
         TODO()
     }
 
     @PostMapping(Uris.Match.COMPLETE_ROUND)
     fun completeRound(
         @PathVariable matchId: String
-    ): ResponseEntity<*> {
-        TODO()
-    }
+    ): ResponseEntity<*> =
+        handler(matchServices.completeRound(UUID.fromString(matchId)), HttpStatus.OK) {
+            error -> error.toHttp()
+        }
 
 
     @PostMapping(Uris.Match.BEGIN_ROUND)
