@@ -1,8 +1,10 @@
 package pt.isel.daw.pokerdice.repository.jdbi
 
 import org.jdbi.v3.core.Handle
+import org.jdbi.v3.core.kotlin.mapTo
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Repository
+import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.game.Match
 import pt.isel.daw.pokerdice.repository.game.MatchRepository
 import java.util.UUID
@@ -13,6 +15,20 @@ class JdbiMatchRepository(
     private val handle: Handle
 ): MatchRepository {
 
+    private val matchSelectClause =
+        """
+        id,
+        lobby_id,
+        state,
+        total_rounds,
+        ante,
+        current_round,
+        turn_player_id,
+        winner,
+        created_at,
+        updated_at
+        """.trimIndent()
+
     override fun createMatch(
         lobbyId: UUID,
         totalRounds: Int,
@@ -21,7 +37,6 @@ class JdbiMatchRepository(
         turnPlayerId: Int?
     ): UUID {
         val now = System.currentTimeMillis()
-        val stateDb = "started"
         return handle.createUpdate(
             """
         INSERT INTO dbo.Match (
@@ -34,11 +49,10 @@ class JdbiMatchRepository(
             :currentRound, :turnPlayerId,
             :createdAt, :updatedAt
         )
-        RETURNING id
         """.trimIndent()
         )
             .bind("lobbyId", lobbyId)
-            .bind("state", stateDb)
+            .bind("state", Match.MatchStatus.Started.toDbValue())
             .bind("totalRounds", totalRounds)
             .bind("ante", ante)
             .bind("currentRound", currentRound)   // normalmente null na criação
@@ -51,43 +65,99 @@ class JdbiMatchRepository(
     }
 
 
-    override fun fillPlayersSeat(
-        matchId: UUID,
-        lobbyId: UUID,
-        hostId: Int
-    ): Int {
-        return handle.createUpdate(
+    override fun finishMatch(matchId: UUID, winnerId: Int?) {
+        handle.createUpdate(
             """
-        INSERT INTO dbo.MatchPlayers (match_id, player_id, seat, is_active)
-        SELECT
-          :matchId,
-          p.id AS player_id,
-          ROW_NUMBER() OVER (
-            ORDER BY
-              CASE WHEN p.user_id = :hostUserId THEN 0 ELSE 1 END,
-              p.created_at, p.id
-          ) - 1 AS seat,
-          TRUE
-        FROM dbo.Players p
-        WHERE p.lobby_id = :lobbyId
+        UPDATE dbo.Match
+        SET state = 'completed',
+            winner = :winner,
+            turn_player_id = NULL,
+            current_round = NULL,
+            updated_at = :now
+        WHERE id = :matchId
         """.trimIndent()
         )
             .bind("matchId", matchId)
-            .bind("lobbyId", lobbyId)
-            .bind("hostUserId", hostId)
+            .bind("winner", winnerId)
+            .bind("now", System.currentTimeMillis())
             .execute()
     }
 
-    override fun findMatchByUIID(matchId: UUID): Match? {
-        TODO("Not yet implemented")
+
+    override fun findMatchByUUID(matchId: UUID): Match? {
+        return  handle.createQuery(
+            """
+            SELECT $matchSelectClause
+            FROM dbo.Match
+            WHERE id = :matchId
+            LIMIT 1
+            """.trimIndent()
+        )
+            .bind("matchId", matchId)
+            .mapTo<Match>()
+            .firstOrNull()
     }
 
     override fun updateMatchOnStartRound(matchId: UUID, currentRound: Int, turnPlayerId: Int) {
-        TODO("Not yet implemented")
+        handle.createUpdate(
+            """
+        UPDATE dbo.Match
+        SET current_round  = :currentRound,
+            turn_player_id = :turnPlayerId,
+            updated_at     = :now
+        WHERE id = :matchId
+          AND state = 'started'
+        """.trimIndent()
+        )
+            .bind("matchId", matchId)
+            .bind("currentRound", currentRound)
+            .bind("turnPlayerId", turnPlayerId)
+            .bind("now", System.currentTimeMillis())
+            .execute()
     }
 
-    override fun updateMatchOnRoundCompletion(matchId: UUID) {
-        TODO("Not yet implemented")
+    override fun clearTurn(matchId: UUID) {
+        handle.createUpdate(
+            """
+        UPDATE dbo.Match
+        SET turn_player_id = NULL,
+            updated_at = :now
+        WHERE id = :matchId
+        """.trimIndent()
+        )
+            .bind("matchId", matchId)
+            .bind("now", System.currentTimeMillis())
+            .execute()
+    }
+
+    override fun updateTurn(matchId: UUID, nextPlayerId: Int) {
+        handle.createUpdate(
+            """
+        UPDATE dbo.Match
+        SET turn_player_id = :nextPlayerId,
+            updated_at = :now
+        WHERE id = :matchId
+        """.trimIndent()
+        )
+            .bind("matchId", matchId)
+            .bind("nextPlayerId", nextPlayerId)
+            .bind("now", System.currentTimeMillis())
+            .execute()
+    }
+
+    override fun findActiveByLobby(lobbyId: UUID): Match? {
+        return handle.createQuery(
+            """
+            SELECT $matchSelectClause
+            FROM dbo.Match
+            WHERE lobby_id = :lobbyId
+              AND state = 'started'
+            LIMIT 1
+            """.trimIndent()
+        )
+            .bind("lobbyId", lobbyId)
+            .mapTo<Match>()
+            .firstOrNull()
     }
 
 }

@@ -7,7 +7,7 @@ interface RoundsRepository {
 
     fun isRoundInProgress(matchId: UUID, currentRoundIdx: Int) : Boolean
 
-    fun getIdByMatchAndIndex(matchId: UUID, currentRoundIdx: Int) : Int?
+    fun getIdByMatchAndIndex(matchId: UUID, roundIdx: Int) : Int?
 
     fun getLastRound(matchId: UUID) : Round?
 
@@ -15,7 +15,7 @@ interface RoundsRepository {
 
     fun findRoundById(roundId: Int): Round?
 
-    fun updateRoundCompletion(roundId: Int, winnerId: Int): Unit?
-
     fun markCompleted(roundId: Int)
+
+    fun setWinner(roundId: Int, winnerId: Int)
 }

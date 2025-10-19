@@ -32,5 +32,22 @@ class Lobby(
         data object InMatch : LobbyState()
         data class ClosedByHost(val hostId: Int) : LobbyState()
 
+        fun toDbValue() = when(this) {
+            WaitingForPlayers -> "waiting"
+            Full -> "full"
+            InMatch -> "started"
+            is ClosedByHost -> "closed"
+        }
+
+        companion object {
+            fun fromDbValue(value: String): LobbyState = when (value) {
+                "waiting" -> WaitingForPlayers
+                "full"    -> Full
+                "started" -> InMatch
+                "closed"  -> ClosedByHost(-1) // placeholder
+                else -> throw IllegalArgumentException("Invalid lobby state: $value")
+            }
+        }
+
     }
 }

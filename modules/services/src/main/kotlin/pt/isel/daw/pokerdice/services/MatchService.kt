@@ -4,7 +4,6 @@ import org.springframework.stereotype.Service
 import pt.isel.daw.pokerdice.domain.game.*
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
-import pt.isel.daw.pokerdice.services.verification.MatchVerifier
 import pt.isel.daw.pokerdice.services.verification.errors.MatchError
 import pt.isel.daw.pokerdice.utils.*
 import java.util.*
@@ -36,19 +35,20 @@ class MatchService(
         val lobbyRepo  = ts.lobbiesRepository
         val playerRepo = ts.playersRepository
         val matchRepo  = ts.matchRepository
+        val matchPlayerRepo = ts.matchPlayersRepository
 
         val lobby = lobbyRepo.findLobbyByUUID(lobbyId)
             ?: return@run failure(MatchError.LobbyNotFound)
 
-        val currentPlayers = playerRepo.countPlayerInLobby(lobbyId)
+        val currentPlayers = playerRepo.countPlayersInLobby(lobbyId)
 
         val error = when {
-            lobby.state.equals("closed")                            -> MatchError.LobbyClosed
-            lobby.state.equals("started")                           -> MatchError.MatchAlreadyOngoing
-            !lobby.state.equals("full")                             -> MatchError.LobbyNotFull
+            lobby.state is Lobby.LobbyState.ClosedByHost              -> MatchError.LobbyClosed
+            lobby.state is Lobby.LobbyState.InMatch                   -> MatchError.MatchAlreadyOngoing
+            lobby.state !is Lobby.LobbyState.Full                     -> MatchError.LobbyNotFull
             !playerRepo.isPlayerInThisLobby(user.id, lobbyId) -> MatchError.UserNotInLobby
-            lobby.host.id != user.id                                -> MatchError.UserNotHost
-            currentPlayers != lobby.matchSettings.maxPlayers        -> MatchError.LobbyNotFull
+            lobby.host.id != user.id                                  -> MatchError.UserNotHost
+            currentPlayers != lobby.matchSettings.maxPlayers          -> MatchError.LobbyNotFull
             else -> null
         }
         error?.let { return@run failure(it) }
@@ -61,7 +61,7 @@ class MatchService(
             turnPlayerId = null
         )
 
-        val insertedSeats = matchRepo.fillPlayersSeat(
+        val insertedSeats = matchPlayerRepo.fillPlayersSeat(
             matchId = matchId,
             lobbyId = lobbyId,
             hostId  = user.id
@@ -72,7 +72,7 @@ class MatchService(
         }
 
         playerRepo.markPlayersAsPlaying(lobbyId)
-        lobbyRepo.updateLobbyState(lobbyId, "started")
+        lobbyRepo.updateLobbyState(lobbyId, Lobby.LobbyState.InMatch)
 
         success(matchId)
     }
@@ -90,14 +90,14 @@ class MatchService(
             is Failure -> return@run failure(res.value)
         }
 
-        val roundId   = roundRepo.getIdByMatchAndIndex(matchId, match.currentRound!!)!!
-        val lastPlayerHand : PlayerHand? = playerHandRepo.getLastHand(roundId, player.id)  // retorna 0 se o jogador ainda nao jogou
+        val roundId = roundRepo.getIdByMatchAndIndex(matchId, match.currentRound!!)!!
+        val lastPlayerHand : PlayerHand? = playerHandRepo.getLastHand(roundId, player.id)
 
         val isInitialRoll : Boolean = holdDicePositions.isEmpty()
 
         val result = if (isInitialRoll) {
             if (lastPlayerHand != null) return@run failure(MatchError.AlreadyRolledDice)
-            Hand.fresh().also { playerHandRepo.insertInitialRoll(roundId, player.id, it.toString()) }
+            Hand.fresh().also { playerHandRepo.insertInitialRoll(roundId, player.id, newHand = it) }
         } else {
             val error = when {
                 lastPlayerHand == null -> MatchError.HasNotRolledYet
@@ -112,7 +112,7 @@ class MatchService(
             val newHand = lastPlayerHand.hand.reRoll(holdDicePositions)
 
             playerHandRepo.updateHoldMaskOfLastPlay(roundId, player.id, lastPlayerHand.numTry, holdMask)
-            playerHandRepo.insertReroll(roundId, player.id, nextTry, newHand.toString())
+            playerHandRepo.insertReroll(roundId, player.id, nextTry, newHand)
 
             newHand
         }
@@ -141,12 +141,11 @@ class MatchService(
             return@run failure(MatchError.HasNotRolledYet)
         }
 
-
         playerHandRepo.finalizeCurrentHand(roundId, player.id)
-        playerRepo.updatePlayerState(player.id, "already_played")
+        playerRepo.updatePlayerState(player.id, Player.GameState.AlreadyPlayed)
 
         val currentRound = roundRepo.findRoundById(roundId)!!
-        val matchPlayersRows : List<TurnRow> = matchPlayersRepo.getMatchPlayers(matchId)
+        val matchPlayersRows : List<MatchPlayerTurn> = matchPlayersRepo.getMatchPlayers(matchId)
 
         val nextPlayerId = getNextPlayerId(
             rows = matchPlayersRows,
@@ -161,7 +160,7 @@ class MatchService(
         }
 
         matchRepo.updateTurn(matchId, nextPlayerId)
-        playerRepo.updatePlayerState(nextPlayerId, "turn")
+        playerRepo.updatePlayerState(nextPlayerId, Player.GameState.Turn)
         success(playerHand.hand)
     }
 
@@ -189,7 +188,7 @@ class MatchService(
         val playersRepo = ts.playersRepository
         val playersHandsRepo = ts.playersHandsRepository
 
-        val match = matchRepo.findMatchByUIID(matchId)
+        val match = matchRepo.findMatchByUUID(matchId)
             ?: return@run failure(MatchError.MatchNotFound)
 
 
@@ -207,7 +206,7 @@ class MatchService(
         val round = roundsRepo.findRoundById(roundId)!!
         if (round.state is Round.RoundState.Done) return@run success(Unit)
 
-        val finalHands = playersHandsRepo.getFinalHands(roundId)
+        val finalHands : List<PlayerHand> = playersHandsRepo.getFinalHands(roundId)
         if (finalHands.isEmpty()) {
             return@run failure(MatchError.MissingFinalHands)
         }
@@ -218,12 +217,20 @@ class MatchService(
         if(isTie) {
             playersRepo.refundAnte(matchId, match.ante)
         } else {
-            playersRepo.updatePlayerBalance(winners.first(), round.totalBet)
+            val winnerId = winners.first()
+            playersRepo.updatePlayerBalance(winnerId, round.totalBet)
+            roundsRepo.setWinner(roundId, winnerId)
         }
 
         roundsRepo.markCompleted(roundId)
-        playersRepo.setAllGameState(matchId, "waiting_for_round")
 
+        val isLastRound : Boolean = match.currentRound == match.totalRounds - 1
+        if(isLastRound) {
+            ts.finishMatch(match, winner = null)
+            return@run success(Unit)
+        }
+
+        playersRepo.setAllGameState(matchId, Player.GameState.WaitingForRound)
 
         return@run success(Unit)
     }
@@ -231,13 +238,12 @@ class MatchService(
     fun startRound(
         matchId: UUID
     ) : StartRoundResult = transactionManager.run { ts ->
-        val lobbyRepo = ts.lobbiesRepository
         val matchRepo = ts.matchRepository
         val playerRepo = ts.playersRepository
         val matchPlayersRepo = ts.matchPlayersRepository
         val roundRepo = ts.roundsRepository
 
-        val match = matchRepo.findMatchByUIID(matchId)
+        val match = matchRepo.findMatchByUUID(matchId)
             ?: return@run failure(MatchError.MatchNotFound)
 
         val baseError = when {
@@ -247,7 +253,7 @@ class MatchService(
         }
         baseError?.let { return@run failure(it) }
 
-        val activePlayers = playerRepo.getActivePlayersOrdered(matchId)
+        val activePlayers : List<ActivePlayerMatch> = playerRepo.getActivePlayersOrdered(matchId)
         if(activePlayers.size < 2) {
             return@run failure(MatchError.NotEnoughActivePlayers)
         }
@@ -260,18 +266,11 @@ class MatchService(
 
         val (canPay, cannotPay) = activePlayers.partition { it.balance >= match.ante }
 
-
         // ACABAR A PARTIDA
         if(canPay.size == 1) {
             val winner = canPay.first()
 
-            matchRepo.finishMatch(
-                matchId = matchId,
-                winnerId = winner.playerId
-            )
-
-            playerRepo.resetPlayerStates(match.lobbyId)
-            lobbyRepo.updateLobbyState(match.lobbyId, "full")
+            ts.finishMatch(match, winner.playerId)
 
             return@run success(StartRoundOutcome.MatchCompletedEarly(winner.playerId))
         }
@@ -306,7 +305,7 @@ class MatchService(
             matchId = matchId,
             currentRound = nextRoundIndex,
             turnPlayerId = starterPlayer.playerId
-        ) ?: return@run failure(MatchError.UpdatingMatch)
+        )
 
         success(StartRoundOutcome.RoundStarted(roundId))
     }

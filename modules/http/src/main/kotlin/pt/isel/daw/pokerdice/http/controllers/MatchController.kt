@@ -25,7 +25,7 @@ class MatchController(
         authUser: AuthenticatedUser
     ): ResponseEntity<*> =
         handler(matchServices.createMatch(authUser.user, UUID.fromString(lobbyId)), HttpStatus.CREATED) {
-            error -> error.toHttp()
+                error -> error.toHttp()
         }
 
 
@@ -35,7 +35,7 @@ class MatchController(
         authUser: AuthenticatedUser
     ): ResponseEntity<*> =
         handler(matchServices.play(UUID.fromString(matchId), authUser.user), HttpStatus.OK) {
-            error -> error.toHttp()
+                error -> error.toHttp()
         }
 
 
@@ -47,8 +47,8 @@ class MatchController(
         authUser: AuthenticatedUser
     ): ResponseEntity<*> =
         handler(matchServices.play(UUID.fromString(matchId), authUser.user, holdDiceInput), HttpStatus.OK) {
-            error -> error.toHttp()
-     }
+                error -> error.toHttp()
+        }
 
 
 
@@ -58,7 +58,7 @@ class MatchController(
         authUser: AuthenticatedUser
     ): ResponseEntity<*> =
         handler(matchServices.endPlay(UUID.fromString(matchId), authUser.user), HttpStatus.OK) {
-            error -> error.toHttp()
+                error -> error.toHttp()
         }
 
 
@@ -68,7 +68,7 @@ class MatchController(
         authUser: AuthenticatedUser
     ): ResponseEntity<*> =
         handler(matchServices.getPlayerHand(UUID.fromString(matchId), authUser.user), HttpStatus.OK) {
-            error -> error.toHttp()
+                error -> error.toHttp()
         }
 
     @GetMapping(Uris.Match.GET_HANDS)
@@ -84,16 +84,17 @@ class MatchController(
         @PathVariable matchId: String
     ): ResponseEntity<*> =
         handler(matchServices.completeRound(UUID.fromString(matchId)), HttpStatus.OK) {
-            error -> error.toHttp()
+                error -> error.toHttp()
         }
 
 
     @PostMapping(Uris.Match.BEGIN_ROUND)
     fun startRound(
         @PathVariable matchId: String
-    ): ResponseEntity<*> {
-        TODO()
-    }
+    ): ResponseEntity<*> =
+        handler(matchServices.startRound(UUID.fromString(matchId)), HttpStatus.OK) {
+                error -> error.toHttp()
+        }
 
 
 }

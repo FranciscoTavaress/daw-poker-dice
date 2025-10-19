@@ -22,12 +22,11 @@ class LobbyMapper : RowMapper<Lobby> {
             initialBalance = rs.getInt("initial_balance")
         )
 
-        val state = when (rs.getString("state")) {
-            "waiting" -> Lobby.LobbyState.WaitingForPlayers
-            "full" -> Lobby.LobbyState.Full
-            "started" -> Lobby.LobbyState.InMatch
-            "closed" -> Lobby.LobbyState.ClosedByHost(rs.getInt("user_id"))
-            else -> throw IllegalStateException("Unknown lobby state: ${rs.getString("state")}")
+        val stateStr = rs.getString("state")
+        val state = if (stateStr == "closed") {
+            Lobby.LobbyState.ClosedByHost(rs.getInt("host_id"))
+        } else {
+            Lobby.LobbyState.fromDbValue(stateStr)
         }
 
         val user = User(

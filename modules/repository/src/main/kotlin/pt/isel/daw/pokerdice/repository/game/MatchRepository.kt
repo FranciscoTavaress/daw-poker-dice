@@ -13,22 +13,15 @@ interface MatchRepository  {
         turnPlayerId: Int?
     ): UUID
 
+    fun finishMatch(matchId: UUID, winnerId: Int?)
 
-    fun fillPlayersSeat(
-        matchId: UUID,
-        lobbyId: UUID,
-        hostId: Int
-    ) : Int
-
-    fun finishMatch(matchId: UUID, winnerId: Int)
-
-    fun findMatchByUIID(matchId: UUID) : Match?
+    fun findMatchByUUID(matchId: UUID) : Match?
 
     fun updateMatchOnStartRound(matchId: UUID, currentRound: Int, turnPlayerId: Int) : Unit?
 
-    fun updateMatchOnRoundCompletion(matchId: UUID): Unit?
-
     fun clearTurn(matchId: UUID)
 
-    fun updateTurn(matchId: UUID, playerId: Int)
+    fun updateTurn(matchId: UUID, nextPlayerId: Int)
+
+    fun findActiveByLobby(lobbyId: UUID) : Match?
 }

@@ -41,23 +41,22 @@ class JdbiLobbiesRepository(
         ante: Int
     ): UUID {
         val now = System.currentTimeMillis()
-        val stateDb = "waiting"
         return handle.createUpdate(
             """
             INSERT INTO dbo.Lobbies (name, description, host_id, expected_players, rounds, initial_balance, ante, state, created_at, updated_at)
-            VALUES (:name, :description, :host_id, :expectedPlayers, :rounds, :initialBalance, :ante, :state, :createdAt, :updatedAt)
+            VALUES (:name, :description, :host_id, :expected_players, :rounds, :initial_balance, :ante, :state, :created_at, :updated_at)
             """.trimIndent()
         )
             .bind("name", name)
             .bind("description", description)
             .bind("host_id", host.id)
-            .bind("expectedPlayers", expectedPlayers)
+            .bind("expected_players", expectedPlayers)
             .bind("rounds", rounds)
-            .bind("initialBalance", initialBalance)
+            .bind("initial_balance", initialBalance)
             .bind("ante", ante)
-            .bind("state", stateDb)
-            .bind("createdAt", now)
-            .bind("updatedAt", now)
+            .bind("state", Lobby.LobbyState.WaitingForPlayers.toDbValue())
+            .bind("created_at", now)
+            .bind("updated_at", now)
             .executeAndReturnGeneratedKeys("id")
             .mapTo(UUID::class.java)
             .one()
@@ -77,7 +76,7 @@ class JdbiLobbiesRepository(
             .singleOrNull()
     }
 
-     override fun findAll(): List<Lobby> =
+    override fun findAll(): List<Lobby> =
         handle.createQuery(
             """
             select $lobbySelectClause            
@@ -119,7 +118,7 @@ class JdbiLobbiesRepository(
             .singleOrNull()
     }
 
-    override fun updateLobbyState(lobbyId: UUID, state: String) {
+    override fun updateLobbyState(lobbyId: UUID, state: Lobby.LobbyState) {
         val now = System.currentTimeMillis()
         handle.createUpdate(
             """
@@ -129,7 +128,7 @@ class JdbiLobbiesRepository(
         WHERE id = :id
         """.trimIndent()
         )
-            .bind("state", state)   // 'waiting' | 'full' | 'started' | 'closed'
+            .bind("state", state.toDbValue())   // 'waiting' | 'full' | 'started' | 'closed'
             .bind("now", now)
             .bind("id", lobbyId)
             .execute()

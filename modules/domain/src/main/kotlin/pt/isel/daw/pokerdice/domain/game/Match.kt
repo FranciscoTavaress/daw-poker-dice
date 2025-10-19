@@ -22,6 +22,11 @@ data class Match(
         data object Started : MatchStatus()
         data object Completed : MatchStatus()
 
+        fun toDbValue() : String = when(this) {
+            Started -> "started"
+            Completed -> "completed"
+        }
+
         companion object {
             fun fromDbState(value: String): MatchStatus = when (value) {
                 "started" -> Started

@@ -27,9 +27,11 @@ sealed class LobbyError(
     data object LobbyNotFound          : LobbyError("LOBBY_NOT_FOUND", Category.JOIN, 404)
     data object LobbyIsNotWaiting      : LobbyError("LOBBY_IS_NOT_WAITING", Category.JOIN, 409)
 
+
     /** ------------------------------LEAVE------------------------------------------**/
     data object LobbyNotFoundLeave : LobbyError("LOBBY_NOT_FOUND", Category.LEAVE, 404)
     data object UserIsNotInLobby   : LobbyError("USER_IS_NOT_IN_LOBBY", Category.LEAVE, 403)
+    data object CannotLeaveDuringMatch : LobbyError("CANNOT_LEAVE_DURING_MATCH", Category.LEAVE, 403)
 }
 
 

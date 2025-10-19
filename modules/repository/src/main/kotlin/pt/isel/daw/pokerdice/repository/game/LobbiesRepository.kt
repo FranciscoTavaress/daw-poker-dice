@@ -17,7 +17,7 @@ interface LobbiesRepository  {
     ) : UUID
 
 
-    fun updateLobbyState(lobbyId: UUID, state: String)
+    fun updateLobbyState(lobbyId: UUID, state: Lobby.LobbyState)
 
     fun findByName(name: String): Lobby?
 

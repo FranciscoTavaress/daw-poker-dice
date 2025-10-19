@@ -21,6 +21,11 @@ data class Player(
         data object CurrentlyPlaying : PlayerState()
         data object PlayerOffline : PlayerState()
 
+        fun toDbValue() : String = when (this) {
+            WaitingInLobby -> "waiting"
+            CurrentlyPlaying -> "playing"
+            PlayerOffline -> "offline"
+        }
         companion object {
             fun fromDbState(value: String): PlayerState = when (value) {
                 "waiting" -> WaitingInLobby
@@ -39,6 +44,14 @@ data class Player(
         data object Turn : GameState()
         data object Excluded : GameState()
 
+        fun toDbValue(): String = when (this) {
+            NotInGame        -> "not_in_game"
+            WaitingForRound  -> "waiting_for_round"
+            AlreadyPlayed    -> "already_played"
+            WaitingForTurn   -> "waiting_turn"
+            Turn             -> "turn"
+            Excluded         -> "excluded"
+        }
 
         companion object {
             fun fromDbState(value: String): GameState = when (value) {

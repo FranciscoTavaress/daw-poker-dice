@@ -5,7 +5,7 @@ import pt.isel.daw.pokerdice.domain.game.Player
 import java.util.UUID
 
 interface PlayersRepository {
-    fun createPlayer(userId: Int, lobbyId: UUID, balance: Int): UUID
+    fun createPlayer(userId: Int, lobbyId: UUID, balance: Int): Int
 
     fun findByUserIdInMatch(userId: Int, matchId: UUID) : Player?
 
@@ -15,19 +15,15 @@ interface PlayersRepository {
 
     fun isPlayerInThisLobby(userId: Int, lobbyId: UUID): Boolean
 
-    fun countPlayerInLobby(lobbyId: UUID): Int
+    fun countPlayersInLobby(lobbyId: UUID): Int
 
     fun markPlayersAsPlaying(lobbyId: UUID)
 
-    fun findPlayerByUUID(playerId:  Int): Player?
+    fun updatePlayerBalance(playerId: Int, amount: Int): Unit
 
-    fun updatePlayerBalance(playerId: Int, newBalance: Int): Unit
+    fun updatePlayerState(playerId: Int, state: Player.GameState): Unit
 
-    fun updatePlayerState(playerId: Int, state: String): Unit
-
-    fun updateGameState(playerId: Int, newState: String): Unit
-
-    fun setAllGameState(matchId: UUID, state: String)
+    fun setAllGameState(matchId: UUID, state: Player.GameState)
 
     fun refundAnte(matchId: UUID, ante: Int)
 

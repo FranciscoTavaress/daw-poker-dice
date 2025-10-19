@@ -1,10 +1,11 @@
 package pt.isel.daw.pokerdice.services
 
 import pt.isel.daw.pokerdice.domain.game.EvaluatedHand
+import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.game.Match
 import pt.isel.daw.pokerdice.domain.game.Player
 import pt.isel.daw.pokerdice.domain.game.PlayerHand
-import pt.isel.daw.pokerdice.domain.game.TurnRow
+import pt.isel.daw.pokerdice.domain.game.MatchPlayerTurn
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.transaction.Transaction
 import pt.isel.daw.pokerdice.services.verification.errors.MatchError
@@ -16,7 +17,7 @@ import java.util.UUID
 
 
 fun getNextPlayerId(
-    rows: List<TurnRow>,
+    rows: List<MatchPlayerTurn>,
     startedSeat: Int,
     currentPlayerId: Int
 ) :Int? {
@@ -45,6 +46,13 @@ fun getNextPlayerId(
     return null
 }
 
+fun Transaction.finishMatch(match: Match, winner: Int?) {
+    this.matchRepository.finishMatch(match.id, winner)
+    this.playersRepository.resetPlayerStates(match.lobbyId)
+    this.lobbiesRepository.updateLobbyState(match.lobbyId, Lobby.LobbyState.Full)
+}
+
+
 
 fun validateMatchAndPlayer(
     matchId: UUID,
@@ -52,7 +60,7 @@ fun validateMatchAndPlayer(
     ts: Transaction,
     requireTurn: Boolean // <- NOVO
 ): Either<MatchError, Pair<Match, Player>> {
-    val match = ts.matchRepository.findMatchByUIID(matchId)
+    val match = ts.matchRepository.findMatchByUUID(matchId)
         ?: return failure(MatchError.MatchNotFound)
 
     val player = ts.playersRepository.findByUserIdInMatch(user.id, matchId)
@@ -77,7 +85,6 @@ fun List<Int>.isNotValid() : Boolean =
     all { it in 1..5 } && size == distinct().size && size <= 5
 
 
-
 fun findRoundWinners(hands: List<PlayerHand>) : List<Int> {
 
     val evaluated = hands.associate { it.playerId to EvaluatedHand.convert(it.hand) }
@@ -88,7 +95,7 @@ fun findRoundWinners(hands: List<PlayerHand>) : List<Int> {
         evaluated.filterValues { it.rank.strength == bestRankStrength }
 
     val bestKey : List<Int> = topRanked.values.map { it.key }
-                                .reduce { acc, next -> if (compareKeys(next, acc) > 0) next else acc}
+        .reduce { acc, next -> if (compareKeys(next, acc) > 0) next else acc}
 
     val winners = topRanked
         .filterValues { compareKeys(it.key, bestKey) == 0}

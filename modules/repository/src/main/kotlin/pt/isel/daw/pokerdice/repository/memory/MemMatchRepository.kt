@@ -23,7 +23,7 @@ class MemMatchRepository(): MatchRepository {
         TODO("Not yet implemented")
     }
 
-    override fun findMatchByUIID(matchId: UUID): Match? {
+    override fun findMatchByUUID(matchId: UUID): Match? {
         TODO("Not yet implemented")
     }
 

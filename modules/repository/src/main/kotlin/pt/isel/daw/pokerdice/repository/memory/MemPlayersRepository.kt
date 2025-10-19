@@ -32,7 +32,7 @@ class MemPlayersRepository(): PlayersRepository {
         TODO("Not yet implemented")
     }
 
-    override fun countPlayerInLobby(lobbyId: UUID): Int {
+    override fun countPlayersInLobby(lobbyId: UUID): Int {
         TODO("Not yet implemented")
     }
 
@@ -40,7 +40,7 @@ class MemPlayersRepository(): PlayersRepository {
         TODO("Not yet implemented")
     }
 
-    override fun findPlayerByUUID(playerId: Int): Player? {
+    override fun findPlayerById(playerId: Int): Player? {
         TODO("Not yet implemented")
     }
 
