@@ -31,7 +31,6 @@ class LobbiesService(
         return transactionManager.run { ts ->
             val lobbyRepo = ts.lobbiesRepository
             val playerRepo = ts.playersRepository
-
             val error = when {
                 playerRepo.isPlayerInAnyLobby(host.id) -> LobbyError.UserAlreadyInLobby
                 lobbyRepo.isLobbyNameTaken(name) -> LobbyError.LobbyNameAlreadyExists
@@ -42,9 +41,7 @@ class LobbiesService(
                 initialBalance < ante -> LobbyError.InitialBalanceLessThanAnte
                 else -> null
             }
-
             error?.let { return@run failure(it)}
-
             // criar lobby
             val lobbyId = lobbyRepo.createLobby(
                 name,
@@ -55,9 +52,7 @@ class LobbiesService(
                 initialBalance,
                 ante
             )
-
-            // criar player
-            val playerId = playerRepo.createPlayer(
+            playerRepo.createPlayer(
                 host.id,
                 lobbyId,
                 initialBalance
