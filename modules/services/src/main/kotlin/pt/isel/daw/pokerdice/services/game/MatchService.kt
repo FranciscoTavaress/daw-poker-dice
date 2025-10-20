@@ -1,4 +1,4 @@
-package pt.isel.daw.pokerdice.services
+package pt.isel.daw.pokerdice.services.game
 
 import org.springframework.stereotype.Service
 import pt.isel.daw.pokerdice.domain.game.*

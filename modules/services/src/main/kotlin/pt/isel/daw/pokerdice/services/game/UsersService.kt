@@ -1,4 +1,4 @@
-package pt.isel.daw.pokerdice.services
+package pt.isel.daw.pokerdice.services.game
 
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
@@ -29,26 +29,33 @@ sealed class TokenCreationError {
 typealias TokenCreationResult = Either<TokenCreationError, TokenExternalInfo>
 
 @Service
-class UsersService(
+open class UsersService(
     private val transactionManager: TransactionManager,
     private val usersDomain: UsersDomain,
     private val clock: Clock,
 ) {
+
     fun createUser(
         username: String,
         password: String,
     ): UserCreationResult {
+        println("User Service: Create User: Start Domain Check")
         if (!usersDomain.isSafePassword(password)) {
             return failure(UserCreationError.InsecurePassword)
         }
         val passwordValidationInfo = usersDomain.createPasswordValidationInformation(password)
 
+        println("User Service: Create User: End Domain Check")
+
         return transactionManager.run {
+            println("User Service: Create User: Start Transaction")
             val usersRepository = it.usersRepository
             if (usersRepository.isUserStoredByUsername(username)) {
+                println("User Service: Create User: End with failure Transaction")
                 failure(UserCreationError.UserAlreadyExists)
             } else {
                 val id = usersRepository.storeUser(username, passwordValidationInfo)
+                println("User Service: Create User: End with Success Transaction")
                 success(id)
             }
         }

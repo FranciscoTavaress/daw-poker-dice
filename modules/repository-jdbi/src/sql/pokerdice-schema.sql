@@ -1,5 +1,14 @@
-
-
+DROP TABLE IF EXISTS dbo.PlayersHands CASCADE;
+DROP TABLE IF EXISTS dbo.Round CASCADE;
+DROP TABLE IF EXISTS dbo.MatchPlayers CASCADE;
+DROP TABLE IF EXISTS dbo.Match CASCADE;
+DROP TABLE IF EXISTS dbo.Players CASCADE;
+DROP TABLE IF EXISTS dbo.Lobbies CASCADE;
+DROP TABLE IF EXISTS dbo.Bootstrap CASCADE;
+DROP TABLE IF EXISTS dbo.Invitations CASCADE;
+DROP TABLE IF EXISTS dbo.Tokens CASCADE;
+DROP TABLE IF EXISTS dbo.Users CASCADE;
+DROP SCHEMA IF EXISTS dbo CASCADE;
 create schema dbo;
 
 create table dbo.Users
@@ -15,6 +24,24 @@ create table dbo.Tokens
     user_id          int references dbo.Users (id),
     created_at       bigint not null,
     last_used_at     bigint not null
+);
+
+create table dbo.Invitations
+(
+    code VARCHAR(64) primary key,
+    created_by int not null references dbo.Users(id),
+    created_at bigint not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
+    expires_at bigint not null,
+    used_by int references dbo.Users(id) DEFAULT NULL,
+    used_at bigint DEFAULT NULL,
+    is_active boolean not null default true
+);
+
+-- Add bootstrap mechanism
+create table dbo.Bootstrap
+(
+    id int primary key default 1 check (id = 1),
+    is_bootstrapped boolean not null default false
 );
 
 -- timeout por fazer

@@ -1,4 +1,4 @@
-package pt.isel.daw.pokerdice.services
+package pt.isel.daw.pokerdice.services.game
 
 import pt.isel.daw.pokerdice.domain.game.EvaluatedHand
 import pt.isel.daw.pokerdice.domain.game.Lobby

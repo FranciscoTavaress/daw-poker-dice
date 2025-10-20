@@ -8,7 +8,7 @@ import java.util.*
 
 @Repository
 @Profile("In-Memory")
-class MemMatchRepository(
+open class MemMatchRepository(
     private val matches: MutableList<Match>,
 ) : MatchRepository {
     override fun createMatch(

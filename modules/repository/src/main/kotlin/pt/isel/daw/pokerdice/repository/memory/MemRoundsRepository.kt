@@ -8,7 +8,7 @@ import java.util.*
 
 @Repository
 @Profile("In-Memory")
-class MemRoundsRepository(
+open class MemRoundsRepository(
     private val rounds: MutableList<Round>,
 ) : RoundsRepository {
     private var roundIdCounter = 0

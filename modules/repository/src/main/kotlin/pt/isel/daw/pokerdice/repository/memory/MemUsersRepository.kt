@@ -11,7 +11,7 @@ import pt.isel.daw.pokerdice.repository.game.UsersRepository
 
 @Repository
 @Profile("In-Memory")
-class MemUsersRepository(
+open class MemUsersRepository(
     private val users: MutableList<User>,
     private val tokens: MutableList<Token>,
 ) : UsersRepository {

@@ -11,7 +11,7 @@ import java.util.*
 
 @Repository
 @Profile("In-Memory")
-class MemLobbiesRepository(
+open class MemLobbiesRepository(
     private val lobbies: MutableList<Lobby>,
 ) : LobbiesRepository {
     override fun createLobby(

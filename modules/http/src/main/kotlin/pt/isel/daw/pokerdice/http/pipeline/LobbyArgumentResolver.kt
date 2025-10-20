@@ -1,16 +1,13 @@
 package pt.isel.daw.pokerdice.http.pipeline
 
-import jakarta.servlet.http.HttpServletRequest
 import org.springframework.core.MethodParameter
 import org.springframework.stereotype.Component
 import org.springframework.web.bind.support.WebDataBinderFactory
 import org.springframework.web.context.request.NativeWebRequest
 import org.springframework.web.method.support.HandlerMethodArgumentResolver
 import org.springframework.web.method.support.ModelAndViewContainer
-import org.springframework.web.servlet.HandlerMapping
 import pt.isel.daw.pokerdice.domain.game.Lobby
-import pt.isel.daw.pokerdice.services.LobbiesService
-import java.lang.IllegalStateException
+import pt.isel.daw.pokerdice.services.game.LobbiesService
 
 @Component
 class LobbyArgumentResolver(

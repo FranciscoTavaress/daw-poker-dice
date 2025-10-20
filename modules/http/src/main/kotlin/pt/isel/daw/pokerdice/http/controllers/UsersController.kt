@@ -14,9 +14,9 @@ import pt.isel.daw.pokerdice.http.model.user.UserCreateInputModel
 import pt.isel.daw.pokerdice.http.model.user.UserCreateTokenInputModel
 import pt.isel.daw.pokerdice.http.model.user.UserHomeOutputModel
 import pt.isel.daw.pokerdice.http.model.user.UserTokenCreateOutputModel
-import pt.isel.daw.pokerdice.services.TokenCreationError
-import pt.isel.daw.pokerdice.services.UserCreationError
-import pt.isel.daw.pokerdice.services.UsersService
+import pt.isel.daw.pokerdice.services.game.TokenCreationError
+import pt.isel.daw.pokerdice.services.game.UserCreationError
+import pt.isel.daw.pokerdice.services.game.UsersService
 import pt.isel.daw.pokerdice.utils.Failure
 import pt.isel.daw.pokerdice.utils.Success
 
@@ -28,7 +28,10 @@ class UsersController(
     fun create(
         @RequestBody input: UserCreateInputModel,
     ): ResponseEntity<*> {
+        println("User creation called for username: ${input.username}")
         val res = userService.createUser(input.username, input.password)
+
+        println("User creation result: ${res}")
         return when (res) {
             is Success ->
                 ResponseEntity.status(201)

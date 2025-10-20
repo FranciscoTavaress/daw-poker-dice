@@ -8,7 +8,7 @@ import pt.isel.daw.pokerdice.repository.game.PlayerHandsRepository
 
 @Repository
 @Profile("In-Memory")
-class MemPlayerHandsRepository(
+open class MemPlayerHandsRepository(
     private val playersHand: MutableList<PlayerHand>,
 ) : PlayerHandsRepository {
     override fun insertInitialRoll(

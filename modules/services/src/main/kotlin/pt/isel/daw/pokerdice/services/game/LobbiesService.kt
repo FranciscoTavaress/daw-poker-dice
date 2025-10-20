@@ -1,4 +1,4 @@
-package pt.isel.daw.pokerdice.services
+package pt.isel.daw.pokerdice.services.game
 
 import org.springframework.stereotype.Service
 import pt.isel.daw.pokerdice.domain.game.Lobby
@@ -15,7 +15,7 @@ typealias LobbyJoinResult = Either<LobbyError, UUID>
 typealias LobbyLeaveResult = Either<LobbyError, UUID>
 
 @Service
-class LobbiesService(
+open class LobbiesService(
     private val transactionManager: TransactionManager,
 ) {
     fun createLobby(

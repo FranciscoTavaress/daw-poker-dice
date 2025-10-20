@@ -9,7 +9,7 @@ import pt.isel.daw.pokerdice.http.mappers.handler
 import pt.isel.daw.pokerdice.http.mappers.toHttp
 import pt.isel.daw.pokerdice.http.model.lobby.LobbyInputModel
 import pt.isel.daw.pokerdice.http.model.lobby.LobbyOutputModel
-import pt.isel.daw.pokerdice.services.LobbiesService
+import pt.isel.daw.pokerdice.services.game.LobbiesService
 import java.util.UUID
 
 @RestController

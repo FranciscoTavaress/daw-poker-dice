@@ -9,7 +9,7 @@ import java.util.*
 
 @Repository
 @Profile("In-Memory")
-class MemPlayersRepository(
+open class MemPlayersRepository(
     private val players: MutableList<Player>,
 ) : PlayersRepository {
     private var playerIdCounter = 0

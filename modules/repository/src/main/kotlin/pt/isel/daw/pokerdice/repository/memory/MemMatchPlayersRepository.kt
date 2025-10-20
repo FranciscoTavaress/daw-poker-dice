@@ -10,7 +10,7 @@ import java.util.*
 
 @Repository
 @Profile("In-Memory")
-class MemMatchPlayersRepository(
+open class MemMatchPlayersRepository(
     private val matchPlayers: MutableList<MatchPlayers>,
     private val players: MutableList<Player>,
 ) : MatchPlayersRepository {

@@ -1,5 +1,7 @@
 package pt.isel.daw.pokerdice.repository.transaction
 
+import pt.isel.daw.pokerdice.repository.game.BootstrapRepository
+import pt.isel.daw.pokerdice.repository.game.InvitationRepository
 import pt.isel.daw.pokerdice.repository.game.LobbiesRepository
 import pt.isel.daw.pokerdice.repository.game.MatchPlayersRepository
 import pt.isel.daw.pokerdice.repository.game.MatchRepository
@@ -22,6 +24,10 @@ interface Transaction {
     val playersHandsRepository: PlayerHandsRepository
 
     val matchPlayersRepository: MatchPlayersRepository
+
+    val invitationRepository: InvitationRepository
+
+    val bootstrapRepository: BootstrapRepository
 
     // other repository types
     fun rollback()

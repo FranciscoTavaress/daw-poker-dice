@@ -1,5 +1,7 @@
 package pt.isel.daw.pokerdice.repository.transaction
 
+import pt.isel.daw.pokerdice.domain.game.Bootstrap
+import pt.isel.daw.pokerdice.domain.game.Invitation
 import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.game.Match
 import pt.isel.daw.pokerdice.domain.game.MatchPlayers
@@ -14,6 +16,8 @@ import pt.isel.daw.pokerdice.repository.memory.*
 class MemTransaction(
     private val sharedUsers: MutableList<User>,
     private val sharedTokens: MutableList<Token>,
+    private val sharedInvitation: MutableList<Invitation>,
+    private val sharedBootstrap: MutableList<Bootstrap>,
     private val sharedLobbies: MutableList<Lobby>,
     private val sharedMatch: MutableList<Match>,
     private val sharedPlayers: MutableList<Player>,
@@ -28,6 +32,8 @@ class MemTransaction(
     override val roundsRepository: RoundsRepository = MemRoundsRepository(sharedRounds)
     override val playersHandsRepository: PlayerHandsRepository = MemPlayerHandsRepository(sharedPlayersHand)
     override val matchPlayersRepository: MatchPlayersRepository = MemMatchPlayersRepository(sharedMatchPlayers, sharedPlayers)
+    override val invitationRepository: InvitationRepository = MemInvitationRepository(sharedInvitation)
+    override val bootstrapRepository: BootstrapRepository = MemBootstrapRepository(sharedBootstrap)
 
     override fun rollback() {
         sharedUsers.clear()
@@ -38,5 +44,7 @@ class MemTransaction(
         sharedRounds.clear()
         sharedPlayersHand.clear()
         sharedMatchPlayers.clear()
+        invitationRepository.clear()
+        bootstrapRepository.clear()
     }
 }

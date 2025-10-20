@@ -16,6 +16,8 @@ import org.springframework.web.context.annotation.RequestScope
 import org.springframework.web.method.support.HandlerMethodArgumentResolver
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
+import pt.isel.daw.pokerdice.domain.game.Bootstrap
+import pt.isel.daw.pokerdice.domain.game.Invitation
 import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.game.Match
 import pt.isel.daw.pokerdice.domain.game.MatchPlayers
@@ -64,8 +66,7 @@ class PokerDiceApplication {
 
     @Bean
     @Profile("Jdbi")
-    @Primary
-    fun jdbiTransaction(jdbi: Jdbi): Transaction = JdbiTransaction(jdbi.open())
+    fun jdbiTransaction(jdbi: Jdbi): Transaction = JdbiTransaction(jdbi.open(), jdbi)
 
     // ------------------------IN MEMORY ----------------------------------//
     @Bean
@@ -75,6 +76,14 @@ class PokerDiceApplication {
     @Bean
     @Profile("In-Memory")
     open fun sharedTokens(): MutableList<Token> = mutableListOf()
+
+    @Bean
+    @Profile("In-Memory")
+    open fun sharedInvitation(): MutableList<Invitation> = mutableListOf()
+
+    @Bean
+    @Profile("In-Memory")
+    open fun sharedBootstrap(): MutableList<Bootstrap> = mutableListOf()
 
     @Bean
     @Profile("In-Memory")
@@ -102,9 +111,12 @@ class PokerDiceApplication {
 
     @Bean
     @Profile("In-Memory")
+    @Primary
     fun memTransaction(
         sharedUsers: MutableList<User>,
         sharedTokens: MutableList<Token>,
+        sharedInvitation: MutableList<Invitation>,
+        sharedBootstrap: MutableList<Bootstrap>,
         sharedLobbies: MutableList<Lobby>,
         sharedMatch: MutableList<Match>,
         sharedPlayers: MutableList<Player>,
@@ -115,6 +127,8 @@ class PokerDiceApplication {
         MemTransaction(
             sharedUsers,
             sharedTokens,
+            sharedInvitation,
+            sharedBootstrap,
             sharedLobbies,
             sharedMatch,
             sharedPlayers,
