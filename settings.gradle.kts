@@ -29,6 +29,6 @@ project(":services").projectDir = file("modules/services")
 include("repository")
 project(":repository").projectDir = file("modules/repository")
 
-// The repository-jdbi module, with the JDBC/JDBI based repository implementation
-include("repository-jdbi")
-project(":repository-jdbi").projectDir = file("modules/repository-jdbi")
+//// The repository-jdbi module, with the JDBC/JDBI based repository implementation
+//include("repository-jdbi")
+//project(":repository-jdbi").projectDir = file("modules/repository-jdbi")

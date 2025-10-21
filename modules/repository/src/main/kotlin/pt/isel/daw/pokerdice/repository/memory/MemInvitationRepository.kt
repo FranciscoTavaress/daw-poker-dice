@@ -1,12 +1,14 @@
 package pt.isel.daw.pokerdice.repository.memory
 
+import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.Invitation
 import pt.isel.daw.pokerdice.repository.game.InvitationRepository
 import java.util.concurrent.atomic.AtomicInteger
 
 @Repository
-class MemInvitationRepository(
+@Profile("In-Memory")
+open class MemInvitationRepository(
     private val invitations: MutableList<Invitation>
 ): InvitationRepository {
     private val idCounter = AtomicInteger(1)

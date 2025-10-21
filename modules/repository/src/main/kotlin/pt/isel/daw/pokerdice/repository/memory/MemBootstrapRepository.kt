@@ -1,12 +1,14 @@
 package pt.isel.daw.pokerdice.repository.memory
 
+import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.Bootstrap
 import pt.isel.daw.pokerdice.repository.game.BootstrapRepository
 
 
 @Repository
-class MemBootstrapRepository(
+@Profile("In-Memory")
+open class MemBootstrapRepository(
     private val bootstrap: MutableList<Bootstrap>
 ) : BootstrapRepository {
 
