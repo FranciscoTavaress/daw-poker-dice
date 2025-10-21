@@ -16,7 +16,9 @@ import pt.isel.daw.pokerdice.domain.users.Sha256TokenEncoder
 import pt.isel.daw.pokerdice.domain.users.UsersDomainConfig
 import pt.isel.daw.pokerdice.http.pipeline.AuthenticatedUserArgumentResolver
 import pt.isel.daw.pokerdice.http.pipeline.AuthenticationInterceptor
+import pt.isel.daw.pokerdice.repository.transaction.MemTransaction
 import pt.isel.daw.pokerdice.repository.transaction.MemTransactionManager
+import pt.isel.daw.pokerdice.repository.transaction.Transaction
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
 import kotlin.time.Duration.Companion.hours
 
@@ -41,11 +43,13 @@ class PokerDiceApplication {
             maxTokensPerUser = 3,
         )
 
+    @Bean
+    fun transaction() : Transaction = MemTransaction()
 
     @Bean
     @Profile("In-Memory")
     @Primary
-    fun memTransaction(): TransactionManager = MemTransactionManager()
+    fun memTransaction(t : Transaction): TransactionManager = MemTransactionManager(t)
 }
 
 @Configuration

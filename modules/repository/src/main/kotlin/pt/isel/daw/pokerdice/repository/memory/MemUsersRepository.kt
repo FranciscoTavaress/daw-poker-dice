@@ -32,6 +32,10 @@ open class MemUsersRepository(
         return newUserId
     }
 
+    override fun getAll() : List<User> {
+        return users.toList()
+    }
+
     override fun getUserByUsername(username: String): User? = users.find { it.username == username }
 
     override fun getTokenByTokenValidationInfo(tokenValidationInfo: TokenValidationInfo): Pair<User, Token>? {

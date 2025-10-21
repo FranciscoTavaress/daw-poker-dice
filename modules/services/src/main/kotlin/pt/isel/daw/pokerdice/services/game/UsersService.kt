@@ -121,4 +121,10 @@ open class UsersService(
             true
         }
     }
+
+    fun getAll() : List<User> {
+        return transactionManager.run {
+            it.usersRepository.getAll()
+        }
+    }
 }

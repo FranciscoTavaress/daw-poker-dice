@@ -12,6 +12,8 @@ interface UsersRepository {
         passwordValidation: PasswordValidationInfo,
     ): Int
 
+    fun getAll() : List<User>
+
     fun getUserByUsername(username: String): User?
 
     fun getTokenByTokenValidationInfo(tokenValidationInfo: TokenValidationInfo): Pair<User, Token>?
