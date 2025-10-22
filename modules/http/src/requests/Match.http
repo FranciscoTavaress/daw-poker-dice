@@ -1,7 +1,39 @@
+@authToken = NoJGNMJRz_3CszEN4pi21m0mtHEvptWSTeFFyGjRFl4=
+@authToken2 = hLxJvPgiZkZsmT1QF0hKOM1QTa8i9JJMEw5hi7iZEGs=
+@LobbyToken = 02a56eb8-262a-4a79-8952-985449914c07
+@MatchToken = c27564a0-875a-47c7-86bd-f4d025ca2213
+
 ### Start a new Match by host
-POST http://localhost:8080/api/lobbies
+POST http://localhost:8180/api/match/lobby/{{LobbyToken}}
 Content-Type: application/json
-Authorization: Bearer
+Authorization: Bearer {{authToken}}
+
+
+### Play
+POST http://localhost:8180/api/match/{{MatchToken}}/play
+Content-Type: application/json
+Authorization: Bearer {{authToken2}}
+
+
+### Play Again
+POST http://localhost:8180/api/match/{{MatchToken}}/play/again
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "holdDices": [1,5]
+}
+
+### Hold Dice
+POST http://localhost:8180/api/match/{{MatchToken}}/hold
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+
+### Begin Round
+POST http://localhost:8180/api/match/{{MatchToken}}/round/begin
+Content-Type: application/json
+
 
 ### Get Match Status
 POST http://localhost:8080/api/lobbies

@@ -1,23 +1,40 @@
+
 ### Create a new user
 
 POST http://localhost:8180/api/users
 Content-Type: application/json
 
 {
-  "username": "gui",
-  "password": "olaaa"
+  "username": "chico",
+  "password": "metallica"
 }
 
-### Get Token
+### Get token Chico
+
 POST http://localhost:8180/api/users/token
 Content-Type: application/json
 
 {
-  "username": "gui",
-  "password": "olaaa"
+  "username": "chico",
+  "password": "metallica"
 }
 
-
-### Get All Users
-GET http://localhost:8180/api/all/users
+### Create another user
+POST http://localhost:8180/api/users
 Content-Type: application/json
+
+{
+"username": "martim",
+"password": "sandrini"
+}
+
+### Get token Martim
+
+POST http://localhost:8180/api/users/token
+Content-Type: application/json
+
+{
+  "username": "martim",
+  "password": "sandrini"
+}
+

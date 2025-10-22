@@ -29,7 +29,7 @@ class MemTransaction() : Transaction {
     override val usersRepository: UsersRepository = MemUsersRepository(sharedUsers, sharedTokens)
     override val lobbiesRepository: LobbiesRepository = MemLobbiesRepository(sharedLobbies)
     override val matchRepository: MatchRepository = MemMatchRepository(sharedMatch)
-    override val playersRepository: PlayersRepository = MemPlayersRepository(sharedPlayers)
+    override val playersRepository: PlayersRepository = MemPlayersRepository(sharedPlayers, sharedMatchPlayers)
     override val roundsRepository: RoundsRepository = MemRoundsRepository(sharedRounds)
     override val playersHandsRepository: PlayerHandsRepository = MemPlayerHandsRepository(sharedPlayersHand)
     override val matchPlayersRepository: MatchPlayersRepository = MemMatchPlayersRepository(sharedMatchPlayers, sharedPlayers)

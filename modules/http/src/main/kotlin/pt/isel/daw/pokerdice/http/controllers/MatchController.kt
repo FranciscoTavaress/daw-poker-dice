@@ -11,6 +11,7 @@ import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
 import pt.isel.daw.pokerdice.http.Uris
 import pt.isel.daw.pokerdice.http.mappers.handler
 import pt.isel.daw.pokerdice.http.mappers.toHttp
+import pt.isel.daw.pokerdice.http.model.play.ReRollInputModel
 import pt.isel.daw.pokerdice.services.game.MatchService
 import java.util.UUID
 
@@ -38,13 +39,14 @@ class MatchController(
             error.toHttp()
         }
 
+
     @PostMapping(Uris.Match.PLAY_AGAIN)
     fun rollDiceAgain(
         @PathVariable matchId: String,
-        @RequestBody holdDiceInput: List<Int>,
+        @RequestBody holdDiceInput: ReRollInputModel,
         authUser: AuthenticatedUser,
     ): ResponseEntity<*> =
-        handler(matchServices.play(UUID.fromString(matchId), authUser.user, holdDiceInput), HttpStatus.OK) {
+        handler(matchServices.play(UUID.fromString(matchId), authUser.user, holdDiceInput.holdDices), HttpStatus.OK) {
                 error ->
             error.toHttp()
         }

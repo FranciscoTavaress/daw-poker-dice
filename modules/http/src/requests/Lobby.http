@@ -1,32 +1,31 @@
+@authToken = NoJGNMJRz_3CszEN4pi21m0mtHEvptWSTeFFyGjRFl4=
+@authToken2 = hLxJvPgiZkZsmT1QF0hKOM1QTa8i9JJMEw5hi7iZEGs=
+@LobbyToken = 02a56eb8-262a-4a79-8952-985449914c07
+
 ### Create Lobbie
-POST http://localhost:8080/api/lobbies
+POST http://localhost:8180/api/lobbies
 Content-Type: application/json
-Authorization: Bearer <token>
+Authorization: Bearer {{authToken}}
 
 {
-  "name": "Daw Lobby",
-  "description": "Lobby for Daw class",
-  "expectedPlayers": 3,
+  "name": "Chico Lobby",
+  "description": "Master Of Pupeets",
+  "expectedPlayers": 2,
   "rounds": 5,
+  "initialBalance": 50,
   "ante": 10
 }
 
 ### Join Lobbie
-POST http://localhost:8080/api/lobbies
+POST http://localhost:8180/api/lobbies/join/{{LobbyToken}}
 Content-Type: application/json
-Authorization: Bearer
-
-### Get Lobbie Status
-POST http://localhost:8080/api/lobbies
-Content-Type: application/json
-Authorization: Bearer
+Authorization: Bearer {{authToken2}}
 
 ### Get all Lobbies
-POST http://localhost:8080/api/lobbies
+GET http://localhost:8180/api/lobbies
 Content-Type: application/json
-Authorization: Bearer
 
 ### Leave Lobby
 POST http://localhost:8080/api/lobbies
 Content-Type: application/json
-Authorization: Bearer
+Authorization: Bearer {{authToken}}

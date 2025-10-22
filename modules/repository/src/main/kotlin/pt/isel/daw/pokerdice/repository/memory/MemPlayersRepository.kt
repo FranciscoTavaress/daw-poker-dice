@@ -3,6 +3,7 @@ package pt.isel.daw.pokerdice.repository.memory
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.ActivePlayerMatch
+import pt.isel.daw.pokerdice.domain.game.MatchPlayers
 import pt.isel.daw.pokerdice.domain.game.Player
 import pt.isel.daw.pokerdice.repository.game.PlayersRepository
 import java.util.*
@@ -11,6 +12,8 @@ import java.util.*
 @Profile("In-Memory")
 open class MemPlayersRepository(
     private val players: MutableList<Player>,
+    private val matchPlayers : MutableList<MatchPlayers>
+
 ) : PlayersRepository {
     private var playerIdCounter = 0
 
@@ -41,7 +44,15 @@ open class MemPlayersRepository(
     override fun findByUserIdInMatch(
         userId: Int,
         matchId: UUID,
-    ): Player? = players.find { it.userId == userId && it.lobbyId == matchId }
+    ): Player? {
+        val activeMatchPlayer = matchPlayers.find {
+            it.matchId == matchId && it.isActive
+        }
+
+        return players.find {
+            it.userId == userId && activeMatchPlayer?.playerId == it.id
+        }
+    }
 
     override fun leaveLobby(
         userId: Int,
@@ -95,10 +106,9 @@ open class MemPlayersRepository(
         state: Player.GameState,
     ) {
         val now = System.currentTimeMillis()
-        val newState = Player.PlayerState.fromDbState(state.toDbValue())
         players.replaceAll { player ->
             if (player.id == playerId) {
-                player.copy(state = newState, updatedAt = now)
+                player.copy(gameState = state, updatedAt = now)
             } else {
                 player
             }
@@ -135,10 +145,15 @@ open class MemPlayersRepository(
     }
 
     override fun getActivePlayersOrdered(matchId: UUID): List<ActivePlayerMatch> =
-        players
-            .filter { it.lobbyId == matchId && it.state == Player.PlayerState.CurrentlyPlaying }
-            .map { ActivePlayerMatch(it.id, 0, it.balance) }
-            .sortedBy { it.playerId }
+        matchPlayers
+            .filter { it.matchId == matchId && it.isActive }
+            .sortedBy { it.seatNumber }
+            .map { matchPlayer ->
+                val player = players.find { it.id == matchPlayer.playerId }!!
+                ActivePlayerMatch(matchPlayer.playerId, matchPlayer.seatNumber, player.balance)
+            }
+
+
 
     override fun excludePlayers(
         matchId: UUID,

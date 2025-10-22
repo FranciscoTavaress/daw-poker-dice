@@ -83,7 +83,7 @@ fun validateMatchAndPlayer(
     return success(match to player)
 }
 
-fun List<Int>.isNotValid(): Boolean = all { it in 1..5 } && size == distinct().size && size <= 5
+fun List<Int>.isNotValid(): Boolean = !(all { it in 1..5 } && size == distinct().size && size <= 5)
 
 fun findRoundWinners(hands: List<PlayerHand>): List<Int> {
     val evaluated = hands.associate { it.playerId to EvaluatedHand.convert(it.hand) }

@@ -58,7 +58,6 @@ open class MemPlayerHandsRepository(
                     it.playerId == playerId &&
                     it.holdMask == null
             }
-        hand.numTry++
         hand.holdMask = 31
     }
 
