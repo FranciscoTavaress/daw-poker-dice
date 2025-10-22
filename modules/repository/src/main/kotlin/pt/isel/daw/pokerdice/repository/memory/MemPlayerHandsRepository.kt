@@ -7,7 +7,7 @@ import pt.isel.daw.pokerdice.domain.game.PlayerHand
 import pt.isel.daw.pokerdice.repository.game.PlayerHandsRepository
 
 @Repository
-@Profile("In-Memory")
+@Profile("in-memory")
 open class MemPlayerHandsRepository(
     private val playersHand: MutableList<PlayerHand>,
 ) : PlayerHandsRepository {
@@ -60,8 +60,8 @@ open class MemPlayerHandsRepository(
             playersHand.add(
                 hand.copy(
                     holdMask = 31,
-                    createdAt = now // Simulating updated_at
-                )
+                    createdAt = now,
+                ),
             )
         }
     }
@@ -73,22 +73,23 @@ open class MemPlayerHandsRepository(
         holdMask: Int,
     ) {
         val now = System.currentTimeMillis()
-        val lastHand = playersHand
-            .filter {
-                it.roundId == roundId &&
+        val lastHand =
+            playersHand
+                .filter {
+                    it.roundId == roundId &&
                         it.playerId == playerId &&
                         it.numTry == numTry &&
                         it.holdMask == null
-            }
-            .maxByOrNull { it.createdAt }
+                }
+                .maxByOrNull { it.createdAt }
 
         lastHand?.let { hand ->
             playersHand.remove(hand)
             playersHand.add(
                 hand.copy(
                     holdMask = holdMask,
-                    createdAt = now // Simulating updated_at
-                )
+                    createdAt = now,
+                ),
             )
         }
     }
@@ -104,12 +105,13 @@ open class MemPlayerHandsRepository(
 
     override fun getFinalHands(roundId: Int): List<PlayerHand> {
         // Get the latest hand for each player in the round
-        val latestHandsByPlayer = playersHand
-            .filter { it.roundId == roundId }
-            .groupBy { it.playerId }
-            .mapValues { (_, hands) -> hands.maxByOrNull { it.numTry } }
-            .values
-            .filterNotNull()
+        val latestHandsByPlayer =
+            playersHand
+                .filter { it.roundId == roundId }
+                .groupBy { it.playerId }
+                .mapValues { (_, hands) -> hands.maxByOrNull { it.numTry } }
+                .values
+                .filterNotNull()
 
         // Return only hands that are finalized (holdMask = 31)
         return latestHandsByPlayer
@@ -117,12 +119,15 @@ open class MemPlayerHandsRepository(
             .sortedBy { it.playerId }
     }
 
-    private fun getLastUnfinalizedHand(roundId: Int, playerId: Int): PlayerHand? {
+    private fun getLastUnfinalizedHand(
+        roundId: Int,
+        playerId: Int,
+    ): PlayerHand? {
         return playersHand
             .filter {
                 it.roundId == roundId &&
-                        it.playerId == playerId &&
-                        it.holdMask == null
+                    it.playerId == playerId &&
+                    it.holdMask == null
             }
             .maxByOrNull { it.numTry }
     }

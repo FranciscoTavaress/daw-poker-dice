@@ -1,5 +1,4 @@
 package pt.isel.daw.pokerdice.repository.transaction
-
 import pt.isel.daw.pokerdice.domain.game.Bootstrap
 import pt.isel.daw.pokerdice.domain.game.Invitation
 import pt.isel.daw.pokerdice.domain.game.Lobby
@@ -10,11 +9,26 @@ import pt.isel.daw.pokerdice.domain.game.PlayerHand
 import pt.isel.daw.pokerdice.domain.game.Round
 import pt.isel.daw.pokerdice.domain.users.Token
 import pt.isel.daw.pokerdice.domain.users.User
-import pt.isel.daw.pokerdice.repository.game.*
-import pt.isel.daw.pokerdice.repository.memory.*
+import pt.isel.daw.pokerdice.repository.game.BootstrapRepository
+import pt.isel.daw.pokerdice.repository.game.InvitationRepository
+import pt.isel.daw.pokerdice.repository.game.LobbiesRepository
+import pt.isel.daw.pokerdice.repository.game.MatchPlayersRepository
+import pt.isel.daw.pokerdice.repository.game.MatchRepository
+import pt.isel.daw.pokerdice.repository.game.PlayerHandsRepository
+import pt.isel.daw.pokerdice.repository.game.PlayersRepository
+import pt.isel.daw.pokerdice.repository.game.RoundsRepository
+import pt.isel.daw.pokerdice.repository.game.UsersRepository
+import pt.isel.daw.pokerdice.repository.memory.MemBootstrapRepository
+import pt.isel.daw.pokerdice.repository.memory.MemInvitationRepository
+import pt.isel.daw.pokerdice.repository.memory.MemLobbiesRepository
+import pt.isel.daw.pokerdice.repository.memory.MemMatchPlayersRepository
+import pt.isel.daw.pokerdice.repository.memory.MemMatchRepository
+import pt.isel.daw.pokerdice.repository.memory.MemPlayerHandsRepository
+import pt.isel.daw.pokerdice.repository.memory.MemPlayersRepository
+import pt.isel.daw.pokerdice.repository.memory.MemRoundsRepository
+import pt.isel.daw.pokerdice.repository.memory.MemUsersRepository
 
 class MemTransaction() : Transaction {
-
     private val sharedUsers: MutableList<User> = mutableListOf()
     private val sharedTokens: MutableList<Token> = mutableListOf()
     private val sharedInvitation: MutableList<Invitation> = mutableListOf()
@@ -27,7 +41,7 @@ class MemTransaction() : Transaction {
     private val sharedMatchPlayers: MutableList<MatchPlayers> = mutableListOf()
 
     override val usersRepository: UsersRepository = MemUsersRepository(sharedUsers, sharedTokens)
-    override val lobbiesRepository: LobbiesRepository = MemLobbiesRepository(sharedLobbies,sharedUsers)
+    override val lobbiesRepository: LobbiesRepository = MemLobbiesRepository(sharedLobbies, sharedUsers)
     override val matchRepository: MatchRepository = MemMatchRepository(sharedMatch)
     override val playersRepository: PlayersRepository = MemPlayersRepository(sharedPlayers, sharedMatchPlayers)
     override val roundsRepository: RoundsRepository = MemRoundsRepository(sharedRounds)

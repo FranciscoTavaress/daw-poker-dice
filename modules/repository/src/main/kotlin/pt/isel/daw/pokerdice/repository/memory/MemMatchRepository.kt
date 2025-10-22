@@ -4,10 +4,10 @@ import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.Match
 import pt.isel.daw.pokerdice.repository.game.MatchRepository
-import java.util.*
+import java.util.UUID
 
 @Repository
-@Profile("In-Memory")
+@Profile("in-memory")
 open class MemMatchRepository(
     private val matches: MutableList<Match>,
 ) : MatchRepository {
@@ -51,7 +51,7 @@ open class MemMatchRepository(
                     winner = winnerId,
                     turnPlayerId = null,
                     currentRound = null,
-                    updatedAt = now
+                    updatedAt = now,
                 )
             } else {
                 match
@@ -59,8 +59,7 @@ open class MemMatchRepository(
         }
     }
 
-    override fun findMatchByUUID(matchId: UUID): Match? =
-        matches.find { it.id == matchId }
+    override fun findMatchByUUID(matchId: UUID): Match? = matches.find { it.id == matchId }
 
     override fun updateMatchOnStartRound(
         matchId: UUID,
@@ -73,7 +72,7 @@ open class MemMatchRepository(
                 match.copy(
                     currentRound = currentRound,
                     turnPlayerId = turnPlayerId,
-                    updatedAt = now
+                    updatedAt = now,
                 )
             } else {
                 match
@@ -87,7 +86,7 @@ open class MemMatchRepository(
             if (match.id == matchId) {
                 match.copy(
                     turnPlayerId = null,
-                    updatedAt = now
+                    updatedAt = now,
                 )
             } else {
                 match
@@ -104,7 +103,7 @@ open class MemMatchRepository(
             if (match.id == matchId) {
                 match.copy(
                     turnPlayerId = nextPlayerId,
-                    updatedAt = now
+                    updatedAt = now,
                 )
             } else {
                 match
@@ -115,6 +114,6 @@ open class MemMatchRepository(
     override fun findActiveByLobby(lobbyId: UUID): Match? =
         matches.find {
             it.lobbyId == lobbyId &&
-                    it.status == Match.MatchStatus.Started
+                it.status == Match.MatchStatus.Started
         }
 }

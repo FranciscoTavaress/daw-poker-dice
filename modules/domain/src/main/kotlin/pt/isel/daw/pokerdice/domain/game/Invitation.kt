@@ -7,5 +7,5 @@ data class Invitation(
     val expiresAt: Long,
     var usedBy: Int? = null,
     var usedAt: Long? = null,
-    var isActive: Boolean = true
+    var isActive: Boolean = true,
 )

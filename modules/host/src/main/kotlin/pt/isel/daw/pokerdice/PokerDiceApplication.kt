@@ -6,7 +6,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import org.springframework.context.annotation.Primary
 import org.springframework.context.annotation.Profile
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.web.method.support.HandlerMethodArgumentResolver
@@ -24,7 +23,6 @@ import kotlin.time.Duration.Companion.hours
 
 @SpringBootApplication
 class PokerDiceApplication {
-
     @Bean
     fun passwordEncoder() = BCryptPasswordEncoder()
 
@@ -44,12 +42,11 @@ class PokerDiceApplication {
         )
 
     @Bean
-    fun transaction() : Transaction = MemTransaction()
+    fun transaction(): Transaction = MemTransaction()
 
     @Bean
-    @Profile("In-Memory")
-    @Primary
-    fun memTransaction(t : Transaction): TransactionManager = MemTransactionManager(t)
+    @Profile("in-memory")
+    fun memTransaction(t: Transaction): TransactionManager = MemTransactionManager(t)
 }
 
 @Configuration

@@ -12,7 +12,7 @@ interface UsersRepository {
         passwordValidation: PasswordValidationInfo,
     ): Int
 
-    fun getAll() : List<User>
+    fun getAll(): List<User>
 
     fun getUserByUsername(username: String): User?
 

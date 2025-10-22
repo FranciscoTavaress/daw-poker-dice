@@ -21,23 +21,13 @@ dependencies {
     implementation("org.springframework:spring-tx")
     implementation("org.springframework:spring-jdbc")
 
-
-    //testImplementation(project(":repository-jdbi"))
+    // testImplementation(project(":repository-jdbi"))
     testImplementation("org.jdbi:jdbi3-core:3.37.1")
     testImplementation("org.postgresql:postgresql:42.7.2")
 
     testImplementation(kotlin("test"))
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("com.h2database:h2") // DB em memória para testes de integração
-}
-
-tasks.test {
-    useJUnitPlatform()
-    if (System.getenv("DB_URL") == null) {
-        environment("DB_URL", "jdbc:postgresql://localhost:5432/db?user=dbuser&password=changeit")
-    }
-    dependsOn(":repository-jdbi:dbTestsWait")
-    finalizedBy(":repository-jdbi:dbTestsDown")
 }
 
 kotlin {

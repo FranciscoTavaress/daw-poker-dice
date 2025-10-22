@@ -5,13 +5,11 @@ import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.Bootstrap
 import pt.isel.daw.pokerdice.repository.game.BootstrapRepository
 
-
 @Repository
-@Profile("In-Memory")
+@Profile("in-memory")
 open class MemBootstrapRepository(
-    private val bootstrap: MutableList<Bootstrap>
+    private val bootstrap: MutableList<Bootstrap>,
 ) : BootstrapRepository {
-
     init {
         // Initialize with default bootstrap state if empty
         if (bootstrap.isEmpty()) {

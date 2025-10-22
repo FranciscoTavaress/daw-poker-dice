@@ -4,26 +4,26 @@ import pt.isel.daw.pokerdice.services.verification.errors.MatchError
 
 private val matchErrorMap: Map<MatchError, Problem> =
     mapOf(
-        /** ------------------------------GENERIC------------------------------------------**/
+        // Generic
         MatchError.MatchNotFound to Problem.matchNotFound,
         MatchError.PlayerNotInThisMatch to Problem.playerNotInMatch,
         MatchError.PlayerEliminated to Problem.playerEliminated,
         MatchError.NoActiveRound to Problem.noActiveRound,
         MatchError.MatchAlreadyFinished to Problem.matchAlreadyFinished,
-        /** ------------------------------PLAY / HAND------------------------------------------**/
+        // Play & Hand
         MatchError.NotPlayerTurn to Problem.notPlayersTurn,
         MatchError.HasNotRolledYet to Problem.hasNotRolledYet,
         MatchError.AlreadyRolledDice to Problem.alreadyRolledInitial,
         MatchError.AlreadyUsedThreeTries to Problem.alreadyUsedThreeTries,
         MatchError.InvalidHoldDiceInput to Problem.invalidHoldInput,
-        /** ------------------------------BEGIN ROUND------------------------------------------**/
+        // Begin Round
         MatchError.NotEnoughPlayersToStart to Problem.notEnoughPlayersToStart,
         MatchError.RoundAlreadyInProgress to Problem.roundAlreadyInProgress,
         MatchError.MaxRoundsReached to Problem.maxRoundsReached,
-        /** ------------------------------CLOSE ROUND------------------------------------------**/
+        // Close Round
         MatchError.RoundAlreadyCompleted to Problem.roundAlreadyCompleted,
         MatchError.DistributingPrize to Problem.distributionFailed,
-        /** ------------------------------CREATION------------------------------------------**/
+        // Creation
         MatchError.LobbyNotFound to Problem.lobbyNotFound,
         MatchError.UserNotInLobby to Problem.userIsNotInLobby,
         MatchError.UserNotHost to Problem.userNotHost,

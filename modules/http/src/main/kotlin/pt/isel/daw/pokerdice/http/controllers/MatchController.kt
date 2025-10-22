@@ -39,7 +39,6 @@ class MatchController(
             error.toHttp()
         }
 
-
     @PostMapping(Uris.Match.PLAY_AGAIN)
     fun rollDiceAgain(
         @PathVariable matchId: String,

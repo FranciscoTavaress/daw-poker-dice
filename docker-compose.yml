@@ -1,12 +1,30 @@
 services:
-  db-tests:
-    container_name: db-tests
-    build:
-      context: ./modules/repository-jdbi
-      dockerfile: ./tests/Dockerfile-db-test
+  postgres:
+    image: postgres:15
     environment:
-      - POSTGRES_USER=dbuser
-      - POSTGRES_PASSWORD=changeit
-      - POSTGRES_DB=db
+      POSTGRES_DB: pokerdice
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123
     ports:
-      - 5432:5432
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  pokerdice-memory:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=in-memory
+
+  pokerdice-jdbi:
+    build: .
+    ports:
+      - "8081:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=jdbi
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:

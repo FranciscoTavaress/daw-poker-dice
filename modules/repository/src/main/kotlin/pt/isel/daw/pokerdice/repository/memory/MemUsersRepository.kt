@@ -10,7 +10,7 @@ import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.game.UsersRepository
 
 @Repository
-@Profile("In-Memory")
+@Profile("in-memory")
 open class MemUsersRepository(
     private val users: MutableList<User>,
     private val tokens: MutableList<Token>,
@@ -32,12 +32,11 @@ open class MemUsersRepository(
         return newUserId
     }
 
-    override fun getAll() : List<User> {
+    override fun getAll(): List<User> {
         return users.toList()
     }
 
-    override fun getUserByUsername(username: String): User? =
-        users.find { it.username == username }
+    override fun getUserByUsername(username: String): User? = users.find { it.username == username }
 
     override fun getTokenByTokenValidationInfo(tokenValidationInfo: TokenValidationInfo): Pair<User, Token>? {
         val token = tokens.find { it.tokenValidationInfo.validationInfo == tokenValidationInfo.validationInfo }
@@ -47,16 +46,16 @@ open class MemUsersRepository(
         }
     }
 
-    override fun isUserStoredByUsername(username: String): Boolean =
-        users.any { it.username == username }
+    override fun isUserStoredByUsername(username: String): Boolean = users.any { it.username == username }
 
     override fun createToken(
         token: Token,
         maxTokens: Int,
     ) {
-        val userTokens = tokens
-            .filter { it.userId == token.userId }
-            .sortedByDescending { it.lastUsedAt }
+        val userTokens =
+            tokens
+                .filter { it.userId == token.userId }
+                .sortedByDescending { it.lastUsedAt }
 
         if (userTokens.size >= maxTokens) {
             val tokensToRemove =
@@ -71,19 +70,21 @@ open class MemUsersRepository(
         token: Token,
         now: Instant,
     ) {
-        val existingTokenIndex = tokens.indexOfFirst {
-            it.tokenValidationInfo.validationInfo == token.tokenValidationInfo.validationInfo &&
+        val existingTokenIndex =
+            tokens.indexOfFirst {
+                it.tokenValidationInfo.validationInfo == token.tokenValidationInfo.validationInfo &&
                     it.userId == token.userId
-        }
+            }
 
         if (existingTokenIndex != -1) {
             val existingToken = tokens[existingTokenIndex]
-            tokens[existingTokenIndex] = Token(
-                tokenValidationInfo = existingToken.tokenValidationInfo,
-                userId = existingToken.userId,
-                createdAt = existingToken.createdAt,
-                lastUsedAt = now,
-            )
+            tokens[existingTokenIndex] =
+                Token(
+                    tokenValidationInfo = existingToken.tokenValidationInfo,
+                    userId = existingToken.userId,
+                    createdAt = existingToken.createdAt,
+                    lastUsedAt = now,
+                )
         }
     }
 

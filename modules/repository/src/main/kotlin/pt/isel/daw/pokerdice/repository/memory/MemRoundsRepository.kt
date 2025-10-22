@@ -4,10 +4,10 @@ import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.Round
 import pt.isel.daw.pokerdice.repository.game.RoundsRepository
-import java.util.*
+import java.util.UUID
 
 @Repository
-@Profile("In-Memory")
+@Profile("in-memory")
 open class MemRoundsRepository(
     private val rounds: MutableList<Round>,
 ) : RoundsRepository {
@@ -63,8 +63,7 @@ open class MemRoundsRepository(
         return newRoundId
     }
 
-    override fun findRoundById(roundId: Int): Round? =
-        rounds.find { it.id == roundId }
+    override fun findRoundById(roundId: Int): Round? = rounds.find { it.id == roundId }
 
     fun updateRoundCompletion(
         roundId: Int,

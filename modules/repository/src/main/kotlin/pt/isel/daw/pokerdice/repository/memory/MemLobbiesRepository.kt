@@ -7,13 +7,13 @@ import pt.isel.daw.pokerdice.domain.general.Description
 import pt.isel.daw.pokerdice.domain.general.Name
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.game.LobbiesRepository
-import java.util.*
+import java.util.UUID
 
 @Repository
-@Profile("In-Memory")
+@Profile("in-memory")
 open class MemLobbiesRepository(
     private val lobbies: MutableList<Lobby>,
-    private val users: MutableList<User>
+    private val users: MutableList<User>,
 ) : LobbiesRepository {
     override fun createLobby(
         name: String,
@@ -27,9 +27,9 @@ open class MemLobbiesRepository(
         val lobbyId = UUID.randomUUID()
         val now = System.currentTimeMillis()
 
-        val hostUser = users.find { it.id == host.id }
-            ?: throw IllegalArgumentException("Host user with id ${host.id} not found")
-
+        val hostUser =
+            users.find { it.id == host.id }
+                ?: throw IllegalArgumentException("Host user with id ${host.id} not found")
 
         val lobby =
             Lobby(
@@ -61,7 +61,7 @@ open class MemLobbiesRepository(
             if (lobby.id == lobbyId) {
                 lobby.copy(
                     state = state,
-                    updatedAt = now
+                    updatedAt = now,
                 )
             } else {
                 lobby
@@ -76,8 +76,7 @@ open class MemLobbiesRepository(
             }
         }
 
-    override fun isLobbyNameTaken(name: String): Boolean =
-        lobbies.any { it.name == Name(name) }
+    override fun isLobbyNameTaken(name: String): Boolean = lobbies.any { it.name == Name(name) }
 
     override fun findLobbyByUUID(lobbyId: UUID): Lobby? =
         lobbies.find { it.id == lobbyId }?.let { lobby ->

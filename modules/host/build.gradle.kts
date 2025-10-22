@@ -35,71 +35,13 @@ dependencies {
     testImplementation(kotlin("test"))
 }
 
-tasks.test {
-    useJUnitPlatform()
-    if (System.getenv("DB_URL") == null) {
-        environment("DB_URL", "jdbc:postgresql://localhost:5432/db?user=dbuser&password=changeit")
-    }
-    dependsOn(":repository-jdbi:dbTestsWait")
-    finalizedBy(":repository-jdbi:dbTestsDown")
-}
-
 kotlin {
     jvmToolchain(21)
 }
 
-/**
- * Docker related tasks
- */
-tasks.register<Copy>("extractUberJar") {
-    dependsOn("assemble")
-    // opens the JAR containing everything...
-    from(zipTree(layout.buildDirectory.file("libs/host-$version.jar").get().toString()))
-    // ... into the 'build/dependency' folder
-    into("build/dependency")
-}
-
-val dockerImageTagJvm = "chelas-poker-dice-jvm"
-val dockerImageTagNginx = "chelas-poker-dice-nginx"
-val dockerImageTagPostgresTest = "chelas-poker-dice-postgres-test"
-val dockerImageTagUbuntu = "chelas-poker-dice-ubuntu"
-
-tasks.register<Exec>("buildImageJvm") {
-    dependsOn("extractUberJar")
-    commandLine("docker", "build", "-t", dockerImageTagJvm, "-f", "tests/Dockerfile-jvm", ".")
-}
-
-tasks.register<Exec>("buildImageNginx") {
-    commandLine("docker", "build", "-t", dockerImageTagNginx, "-f", "tests/Dockerfile-nginx", ".")
-}
-
-tasks.register<Exec>("buildImagePostgresTest") {
-    commandLine(
-        "docker",
-        "build",
-        "-t",
-        dockerImageTagPostgresTest,
-        "-f",
-        "tests/Dockerfile-postgres-test",
-        "../repository-jdbi",
-    )
-}
-
-tasks.register<Exec>("buildImageUbuntu") {
-    commandLine("docker", "build", "-t", dockerImageTagUbuntu, "-f", "tests/Dockerfile-ubuntu", ".")
-}
-
-tasks.register("buildImageAll") {
-    dependsOn("buildImageJvm")
-    dependsOn("buildImageNginx")
-    dependsOn("buildImagePostgresTest")
-    dependsOn("buildImageUbuntu")
-}
-
-tasks.register<Exec>("allUp") {
-    commandLine("docker", "compose", "up", "--force-recreate", "-d")
-}
-
-tasks.register<Exec>("allDown") {
-    commandLine("docker", "compose", "down")
+tasks.bootJar {
+    archiveFileName.set("app.jar")
+    layered {
+        enabled.set(true)
+    }
 }

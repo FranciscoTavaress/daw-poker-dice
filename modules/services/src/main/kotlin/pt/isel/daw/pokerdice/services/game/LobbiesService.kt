@@ -8,7 +8,7 @@ import pt.isel.daw.pokerdice.services.verification.errors.LobbyError
 import pt.isel.daw.pokerdice.utils.Either
 import pt.isel.daw.pokerdice.utils.failure
 import pt.isel.daw.pokerdice.utils.success
-import java.util.*
+import java.util.UUID
 
 typealias LobbyCreationResult = Either<LobbyError, UUID>
 typealias LobbyJoinResult = Either<LobbyError, UUID>

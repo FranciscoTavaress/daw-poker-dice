@@ -1,7 +1,7 @@
 
 ### Create a new user
 
-POST http://localhost:8180/api/users
+POST http://localhost:8080/api/users
 Content-Type: application/json
 
 {

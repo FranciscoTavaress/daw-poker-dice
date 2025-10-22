@@ -6,18 +6,19 @@ import pt.isel.daw.pokerdice.domain.game.MatchPlayerTurn
 import pt.isel.daw.pokerdice.domain.game.MatchPlayers
 import pt.isel.daw.pokerdice.domain.game.Player
 import pt.isel.daw.pokerdice.repository.game.MatchPlayersRepository
-import java.util.*
+import java.util.UUID
 
 @Repository
-@Profile("In-Memory")
+@Profile("in-memory")
 open class MemMatchPlayersRepository(
     private val matchPlayers: MutableList<MatchPlayers>,
     private val players: MutableList<Player>,
 ) : MatchPlayersRepository {
     override fun getActiveMatchPlayers(matchId: UUID): List<MatchPlayers>? {
-        val activePlayers = matchPlayers
-            .filter { it.matchId == matchId && it.isActive }
-            .sortedBy { it.seatNumber }
+        val activePlayers =
+            matchPlayers
+                .filter { it.matchId == matchId && it.isActive }
+                .sortedBy { it.seatNumber }
 
         return activePlayers.ifEmpty { null }
     }
@@ -55,25 +56,28 @@ open class MemMatchPlayersRepository(
         lobbyId: UUID,
         hostId: Int,
     ): Int {
-
         matchPlayers.removeAll { it.matchId == matchId }
 
-        val lobbyPlayers = players
-            .filter { it.lobbyId == lobbyId }
-            .sortedWith(compareBy(
-                { it.userId != hostId },
-                { it.createdAt },
-                { it.id }
-            ))
+        val lobbyPlayers =
+            players
+                .filter { it.lobbyId == lobbyId }
+                .sortedWith(
+                    compareBy(
+                        { it.userId != hostId },
+                        { it.createdAt },
+                        { it.id },
+                    ),
+                )
 
-        val playersToAdd = lobbyPlayers.mapIndexed { index, player ->
-            MatchPlayers(
-                matchId = matchId,
-                playerId = player.id,
-                seatNumber = index,
-                isActive = true,
-            )
-        }
+        val playersToAdd =
+            lobbyPlayers.mapIndexed { index, player ->
+                MatchPlayers(
+                    matchId = matchId,
+                    playerId = player.id,
+                    seatNumber = index,
+                    isActive = true,
+                )
+            }
 
         matchPlayers.addAll(playersToAdd)
         return playersToAdd.size

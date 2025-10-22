@@ -34,7 +34,6 @@ open class UsersService(
     private val usersDomain: UsersDomain,
     private val clock: Clock,
 ) {
-
     fun createUser(
         username: String,
         password: String,
@@ -122,7 +121,7 @@ open class UsersService(
         }
     }
 
-    fun getAll() : List<User> {
+    fun getAll(): List<User> {
         return transactionManager.run {
             it.usersRepository.getAll()
         }

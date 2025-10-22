@@ -5,7 +5,6 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
 import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
@@ -25,8 +24,6 @@ import pt.isel.daw.pokerdice.utils.Success
 class UsersController(
     private val userService: UsersService,
 ) {
-
-
     @PostMapping(Uris.Users.CREATE)
     fun create(
         @RequestBody input: UserCreateInputModel,
@@ -34,7 +31,7 @@ class UsersController(
         println("User creation called for username: ${input.username}")
         val res = userService.createUser(input.username, input.password)
 
-        println("User creation result: ${res}")
+        println("User creation result: $res")
         return when (res) {
             is Success ->
                 ResponseEntity.status(201)
@@ -74,7 +71,6 @@ class UsersController(
         userService.revokeToken(user.token)
     }
 
-
     @GetMapping(Uris.Users.GET_BY_ID)
     fun getById(
         @PathVariable id: String,
@@ -91,7 +87,7 @@ class UsersController(
     }
 
     @GetMapping(Uris.Users.ALL)
-    fun getAll() : List<UserHomeOutputModel> {
+    fun getAll(): List<UserHomeOutputModel> {
         val res = userService.getAll()
         return res.map { UserHomeOutputModel(it.id, it.username) }
     }

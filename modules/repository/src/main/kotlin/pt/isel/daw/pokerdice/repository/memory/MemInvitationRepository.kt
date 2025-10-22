@@ -7,10 +7,10 @@ import pt.isel.daw.pokerdice.repository.game.InvitationRepository
 import java.util.concurrent.atomic.AtomicInteger
 
 @Repository
-@Profile("In-Memory")
+@Profile("in-memory")
 open class MemInvitationRepository(
-    private val invitations: MutableList<Invitation>
-): InvitationRepository {
+    private val invitations: MutableList<Invitation>,
+) : InvitationRepository {
     private val idCounter = AtomicInteger(1)
 
     override fun create(invitation: Invitation): String? {
@@ -24,7 +24,11 @@ open class MemInvitationRepository(
         return invitations.find { it.code == code }
     }
 
-    override fun markAsUsed(code: String, usedBy: Int, time: Long) {
+    override fun markAsUsed(
+        code: String,
+        usedBy: Int,
+        time: Long,
+    ) {
         val i = findByCode(code) ?: return
         i.usedBy = usedBy
         i.usedAt = time

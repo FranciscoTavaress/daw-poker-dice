@@ -1,12 +1,23 @@
 package pt.isel.daw.pokerdice.services.game
 
 import org.springframework.stereotype.Service
-import pt.isel.daw.pokerdice.domain.game.*
+import pt.isel.daw.pokerdice.domain.game.ActivePlayerMatch
+import pt.isel.daw.pokerdice.domain.game.Hand
+import pt.isel.daw.pokerdice.domain.game.HoldMask
+import pt.isel.daw.pokerdice.domain.game.Lobby
+import pt.isel.daw.pokerdice.domain.game.MatchPlayerTurn
+import pt.isel.daw.pokerdice.domain.game.Player
+import pt.isel.daw.pokerdice.domain.game.PlayerHand
+import pt.isel.daw.pokerdice.domain.game.Round
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
 import pt.isel.daw.pokerdice.services.verification.errors.MatchError
-import pt.isel.daw.pokerdice.utils.*
-import java.util.*
+import pt.isel.daw.pokerdice.utils.Either
+import pt.isel.daw.pokerdice.utils.Failure
+import pt.isel.daw.pokerdice.utils.Success
+import pt.isel.daw.pokerdice.utils.failure
+import pt.isel.daw.pokerdice.utils.success
+import java.util.UUID
 
 typealias MatchCreationResult = Either<MatchError, UUID>
 
