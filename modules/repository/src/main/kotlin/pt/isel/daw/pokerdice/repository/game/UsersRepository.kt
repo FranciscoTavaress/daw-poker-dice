@@ -1,11 +1,13 @@
 package pt.isel.daw.pokerdice.repository.game
 
 import kotlinx.datetime.Instant
+import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.users.PasswordValidationInfo
 import pt.isel.daw.pokerdice.domain.users.Token
 import pt.isel.daw.pokerdice.domain.users.TokenValidationInfo
 import pt.isel.daw.pokerdice.domain.users.User
 
+@Repository
 interface UsersRepository {
     fun storeUser(
         username: String,

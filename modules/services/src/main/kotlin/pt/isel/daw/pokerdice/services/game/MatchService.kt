@@ -11,7 +11,7 @@ import pt.isel.daw.pokerdice.domain.game.PlayerHand
 import pt.isel.daw.pokerdice.domain.game.Round
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
-import pt.isel.daw.pokerdice.services.verification.errors.MatchError
+import pt.isel.daw.pokerdice.services.errors.MatchError
 import pt.isel.daw.pokerdice.utils.Either
 import pt.isel.daw.pokerdice.utils.Failure
 import pt.isel.daw.pokerdice.utils.Success

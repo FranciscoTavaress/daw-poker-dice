@@ -1,4 +1,4 @@
-package pt.isel.daw.pokerdice.services.verification.errors
+package pt.isel.daw.pokerdice.services.errors
 
 sealed class LobbyError(
     val code: String,

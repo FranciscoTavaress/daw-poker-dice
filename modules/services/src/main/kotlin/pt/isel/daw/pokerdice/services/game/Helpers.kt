@@ -8,7 +8,7 @@ import pt.isel.daw.pokerdice.domain.game.Player
 import pt.isel.daw.pokerdice.domain.game.PlayerHand
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.transaction.Transaction
-import pt.isel.daw.pokerdice.services.verification.errors.MatchError
+import pt.isel.daw.pokerdice.services.errors.MatchError
 import pt.isel.daw.pokerdice.utils.Either
 import pt.isel.daw.pokerdice.utils.failure
 import pt.isel.daw.pokerdice.utils.success

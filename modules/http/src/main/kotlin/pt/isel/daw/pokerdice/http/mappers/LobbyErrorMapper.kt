@@ -1,6 +1,6 @@
 package pt.isel.daw.pokerdice.http.mappers
 
-import pt.isel.daw.pokerdice.services.verification.errors.LobbyError
+import pt.isel.daw.pokerdice.services.errors.LobbyError
 
 private val lobbyErrorMap: Map<LobbyError, Problem> =
     mapOf(

@@ -1,5 +1,6 @@
 package pt.isel.daw.pokerdice.services.game
 
+import jakarta.inject.Named
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import org.springframework.stereotype.Service
@@ -29,6 +30,7 @@ sealed class TokenCreationError {
 typealias TokenCreationResult = Either<TokenCreationError, TokenExternalInfo>
 
 @Service
+@Named
 open class UsersService(
     private val transactionManager: TransactionManager,
     private val usersDomain: UsersDomain,

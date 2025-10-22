@@ -1,6 +1,6 @@
 package pt.isel.daw.pokerdice.http.mappers
 
-import pt.isel.daw.pokerdice.services.verification.errors.MatchError
+import pt.isel.daw.pokerdice.services.errors.MatchError
 
 private val matchErrorMap: Map<MatchError, Problem> =
     mapOf(

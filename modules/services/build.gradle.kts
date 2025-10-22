@@ -7,27 +7,22 @@ version = "1.0-SNAPSHOT"
 
 dependencies {
     api(project(":domain"))
+
     implementation(project(":repository"))
 
-    implementation(platform("org.springframework.boot:spring-boot-dependencies:3.3.3"))
-
     implementation("jakarta.inject:jakarta.inject-api:2.0.1")
-
     implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.4.1")
-
     implementation("org.slf4j:slf4j-api:2.0.16")
 
-    // para rollback com @Transactional em JDBI
-    implementation("org.springframework:spring-tx")
-    implementation("org.springframework:spring-jdbc")
-
-    // testImplementation(project(":repository-jdbi"))
-    testImplementation("org.jdbi:jdbi3-core:3.37.1")
-    testImplementation("org.postgresql:postgresql:42.7.2")
-
     testImplementation(kotlin("test"))
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testImplementation("com.h2database:h2") // DB em memória para testes de integração
+    testImplementation(platform("org.junit:junit-bom:5.12.0"))
+    testImplementation("org.springframework:spring-test:6.2.11")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 kotlin {
