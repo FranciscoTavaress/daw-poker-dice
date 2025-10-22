@@ -1,3 +1,5 @@
 package pt.isel.daw.pokerdice
 
-class MemUsersRepositoryTest
+class MemUsersRepositoryTest{
+    TODO()
+}
