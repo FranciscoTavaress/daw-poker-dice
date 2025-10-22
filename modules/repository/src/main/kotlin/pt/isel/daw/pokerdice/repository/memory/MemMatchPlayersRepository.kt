@@ -70,7 +70,7 @@ open class MemMatchPlayersRepository(
             MatchPlayers(
                 matchId = matchId,
                 playerId = player.id,
-                seatNumber = index, 
+                seatNumber = index,
                 isActive = true,
             )
         }

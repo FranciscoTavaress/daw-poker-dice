@@ -325,6 +325,9 @@ class MatchService(
                 turnPlayerId = starterPlayer.playerId,
             )
 
+            playerRepo.setAllGameState(matchId, Player.GameState.WaitingForTurn) // Atualiza todos para WaitingForTurn
+            playerRepo.updatePlayerState(starterPlayer.playerId, Player.GameState.Turn) // Atualiza o starter para Turn
+
             success(StartRoundOutcome.RoundStarted(roundId))
         }
 }

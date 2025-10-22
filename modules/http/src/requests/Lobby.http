@@ -1,6 +1,6 @@
-@authToken = NoJGNMJRz_3CszEN4pi21m0mtHEvptWSTeFFyGjRFl4=
-@authToken2 = hLxJvPgiZkZsmT1QF0hKOM1QTa8i9JJMEw5hi7iZEGs=
-@LobbyToken = 02a56eb8-262a-4a79-8952-985449914c07
+@authToken = hh-WKnRTbL0A_zfmUAdw7dpB_xgqcuWYhTtF1aeOowM=
+@authToken2 = c-otHQp4uHwRCdeGy7Q1b6Y74uG9h4egUHBgJiG4FN4=
+@LobbyToken = dd2e9c55-45c8-430b-bc65-40d7ee06e0c9
 
 ### Create Lobbie
 POST http://localhost:8180/api/lobbies
@@ -9,7 +9,7 @@ Authorization: Bearer {{authToken}}
 
 {
   "name": "Chico Lobby",
-  "description": "Master Of Pupeets",
+  "description": "Master Of Puppets",
   "expectedPlayers": 2,
   "rounds": 5,
   "initialBalance": 50,

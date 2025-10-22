@@ -27,7 +27,7 @@ class MemTransaction() : Transaction {
     private val sharedMatchPlayers: MutableList<MatchPlayers> = mutableListOf()
 
     override val usersRepository: UsersRepository = MemUsersRepository(sharedUsers, sharedTokens)
-    override val lobbiesRepository: LobbiesRepository = MemLobbiesRepository(sharedLobbies)
+    override val lobbiesRepository: LobbiesRepository = MemLobbiesRepository(sharedLobbies,sharedUsers)
     override val matchRepository: MatchRepository = MemMatchRepository(sharedMatch)
     override val playersRepository: PlayersRepository = MemPlayersRepository(sharedPlayers, sharedMatchPlayers)
     override val roundsRepository: RoundsRepository = MemRoundsRepository(sharedRounds)

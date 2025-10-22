@@ -45,13 +45,18 @@ open class MemPlayersRepository(
         userId: Int,
         matchId: UUID,
     ): Player? {
+
+        val foundPlayer = players.find { it.userId == userId && it.state is Player.PlayerState.CurrentlyPlaying }
+        if(foundPlayer == null) return null
+
         val activeMatchPlayer = matchPlayers.find {
-            it.matchId == matchId && it.isActive
+            it.matchId == matchId && it.playerId == foundPlayer.id
         }
 
-        return players.find {
-            it.userId == userId && activeMatchPlayer?.playerId == it.id
+        if(activeMatchPlayer != null){
+            return foundPlayer
         }
+        return null
     }
 
     override fun leaveLobby(

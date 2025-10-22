@@ -1,7 +1,7 @@
-@authToken = NoJGNMJRz_3CszEN4pi21m0mtHEvptWSTeFFyGjRFl4=
-@authToken2 = hLxJvPgiZkZsmT1QF0hKOM1QTa8i9JJMEw5hi7iZEGs=
-@LobbyToken = 02a56eb8-262a-4a79-8952-985449914c07
-@MatchToken = c27564a0-875a-47c7-86bd-f4d025ca2213
+@authToken = hh-WKnRTbL0A_zfmUAdw7dpB_xgqcuWYhTtF1aeOowM=
+@authToken2 = c-otHQp4uHwRCdeGy7Q1b6Y74uG9h4egUHBgJiG4FN4=
+@LobbyToken = dd2e9c55-45c8-430b-bc65-40d7ee06e0c9
+@MatchToken = 2094cf86-9f69-4c1a-9970-d335351383f2
 
 ### Start a new Match by host
 POST http://localhost:8180/api/match/lobby/{{LobbyToken}}
@@ -21,19 +21,22 @@ Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 {
-  "holdDices": [1,5]
+  "holdDices": [2,4]
 }
 
 ### Hold Dice
 POST http://localhost:8180/api/match/{{MatchToken}}/hold
 Content-Type: application/json
-Authorization: Bearer {{authToken}}
+Authorization: Bearer {{authToken2}}
 
 
 ### Begin Round
 POST http://localhost:8180/api/match/{{MatchToken}}/round/begin
 Content-Type: application/json
 
+### Complete Round
+POST http://localhost:8180/api/match/{{MatchToken}}/round/complete
+Content-Type: application/json
 
 ### Get Match Status
 POST http://localhost:8080/api/lobbies
