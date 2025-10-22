@@ -5,7 +5,7 @@ import pt.isel.daw.pokerdice.domain.general.Name
 import pt.isel.daw.pokerdice.domain.users.User
 import java.util.UUID
 
-class Lobby(
+data class Lobby(
     val id: UUID,
     val name: Name,
     val description: Description,

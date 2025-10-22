@@ -26,11 +26,11 @@ open class MemRoundsRepository(
 
     override fun getIdByMatchAndIndex(
         matchId: UUID,
-        currentRoundIdx: Int,
-    ): Int =
+        roundIdx: Int,
+    ): Int? =
         rounds
-            .find { it.matchId == matchId && it.roundIdx == currentRoundIdx }
-            ?.id ?: throw NoSuchElementException("Round not found for match $matchId and index $currentRoundIdx")
+            .find { it.matchId == matchId && it.roundIdx == roundIdx }
+            ?.id
 
     override fun getLastRound(matchId: UUID): Round? =
         rounds
@@ -63,7 +63,8 @@ open class MemRoundsRepository(
         return newRoundId
     }
 
-    override fun findRoundById(roundId: Int): Round? = rounds.find { it.id == roundId }
+    override fun findRoundById(roundId: Int): Round? =
+        rounds.find { it.id == roundId }
 
     fun updateRoundCompletion(
         roundId: Int,
@@ -101,8 +102,16 @@ open class MemRoundsRepository(
         roundId: Int,
         winnerId: Int,
     ) {
-        rounds.find { it.id == roundId }?.let {
-            it.winnerId = winnerId
+        val now = System.currentTimeMillis()
+        rounds.replaceAll { round ->
+            if (round.id == roundId) {
+                round.copy(
+                    winnerId = winnerId,
+                    updatedAt = now,
+                )
+            } else {
+                round
+            }
         }
     }
 }

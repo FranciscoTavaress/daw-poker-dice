@@ -36,28 +36,31 @@ open class MemUsersRepository(
         return users.toList()
     }
 
-    override fun getUserByUsername(username: String): User? = users.find { it.username == username }
+    override fun getUserByUsername(username: String): User? =
+        users.find { it.username == username }
 
     override fun getTokenByTokenValidationInfo(tokenValidationInfo: TokenValidationInfo): Pair<User, Token>? {
-        val token = tokens.find { it.tokenValidationInfo == tokenValidationInfo }
+        val token = tokens.find { it.tokenValidationInfo.validationInfo == tokenValidationInfo.validationInfo }
         return token?.let {
             val user = users.find { user -> user.id == token.userId }
             user?.let { Pair(it, token) }
         }
     }
 
-    override fun isUserStoredByUsername(username: String): Boolean = users.any { it.username == username }
+    override fun isUserStoredByUsername(username: String): Boolean =
+        users.any { it.username == username }
 
     override fun createToken(
         token: Token,
         maxTokens: Int,
     ) {
-        val userTokens = tokens.filter { it.userId == token.userId }
+        val userTokens = tokens
+            .filter { it.userId == token.userId }
+            .sortedByDescending { it.lastUsedAt }
+
         if (userTokens.size >= maxTokens) {
             val tokensToRemove =
-                userTokens
-                    .sortedBy { it.createdAt }
-                    .take(userTokens.size - maxTokens + 1)
+                userTokens.takeLast(userTokens.size - maxTokens + 1)
             tokens.removeAll(tokensToRemove.toSet())
         }
 
@@ -68,25 +71,24 @@ open class MemUsersRepository(
         token: Token,
         now: Instant,
     ) {
-        val existingToken =
-            tokens.find {
-                it.tokenValidationInfo == token.tokenValidationInfo && it.userId == token.userId
-            }
-        existingToken?.let {
-            tokens.remove(it)
-            tokens.add(
-                Token(
-                    tokenValidationInfo = it.tokenValidationInfo,
-                    userId = it.userId,
-                    createdAt = it.createdAt,
-                    lastUsedAt = now,
-                ),
+        val existingTokenIndex = tokens.indexOfFirst {
+            it.tokenValidationInfo.validationInfo == token.tokenValidationInfo.validationInfo &&
+                    it.userId == token.userId
+        }
+
+        if (existingTokenIndex != -1) {
+            val existingToken = tokens[existingTokenIndex]
+            tokens[existingTokenIndex] = Token(
+                tokenValidationInfo = existingToken.tokenValidationInfo,
+                userId = existingToken.userId,
+                createdAt = existingToken.createdAt,
+                lastUsedAt = now,
             )
         }
     }
 
     override fun removeTokenByValidationInfo(tokenValidationInfo: TokenValidationInfo): Int {
-        val token = tokens.find { it.tokenValidationInfo == tokenValidationInfo }
+        val token = tokens.find { it.tokenValidationInfo.validationInfo == tokenValidationInfo.validationInfo }
         return if (token != null) {
             tokens.remove(token)
             1

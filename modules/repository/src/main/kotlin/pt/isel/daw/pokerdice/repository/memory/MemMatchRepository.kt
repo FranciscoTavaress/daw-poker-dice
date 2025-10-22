@@ -43,85 +43,78 @@ open class MemMatchRepository(
         matchId: UUID,
         winnerId: Int?,
     ) {
-        val match = matches.find { it.id == matchId }
-        match?.let {
-            matches.remove(it)
-            matches.add(
-                it.copy(
+        val now = System.currentTimeMillis()
+        matches.replaceAll { match ->
+            if (match.id == matchId) {
+                match.copy(
                     status = Match.MatchStatus.Completed,
                     winner = winnerId,
-                    updatedAt = System.currentTimeMillis(),
-                ),
-            )
+                    turnPlayerId = null,
+                    currentRound = null,
+                    updatedAt = now
+                )
+            } else {
+                match
+            }
         }
     }
 
-    override fun findMatchByUUID(matchId: UUID): Match? = matches.find { it.id == matchId }
+    override fun findMatchByUUID(matchId: UUID): Match? =
+        matches.find { it.id == matchId }
 
     override fun updateMatchOnStartRound(
         matchId: UUID,
         currentRound: Int,
         turnPlayerId: Int,
     ) {
-        val match = matches.find { it.id == matchId }
-        match?.let {
-            matches.remove(it)
-            matches.add(
-                it.copy(
+        val now = System.currentTimeMillis()
+        matches.replaceAll { match ->
+            if (match.id == matchId && match.status == Match.MatchStatus.Started) {
+                match.copy(
                     currentRound = currentRound,
                     turnPlayerId = turnPlayerId,
-                    updatedAt = System.currentTimeMillis(),
-                ),
-            )
-        }
-    }
-
-    fun updateMatchOnRoundCompletion(matchId: UUID) {
-        val match = matches.find { it.id == matchId }
-        match?.let {
-            val newCurrentRound = (it.currentRound ?: 0) + 1
-            val isMatchComplete = newCurrentRound > it.totalRounds
-
-            matches.remove(it)
-            matches.add(
-                it.copy(
-                    currentRound = if (isMatchComplete) it.totalRounds else newCurrentRound,
-                    turnPlayerId = null, // Clear turn when round completes
-                    status = if (isMatchComplete) Match.MatchStatus.Completed else it.status,
-                    updatedAt = System.currentTimeMillis(),
-                ),
-            )
+                    updatedAt = now
+                )
+            } else {
+                match
+            }
         }
     }
 
     override fun clearTurn(matchId: UUID) {
-        val match = matches.find { it.id == matchId }
-        match?.let {
-            matches.remove(it)
-            matches.add(
-                it.copy(
+        val now = System.currentTimeMillis()
+        matches.replaceAll { match ->
+            if (match.id == matchId) {
+                match.copy(
                     turnPlayerId = null,
-                    updatedAt = System.currentTimeMillis(),
-                ),
-            )
+                    updatedAt = now
+                )
+            } else {
+                match
+            }
         }
     }
 
     override fun updateTurn(
         matchId: UUID,
-        playerId: Int,
+        nextPlayerId: Int,
     ) {
-        val match = matches.find { it.id == matchId }
-        match?.let {
-            matches.remove(it)
-            matches.add(
-                it.copy(
-                    turnPlayerId = playerId,
-                    updatedAt = System.currentTimeMillis(),
-                ),
-            )
+        val now = System.currentTimeMillis()
+        matches.replaceAll { match ->
+            if (match.id == matchId) {
+                match.copy(
+                    turnPlayerId = nextPlayerId,
+                    updatedAt = now
+                )
+            } else {
+                match
+            }
         }
     }
 
-    override fun findActiveByLobby(lobbyId: UUID): Match? = matches.find { it.lobbyId == lobbyId && it.isStarted && !it.isCompleted }
+    override fun findActiveByLobby(lobbyId: UUID): Match? =
+        matches.find {
+            it.lobbyId == lobbyId &&
+                    it.status == Match.MatchStatus.Started
+        }
 }

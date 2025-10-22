@@ -13,6 +13,7 @@ import java.util.*
 @Profile("In-Memory")
 open class MemLobbiesRepository(
     private val lobbies: MutableList<Lobby>,
+    private val users: MutableList<User>
 ) : LobbiesRepository {
     override fun createLobby(
         name: String,
@@ -23,19 +24,19 @@ open class MemLobbiesRepository(
         initialBalance: Int,
         ante: Int,
     ): UUID {
-        if (isLobbyNameTaken(name)) {
-            throw IllegalArgumentException("Lobby name '$name' is already taken")
-        }
-
         val lobbyId = UUID.randomUUID()
         val now = System.currentTimeMillis()
+
+        val hostUser = users.find { it.id == host.id }
+            ?: throw IllegalArgumentException("Host user with id ${host.id} not found")
+
 
         val lobby =
             Lobby(
                 id = lobbyId,
                 name = Name(name),
                 description = Description(description),
-                host = host,
+                host = hostUser,
                 state = Lobby.LobbyState.WaitingForPlayers,
                 matchSettings =
                     Lobby.MatchSettings(
@@ -55,18 +56,42 @@ open class MemLobbiesRepository(
         lobbyId: UUID,
         state: Lobby.LobbyState,
     ) {
-        val lobby = findLobbyByUUID(lobbyId) ?: throw NoSuchElementException("Lobby with id $lobbyId not found")
-
-        // Remove the old lobby and add the updated one
-        lobby.state = state
-        lobby.updatedAt = System.currentTimeMillis()
+        val now = System.currentTimeMillis()
+        lobbies.replaceAll { lobby ->
+            if (lobby.id == lobbyId) {
+                lobby.copy(
+                    state = state,
+                    updatedAt = now
+                )
+            } else {
+                lobby
+            }
+        }
     }
 
-    override fun findByName(name: String): Lobby? = lobbies.firstOrNull { it.name == Name(name) }
+    override fun findByName(name: String): Lobby? =
+        lobbies.firstOrNull { it.name.value == name }?.let { lobby ->
+            users.find { it.id == lobby.host.id }?.let { hostUser ->
+                lobby.copy(host = hostUser)
+            }
+        }
 
-    override fun isLobbyNameTaken(name: String): Boolean = lobbies.any { it.name == Name(name) }
+    override fun isLobbyNameTaken(name: String): Boolean =
+        lobbies.any { it.name == Name(name) }
 
-    override fun findLobbyByUUID(lobbyId: UUID): Lobby? = lobbies.find { it.id == lobbyId }
+    override fun findLobbyByUUID(lobbyId: UUID): Lobby? =
+        lobbies.find { it.id == lobbyId }?.let { lobby ->
+            users.find { it.id == lobby.host.id }?.let { hostUser ->
+                lobby.copy(host = hostUser)
+            }
+        }
 
-    override fun findAll(): List<Lobby> = lobbies.toList()
+    override fun findAll(): List<Lobby> =
+        lobbies
+            .mapNotNull { lobby ->
+                users.find { it.id == lobby.host.id }?.let { hostUser ->
+                    lobby.copy(host = hostUser)
+                }
+            }
+            .sortedByDescending { it.createdAt }
 }

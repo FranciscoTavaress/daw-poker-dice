@@ -20,9 +20,9 @@ open class MemPlayerHandsRepository(
             PlayerHand(
                 roundId = roundId,
                 playerId = playerId,
-                numTry = 1, // First try
+                numTry = 1,
                 hand = newHand,
-                holdMask = null, // No hold mask for initial roll
+                holdMask = null,
                 createdAt = System.currentTimeMillis(),
             )
 
@@ -41,7 +41,7 @@ open class MemPlayerHandsRepository(
                 playerId = playerId,
                 numTry = nextTry,
                 hand = newHand,
-                holdMask = null, // Hold mask will be updated separately
+                holdMask = null,
                 createdAt = System.currentTimeMillis(),
             )
 
@@ -52,13 +52,18 @@ open class MemPlayerHandsRepository(
         roundId: Int,
         playerId: Int,
     ) {
-        val hand =
-            playersHand.last {
-                it.roundId == roundId &&
-                    it.playerId == playerId &&
-                    it.holdMask == null
-            }
-        hand.holdMask = 31
+        val now = System.currentTimeMillis()
+        val lastHand = getLastUnfinalizedHand(roundId, playerId)
+
+        lastHand?.let { hand ->
+            playersHand.remove(hand)
+            playersHand.add(
+                hand.copy(
+                    holdMask = 31,
+                    createdAt = now // Simulating updated_at
+                )
+            )
+        }
     }
 
     override fun updateHoldMaskOfLastPlay(
@@ -67,38 +72,58 @@ open class MemPlayerHandsRepository(
         numTry: Int,
         holdMask: Int,
     ) {
-        val lastHand =
-            playersHand
-                .filter { it.roundId == roundId && it.playerId == playerId && it.numTry == numTry }
-                .maxByOrNull { it.createdAt }
+        val now = System.currentTimeMillis()
+        val lastHand = playersHand
+            .filter {
+                it.roundId == roundId &&
+                        it.playerId == playerId &&
+                        it.numTry == numTry &&
+                        it.holdMask == null
+            }
+            .maxByOrNull { it.createdAt }
 
         lastHand?.let { hand ->
             playersHand.remove(hand)
             playersHand.add(
                 hand.copy(
                     holdMask = holdMask,
-                ),
+                    createdAt = now // Simulating updated_at
+                )
             )
         }
     }
 
     override fun getLastHand(
-        roundInt: Int,
+        roundId: Int,
         playerId: Int,
-    ): PlayerHand? =
-        playersHand
-            .filter { it.roundId == roundInt && it.playerId == playerId }
+    ): PlayerHand? {
+        return playersHand
+            .filter { it.roundId == roundId && it.playerId == playerId }
             .maxByOrNull { it.numTry }
+    }
 
     override fun getFinalHands(roundId: Int): List<PlayerHand> {
-        val playerMaxTries =
-            playersHand
-                .filter { it.roundId == roundId }
-                .groupBy { it.playerId }
-                .mapValues { (_, hands) -> hands.maxOf { it.numTry } }
+        // Get the latest hand for each player in the round
+        val latestHandsByPlayer = playersHand
+            .filter { it.roundId == roundId }
+            .groupBy { it.playerId }
+            .mapValues { (_, hands) -> hands.maxByOrNull { it.numTry } }
+            .values
+            .filterNotNull()
 
-        return playersHand.filter { hand ->
-            hand.roundId == roundId && hand.numTry == playerMaxTries[hand.playerId]
-        }
+        // Return only hands that are finalized (holdMask = 31)
+        return latestHandsByPlayer
+            .filter { it.holdMask == 31 }
+            .sortedBy { it.playerId }
+    }
+
+    private fun getLastUnfinalizedHand(roundId: Int, playerId: Int): PlayerHand? {
+        return playersHand
+            .filter {
+                it.roundId == roundId &&
+                        it.playerId == playerId &&
+                        it.holdMask == null
+            }
+            .maxByOrNull { it.numTry }
     }
 }

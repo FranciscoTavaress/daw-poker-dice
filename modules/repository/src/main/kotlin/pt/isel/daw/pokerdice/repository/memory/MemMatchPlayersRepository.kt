@@ -15,23 +15,30 @@ open class MemMatchPlayersRepository(
     private val players: MutableList<Player>,
 ) : MatchPlayersRepository {
     override fun getActiveMatchPlayers(matchId: UUID): List<MatchPlayers>? {
-        val p = matchPlayers.filter { it.matchId == matchId && it.isActive }
-        return p.ifEmpty { null }
+        val activePlayers = matchPlayers
+            .filter { it.matchId == matchId && it.isActive }
+            .sortedBy { it.seatNumber }
+
+        return activePlayers.ifEmpty { null }
     }
 
     override fun deactivatePlayers(
         matchId: UUID,
         playerIds: List<Int>,
     ) {
-        val players = matchPlayers.filter { it.matchId == matchId && it.playerId in playerIds }
-        players.forEach {
-            it.isActive = false
+        matchPlayers.replaceAll { matchPlayer ->
+            if (matchPlayer.matchId == matchId && matchPlayer.playerId in playerIds) {
+                matchPlayer.copy(isActive = false)
+            } else {
+                matchPlayer
+            }
         }
     }
 
-    override fun getMatchPlayers(matchId: UUID): List<MatchPlayerTurn> =
-        matchPlayers
+    override fun getMatchPlayers(matchId: UUID): List<MatchPlayerTurn> {
+        return matchPlayers
             .filter { it.matchId == matchId }
+            .sortedBy { it.seatNumber }
             .map { matchPlayer ->
                 val player = players.find { it.id == matchPlayer.playerId }
                 MatchPlayerTurn(
@@ -41,28 +48,32 @@ open class MemMatchPlayersRepository(
                     gameState = player?.gameState ?: Player.GameState.WaitingForRound,
                 )
             }
-            .sortedBy { it.seat }
+    }
 
     override fun fillPlayersSeat(
         matchId: UUID,
         lobbyId: UUID,
         hostId: Int,
     ): Int {
+
         matchPlayers.removeAll { it.matchId == matchId }
 
-        // Get all players from the lobby
-        val lobbyPlayers = players.filter { it.lobbyId == lobbyId }
+        val lobbyPlayers = players
+            .filter { it.lobbyId == lobbyId }
+            .sortedWith(compareBy(
+                { it.userId != hostId },
+                { it.createdAt },
+                { it.id }
+            ))
 
-        // Assign seats to players
-        val playersToAdd =
-            lobbyPlayers.mapIndexed { index, player ->
-                MatchPlayers(
-                    matchId = matchId,
-                    playerId = player.id,
-                    seatNumber = index + 1, // Assign sequential seats
-                    isActive = true,
-                )
-            }
+        val playersToAdd = lobbyPlayers.mapIndexed { index, player ->
+            MatchPlayers(
+                matchId = matchId,
+                playerId = player.id,
+                seatNumber = index, 
+                isActive = true,
+            )
+        }
 
         matchPlayers.addAll(playersToAdd)
         return playersToAdd.size

@@ -58,22 +58,46 @@ open class MemPlayersRepository(
         userId: Int,
         lobbyId: UUID,
     ) {
-        players.removeIf { it.userId == userId && it.lobbyId == lobbyId }
+        val now = System.currentTimeMillis()
+        players.replaceAll { player ->
+            if (player.userId == userId && player.lobbyId == lobbyId) {
+                player.copy(
+                    state = Player.PlayerState.PlayerOffline,
+                    gameState = Player.GameState.NotInGame,
+                    updatedAt = now
+                )
+            } else {
+                player
+            }
+        }
     }
 
-    override fun isPlayerInAnyLobby(userId: Int): Boolean = players.any { it.userId == userId }
+    override fun isPlayerInAnyLobby(userId: Int): Boolean =
+        players.any {
+            it.userId == userId &&
+            it.state in listOf(Player.PlayerState.WaitingInLobby, Player.PlayerState.CurrentlyPlaying)
+        }
 
     override fun isPlayerInThisLobby(
         userId: Int,
         lobbyId: UUID,
-    ): Boolean = players.any { it.userId == userId && it.lobbyId == lobbyId }
+    ): Boolean =
+        players.any {
+            it.userId == userId &&
+            it.lobbyId == lobbyId &&
+            it.state in listOf(Player.PlayerState.WaitingInLobby, Player.PlayerState.CurrentlyPlaying)
+        }
 
-    override fun countPlayersInLobby(lobbyId: UUID): Int = players.count { it.lobbyId == lobbyId }
+    override fun countPlayersInLobby(lobbyId: UUID): Int =
+        players.count {
+            it.lobbyId == lobbyId &&
+            it.state in listOf(Player.PlayerState.WaitingInLobby, Player.PlayerState.CurrentlyPlaying)
+        }
 
     override fun markPlayersAsPlaying(lobbyId: UUID) {
         val now = System.currentTimeMillis()
         players.replaceAll { player ->
-            if (player.lobbyId == lobbyId) {
+            if (player.lobbyId == lobbyId && player.state == Player.PlayerState.WaitingInLobby) {
                 player.copy(
                     state = Player.PlayerState.CurrentlyPlaying,
                     gameState = Player.GameState.WaitingForRound,
@@ -85,16 +109,17 @@ open class MemPlayersRepository(
         }
     }
 
-    fun findPlayerByUUID(playerId: Int): Player? = players.find { it.id == playerId }
-
     override fun updatePlayerBalance(
         playerId: Int,
-        newBalance: Int,
+        amount: Int,
     ) {
         val now = System.currentTimeMillis()
         players.replaceAll { player ->
             if (player.id == playerId) {
-                player.copy(balance = newBalance, updatedAt = now)
+                player.copy(
+                    balance = player.balance + amount,
+                    updatedAt = now
+                )
             } else {
                 player
             }
@@ -108,7 +133,10 @@ open class MemPlayersRepository(
         val now = System.currentTimeMillis()
         players.replaceAll { player ->
             if (player.id == playerId) {
-                player.copy(gameState = state, updatedAt = now)
+                player.copy(
+                    gameState = state,
+                    updatedAt = now
+                )
             } else {
                 player
             }
@@ -120,10 +148,17 @@ open class MemPlayersRepository(
         state: Player.GameState,
     ) {
         val now = System.currentTimeMillis()
-        val newGameState = Player.GameState.fromDbState(state.toDbValue())
+        val activePlayerIds = matchPlayers
+            .filter { it.matchId == matchId && it.isActive }
+            .map { it.playerId }
+            .toSet()
+
         players.replaceAll { player ->
-            if (player.lobbyId == matchId) {
-                player.copy(gameState = newGameState, updatedAt = now)
+            if (player.id in activePlayerIds) {
+                player.copy(
+                    gameState = state,
+                    updatedAt = now
+                )
             } else {
                 player
             }
@@ -135,9 +170,17 @@ open class MemPlayersRepository(
         ante: Int,
     ) {
         val now = System.currentTimeMillis()
+        val activePlayerIds = matchPlayers
+            .filter { it.matchId == matchId && it.isActive }
+            .map { it.playerId }
+            .toSet()
+
         players.replaceAll { player ->
-            if (player.lobbyId == matchId) {
-                player.copy(balance = player.balance + ante, updatedAt = now)
+            if (player.id in activePlayerIds) {
+                player.copy(
+                    balance = player.balance + ante,
+                    updatedAt = now
+                )
             } else {
                 player
             }
@@ -160,11 +203,16 @@ open class MemPlayersRepository(
         playerIds: List<Int>,
     ) {
         val now = System.currentTimeMillis()
+        val matchPlayerIds = matchPlayers
+            .filter { it.matchId == matchId }
+            .map { it.playerId }
+            .toSet()
+
         players.replaceAll { player ->
-            if (player.lobbyId == matchId && player.id in playerIds) {
+            if (player.id in playerIds && player.id in matchPlayerIds) {
                 player.copy(
                     gameState = Player.GameState.Excluded,
-                    updatedAt = now,
+                    updatedAt = now
                 )
             } else {
                 player
@@ -178,11 +226,16 @@ open class MemPlayersRepository(
         ante: Int,
     ) {
         val now = System.currentTimeMillis()
+        val activeMatchPlayerIds = matchPlayers
+            .filter { it.matchId == matchId && it.isActive }
+            .map { it.playerId }
+            .toSet()
+
         players.replaceAll { player ->
-            if (player.lobbyId == matchId && player.id in playersIds) {
+            if (player.id in playersIds && player.id in activeMatchPlayerIds) {
                 player.copy(
                     balance = player.balance - ante,
-                    updatedAt = now,
+                    updatedAt = now
                 )
             } else {
                 player
@@ -197,7 +250,7 @@ open class MemPlayersRepository(
                 player.copy(
                     state = Player.PlayerState.WaitingInLobby,
                     gameState = Player.GameState.NotInGame,
-                    updatedAt = now,
+                    updatedAt = now
                 )
             } else {
                 player
