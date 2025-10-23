@@ -16,6 +16,9 @@ open class MemPlayersRepository(
 ) : PlayersRepository {
     private var playerIdCounter = 0
 
+    override fun findById(playerId: Int) : Player? = players.find { it.id == playerId }
+
+
     override fun createPlayer(
         userId: Int,
         lobbyId: UUID,

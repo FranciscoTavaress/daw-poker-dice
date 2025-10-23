@@ -98,6 +98,8 @@ open class MemUsersRepository(
         }
     }
 
+    override fun findById(userId: Int): User?= users.find { it.id == userId }
+
     override fun clear() {
         users.clear()
     }

@@ -2,7 +2,12 @@ package pt.isel.daw.pokerdice.repository.memory
 
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Repository
+import pt.isel.daw.pokerdice.domain.game.EvaluatedHand
+import pt.isel.daw.pokerdice.domain.game.Player
+import pt.isel.daw.pokerdice.domain.game.PlayerHand
 import pt.isel.daw.pokerdice.domain.game.Round
+import pt.isel.daw.pokerdice.domain.game.RoundPlayersInfo
+import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.game.RoundsRepository
 import java.util.UUID
 
@@ -10,6 +15,9 @@ import java.util.UUID
 @Profile("in-memory")
 open class MemRoundsRepository(
     private val rounds: MutableList<Round>,
+    private val players: MutableList<Player>,
+    private val users: MutableList<User>,
+    private val playerHands: MutableList<PlayerHand>
 ) : RoundsRepository {
     private var roundIdCounter = 0
 
@@ -112,6 +120,66 @@ open class MemRoundsRepository(
                 round
             }
         }
+    }
+
+    override fun getRoundInfo(
+        matchId: UUID,
+        lobbyId: UUID,
+        roundIndex: Int
+    ): RoundPlayersInfo {
+        val round = rounds.find { it.matchId == matchId && it.roundIdx == roundIndex }!!
+
+        val showHands = round.state is Round.RoundState.InProgress
+        val matchPlayers = players.filter { it.lobbyId == lobbyId }
+
+        val visibleStates = setOf(Player.GameState.Turn, Player.GameState.AlreadyPlayed)
+
+        val playersInfo = matchPlayers.map { player ->
+            val user = users.find { it.id == player.userId }!!
+
+            val shouldHideHand = player.isExcluded || !showHands || player.gameState !in visibleStates
+
+            if(shouldHideHand){
+                RoundPlayersInfo.PlayerHandInfo(
+                    username = user.username,
+                    hand = emptyList(),
+                    handRank = "",
+                    balance = player.balance,
+                    gameState = player.gameState.toDbValue()
+                )
+            } else {
+                val handEntry = playerHands
+                    .filter { it.roundId == round.id && it.playerId == player.id}
+                    .maxByOrNull { it.numTry }
+
+                // se for null, ainda nao jogou
+                if(handEntry == null) {
+                    RoundPlayersInfo.PlayerHandInfo(
+                        username = user.username,
+                        hand = emptyList(),
+                        handRank = "",
+                        balance = player.balance,
+                        gameState = player.gameState.toDbValue()
+                    )
+                } else {
+                    val hand = handEntry.hand
+                    RoundPlayersInfo.PlayerHandInfo(
+                        username = user.username,
+                        hand = hand.dice.map { it.face.name },
+                        handRank = EvaluatedHand.convert(hand).rank.toString(),
+                        balance = player.balance,
+                        gameState = player.gameState.toDbValue()
+                    )
+                }
+
+            }
+        }
+
+        return RoundPlayersInfo(
+            roundIdx =  round.roundIdx,
+            totalBet = round.totalBet,
+            players = playersInfo
+        )
     }
 
     override fun clear() {

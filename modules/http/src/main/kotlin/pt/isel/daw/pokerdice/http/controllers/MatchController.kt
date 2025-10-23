@@ -7,12 +7,20 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
+import pt.isel.daw.pokerdice.domain.game.EvaluatedHand
 import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
 import pt.isel.daw.pokerdice.http.Uris
 import pt.isel.daw.pokerdice.http.mappers.handler
 import pt.isel.daw.pokerdice.http.mappers.toHttp
+import pt.isel.daw.pokerdice.http.model.play.HandResultOutput
+import pt.isel.daw.pokerdice.http.model.play.InfoOutput
 import pt.isel.daw.pokerdice.http.model.play.ReRollInputModel
 import pt.isel.daw.pokerdice.services.game.MatchService
+import pt.isel.daw.pokerdice.utils.Either
+import pt.isel.daw.pokerdice.utils.Failure
+import pt.isel.daw.pokerdice.utils.Success
+import pt.isel.daw.pokerdice.utils.failure
+import pt.isel.daw.pokerdice.utils.success
 import java.util.UUID
 
 @RestController
@@ -33,59 +41,70 @@ class MatchController(
     fun rollDice(
         @PathVariable matchId: String,
         authUser: AuthenticatedUser,
-    ): ResponseEntity<*> =
-        handler(matchServices.play(UUID.fromString(matchId), authUser.user), HttpStatus.OK) {
-                error ->
-            error.toHttp()
+    ): ResponseEntity<*> {
+        val result = matchServices.play(UUID.fromString(matchId), authUser.user, holdDicePositions = null)
+
+        val handResult = when(result) {
+            is Success -> {
+                val hand = result.value
+                success(HandResultOutput(hand.dice.map { it.face.name }, EvaluatedHand.convert(hand).rank.toString()))
+            }
+            is Failure -> failure(result.value)
         }
+
+        return handler(handResult, HttpStatus.OK) { error -> error.toHttp() }
+    }
 
     @PostMapping(Uris.Match.PLAY_AGAIN)
     fun rollDiceAgain(
         @PathVariable matchId: String,
         @RequestBody holdDiceInput: ReRollInputModel,
         authUser: AuthenticatedUser,
-    ): ResponseEntity<*> =
-        handler(matchServices.play(UUID.fromString(matchId), authUser.user, holdDiceInput.holdDices), HttpStatus.OK) {
-                error ->
-            error.toHttp()
+    ): ResponseEntity<*> {
+        val result = matchServices.play(UUID.fromString(matchId), authUser.user, holdDiceInput.holdDices)
+
+        val handResult = when(result) {
+            is Success -> {
+                val hand = result.value
+                success(HandResultOutput(hand.dice.map { it.face.name }, EvaluatedHand.convert(hand).rank.toString()))
+            }
+            is Failure -> failure(result.value)
         }
+
+        return handler(handResult, HttpStatus.OK) { error -> error.toHttp() }
+    }
 
     @PostMapping(Uris.Match.HOLD_DICES)
     fun holdDices(
         @PathVariable matchId: String,
         authUser: AuthenticatedUser,
-    ): ResponseEntity<*> =
-        handler(matchServices.endPlay(UUID.fromString(matchId), authUser.user), HttpStatus.OK) {
-                error ->
-            error.toHttp()
-        }
-
-    @GetMapping(Uris.Match.GET_HAND)
-    fun getPlayerHand(
-        @PathVariable matchId: String,
-        authUser: AuthenticatedUser,
-    ): ResponseEntity<*> =
-        handler(matchServices.getPlayerHand(UUID.fromString(matchId), authUser.user), HttpStatus.OK) {
-                error ->
-            error.toHttp()
-        }
-
-    @GetMapping(Uris.Match.GET_HANDS)
-    fun getPlayersHands(
-        @PathVariable matchId: String,
-        authUser: AuthenticatedUser,
     ): ResponseEntity<*> {
-        TODO()
+        val result = matchServices.endPlay(UUID.fromString(matchId), authUser.user)
+
+        val handResult = when(result) {
+            is Success -> {
+                val hand = result.value
+                success(HandResultOutput(hand.dice.map { it.face.name }, EvaluatedHand.convert(hand).rank.toString()))
+            }
+            is Failure -> failure(result.value)
+        }
+
+        return handler(handResult, HttpStatus.OK) { error -> error.toHttp() }
     }
 
     @PostMapping(Uris.Match.COMPLETE_ROUND)
     fun completeRound(
         @PathVariable matchId: String,
-    ): ResponseEntity<*> =
-        handler(matchServices.completeRound(UUID.fromString(matchId)), HttpStatus.OK) {
-                error ->
-            error.toHttp()
+    ): ResponseEntity<*> {
+        val result = matchServices.completeRound(UUID.fromString(matchId))
+
+        val messageResult = when(result) {
+            is Success -> success(InfoOutput(result.value))
+            is Failure -> failure(result.value)
         }
+
+        return handler(messageResult, HttpStatus.OK) { error -> error.toHttp() }
+    }
 
     @PostMapping(Uris.Match.BEGIN_ROUND)
     fun startRound(
@@ -95,4 +114,25 @@ class MatchController(
                 error ->
             error.toHttp()
         }
+
+
+    @GetMapping(Uris.Match.HAND)
+    fun getPlayerHand(
+        @PathVariable matchId: String,
+        authUser: AuthenticatedUser,
+    ): ResponseEntity<*> =
+        handler(matchServices.getPlayerHand(UUID.fromString(matchId), authUser.user), HttpStatus.OK) {
+                error ->
+            error.toHttp()
+        }
+
+    @GetMapping(Uris.Match.ROUND_INFO)
+    fun getRoundPlayersInfo(
+        @PathVariable matchId: String
+    ) : ResponseEntity<*> =
+        handler(matchServices.getRoundPlayersInfo(UUID.fromString(matchId)), HttpStatus.OK) {
+                error -> error.toHttp()
+        }
+
+
 }

@@ -52,6 +52,12 @@ fun Transaction.finishMatch(
     this.lobbiesRepository.updateLobbyState(match.lobbyId, Lobby.LobbyState.Full)
 }
 
+fun Transaction.usernameOfPlayerId(playerId: Int) : String {
+    val player = playersRepository.findById(playerId)!!
+    return usersRepository.findById(player.userId)!!.username
+}
+
+
 fun validateMatchAndPlayer(
     matchId: UUID,
     user: User,
@@ -68,7 +74,7 @@ fun validateMatchAndPlayer(
 
     val hasActiveRound =
         match.currentRound != null &&
-            ts.roundsRepository.isRoundInProgress(matchId, match.currentRound!!)
+                ts.roundsRepository.isRoundInProgress(matchId, match.currentRound!!)
 
     val err =
         when {
@@ -83,7 +89,11 @@ fun validateMatchAndPlayer(
     return success(match to player)
 }
 
-fun List<Int>.isNotValid(): Boolean = !(all { it in 1..5 } && size == distinct().size && size <= 5)
+fun List<Int>.isNotValid(): Boolean {
+    if (this.any { it !in 1..5 }) return true
+    if (this.size != this.toSet().size) return true
+    return false
+}
 
 fun findRoundWinners(hands: List<PlayerHand>): List<Int> {
     val evaluated = hands.associate { it.playerId to EvaluatedHand.convert(it.hand) }

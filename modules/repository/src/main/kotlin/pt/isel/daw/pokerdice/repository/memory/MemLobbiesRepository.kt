@@ -3,6 +3,8 @@ package pt.isel.daw.pokerdice.repository.memory
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.Lobby
+import pt.isel.daw.pokerdice.domain.game.LobbyPlayersInfo
+import pt.isel.daw.pokerdice.domain.game.Player
 import pt.isel.daw.pokerdice.domain.general.Description
 import pt.isel.daw.pokerdice.domain.general.Name
 import pt.isel.daw.pokerdice.domain.users.User
@@ -14,6 +16,7 @@ import java.util.UUID
 open class MemLobbiesRepository(
     private val lobbies: MutableList<Lobby>,
     private val users: MutableList<User>,
+    private val players: MutableList<Player>
 ) : LobbiesRepository {
     override fun createLobby(
         name: String,
@@ -78,12 +81,7 @@ open class MemLobbiesRepository(
 
     override fun isLobbyNameTaken(name: String): Boolean = lobbies.any { it.name == Name(name) }
 
-    override fun findLobbyByUUID(lobbyId: UUID): Lobby? =
-        lobbies.find { it.id == lobbyId }?.let { lobby ->
-            users.find { it.id == lobby.host.id }?.let { hostUser ->
-                lobby.copy(host = hostUser)
-            }
-        }
+    override fun findLobbyByUUID(lobbyId: UUID): Lobby? = lobbies.find { it.id == lobbyId }
 
     override fun findAll(): List<Lobby> =
         lobbies
@@ -93,6 +91,18 @@ open class MemLobbiesRepository(
                 }
             }
             .sortedByDescending { it.createdAt }
+
+
+    override fun getLobbyInfo(lobbyId: UUID): LobbyPlayersInfo? {
+        val lobby = lobbies.find { it.id == lobbyId } ?: return null
+        val playersInLobby = players.filter { it.lobbyId == lobbyId && it.state !is Player.PlayerState.PlayerOffline }
+        val playerInfos = playersInLobby.map { player ->
+            val user = users.find { it.id == player.userId }!!
+            LobbyPlayersInfo.PlayerInfo(username = user.username, playerId = player.id)
+        }
+
+        return LobbyPlayersInfo(lobby.name.value, lobby.state.toDbValue(), playerInfos)
+    }
 
     override fun clear() {
         lobbies.clear()

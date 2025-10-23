@@ -11,7 +11,7 @@ Content-Type: application/json
 
 ### Get token Chico
 
-POST http://localhost:8180/api/users/token
+POST http://localhost:8080/api/users/token
 Content-Type: application/json
 
 {
@@ -20,7 +20,7 @@ Content-Type: application/json
 }
 
 ### Create another user
-POST http://localhost:8180/api/users
+POST http://localhost:8080/api/users
 Content-Type: application/json
 
 {
@@ -30,7 +30,7 @@ Content-Type: application/json
 
 ### Get token Martim
 
-POST http://localhost:8180/api/users/token
+POST http://localhost:8080/api/users/token
 Content-Type: application/json
 
 {

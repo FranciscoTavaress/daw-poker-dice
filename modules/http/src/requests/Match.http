@@ -1,44 +1,43 @@
-@authToken = hh-WKnRTbL0A_zfmUAdw7dpB_xgqcuWYhTtF1aeOowM=
-@authToken2 = c-otHQp4uHwRCdeGy7Q1b6Y74uG9h4egUHBgJiG4FN4=
-@LobbyToken = dd2e9c55-45c8-430b-bc65-40d7ee06e0c9
-@MatchToken = 2094cf86-9f69-4c1a-9970-d335351383f2
+@authToken = IqjzIfUmIPdsf_kFS80pX49EnW6EhhCQrV6HtkARz58=
+@authToken2 = Lh3IwxRUDXI70a5y6c1jOHCYYZR0jdW_Lqos7FYAkcU=
+@LobbyToken = c9fd08e7-256b-495a-a384-3a8d8d5aa0e4
+@MatchToken = 8265b9d8-77c4-4528-8e84-32dc6621eb7d
 
 ### Start a new Match by host
-POST http://localhost:8180/api/match/lobby/{{LobbyToken}}
+POST http://localhost:8080/api/match/lobby/{{LobbyToken}}
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 
 ### Play
-POST http://localhost:8180/api/match/{{MatchToken}}/play
+POST http://localhost:8080/api/match/play/{{MatchToken}}
 Content-Type: application/json
 Authorization: Bearer {{authToken2}}
 
 
 ### Play Again
-POST http://localhost:8180/api/match/{{MatchToken}}/play/again
+POST http://localhost:8080/api/match/play/again/{{MatchToken}}
 Content-Type: application/json
-Authorization: Bearer {{authToken}}
+Authorization: Bearer {{authToken2}}
 
 {
-  "holdDices": [2,4]
+  "holdDices": []
 }
 
 ### Hold Dice
-POST http://localhost:8180/api/match/{{MatchToken}}/hold
+POST http://localhost:8080/api/match/hold/{{MatchToken}}
 Content-Type: application/json
 Authorization: Bearer {{authToken2}}
 
 
 ### Begin Round
-POST http://localhost:8180/api/match/{{MatchToken}}/round/begin
+POST http://localhost:8080/api/match/round/begin/{{MatchToken}}
 Content-Type: application/json
 
 ### Complete Round
-POST http://localhost:8180/api/match/{{MatchToken}}/round/complete
+POST http://localhost:8080/api/match/round/complete/{{MatchToken}}
 Content-Type: application/json
 
 ### Get Match Status
-POST http://localhost:8080/api/lobbies
+GET http://localhost:8080/api/match/info/{{MatchToken}}
 Content-Type: application/json
-Authorization: Bearer

@@ -1,9 +1,9 @@
-@authToken = hh-WKnRTbL0A_zfmUAdw7dpB_xgqcuWYhTtF1aeOowM=
-@authToken2 = c-otHQp4uHwRCdeGy7Q1b6Y74uG9h4egUHBgJiG4FN4=
-@LobbyToken = dd2e9c55-45c8-430b-bc65-40d7ee06e0c9
+@authToken = IqjzIfUmIPdsf_kFS80pX49EnW6EhhCQrV6HtkARz58=
+@authToken2 = Lh3IwxRUDXI70a5y6c1jOHCYYZR0jdW_Lqos7FYAkcU=
+@LobbyToken = c9fd08e7-256b-495a-a384-3a8d8d5aa0e4
 
 ### Create Lobbie
-POST http://localhost:8180/api/lobbies
+POST http://localhost:8080/api/lobbies
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
@@ -12,18 +12,23 @@ Authorization: Bearer {{authToken}}
   "description": "Master Of Puppets",
   "expectedPlayers": 2,
   "rounds": 5,
-  "initialBalance": 50,
-  "ante": 10
+  "initialBalance": 10,
+  "ante": 9
 }
 
 ### Join Lobbie
-POST http://localhost:8180/api/lobbies/join/{{LobbyToken}}
+POST http://localhost:8080/api/lobbies/join/{{LobbyToken}}
 Content-Type: application/json
 Authorization: Bearer {{authToken2}}
 
 ### Get all Lobbies
 GET http://localhost:8180/api/lobbies
 Content-Type: application/json
+
+### Get Lobby Info
+GET http://localhost:8080/api/lobbies/info/{{LobbyToken}}
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
 
 ### Leave Lobby
 POST http://localhost:8080/api/lobbies

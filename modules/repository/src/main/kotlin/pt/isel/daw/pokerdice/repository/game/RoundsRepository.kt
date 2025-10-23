@@ -1,6 +1,7 @@
 package pt.isel.daw.pokerdice.repository.game
 
 import pt.isel.daw.pokerdice.domain.game.Round
+import pt.isel.daw.pokerdice.domain.game.RoundPlayersInfo
 import java.util.UUID
 
 interface RoundsRepository {
@@ -31,6 +32,8 @@ interface RoundsRepository {
         roundId: Int,
         winnerId: Int,
     )
+
+    fun getRoundInfo(matchId: UUID, lobbyId: UUID, roundIndex: Int) : RoundPlayersInfo
 
     fun clear()
 }

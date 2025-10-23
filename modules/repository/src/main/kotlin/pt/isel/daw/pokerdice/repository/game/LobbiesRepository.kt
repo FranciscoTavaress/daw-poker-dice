@@ -1,6 +1,7 @@
 package pt.isel.daw.pokerdice.repository.game
 
 import pt.isel.daw.pokerdice.domain.game.Lobby
+import pt.isel.daw.pokerdice.domain.game.LobbyPlayersInfo
 import pt.isel.daw.pokerdice.domain.users.User
 import java.util.UUID
 
@@ -27,6 +28,8 @@ interface LobbiesRepository {
     fun findLobbyByUUID(lobbyId: UUID): Lobby?
 
     fun findAll(): List<Lobby>
+
+    fun getLobbyInfo(lobbyId: UUID) : LobbyPlayersInfo?
 
     fun clear()
 }

@@ -34,6 +34,7 @@ object Uris {
         const val JOIN = "$PREFIX/lobbies/join/{lobbyId}"
         const val LEAVE = "$PREFIX/lobbies/leave/{lobbyId}"
         const val LIST = "$PREFIX/lobbies"
+        const val LOBBY_INFO = "$PREFIX/lobbies/info/{lobbyId}"
         const val GET_BY_ID = "$PREFIX/lobbies/{lobbyId}"
         const val DELETE = "$PREFIX/lobbies/{lobbyId}"
         const val START = "$PREFIX/lobbies/start/{lobbyId}"
@@ -52,13 +53,13 @@ object Uris {
 
     object Match {
         const val CREATE = "$PREFIX/match/lobby/{lobbyId}"
-        const val PLAY = "$PREFIX/match/{matchId}/play"
-        const val PLAY_AGAIN = "$PREFIX/match/{matchId}/play/again"
-        const val HOLD_DICES = "$PREFIX/match/{matchId}/hold"
-        const val GET_HAND = "$PREFIX/match/{matchId}/hand"
-        const val GET_HANDS = "$PREFIX/match/{matchId}/hands"
-        const val COMPLETE_ROUND = "$PREFIX/match/{matchId}/round/complete"
-        const val BEGIN_ROUND = "$PREFIX/match/{matchId}/round/begin"
+        const val PLAY = "$PREFIX/match/play/{matchId}"
+        const val PLAY_AGAIN = "$PREFIX/match/play/again/{matchId}"
+        const val HOLD_DICES = "$PREFIX/match/hold/{matchId}"
+        const val HAND = "$PREFIX/match/hand/{matchId}"
+        const val ROUND_INFO = "$PREFIX/match/info/{matchId}"
+        const val COMPLETE_ROUND = "$PREFIX/match/round/complete/{matchId}"
+        const val BEGIN_ROUND = "$PREFIX/match/round/begin/{matchId}"
     }
 
     object Status {

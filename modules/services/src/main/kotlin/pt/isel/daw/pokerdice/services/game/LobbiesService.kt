@@ -2,6 +2,7 @@ package pt.isel.daw.pokerdice.services.game
 
 import org.springframework.stereotype.Service
 import pt.isel.daw.pokerdice.domain.game.Lobby
+import pt.isel.daw.pokerdice.domain.game.LobbyPlayersInfo
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
 import pt.isel.daw.pokerdice.services.errors.LobbyError
@@ -13,6 +14,7 @@ import java.util.UUID
 typealias LobbyCreationResult = Either<LobbyError, UUID>
 typealias LobbyJoinResult = Either<LobbyError, UUID>
 typealias LobbyLeaveResult = Either<LobbyError, UUID>
+typealias LobbyInfoResult = Either<LobbyError, LobbyPlayersInfo>
 
 @Service
 open class LobbiesService(
@@ -137,6 +139,18 @@ open class LobbiesService(
 
             return@run success(lobbyId)
         }
+    }
+
+
+    fun getLobbyInfo(
+        lobbyId: UUID
+    ) : LobbyInfoResult = transactionManager.run { ts ->
+        val lobbyRepo = ts.lobbiesRepository
+
+        val lobbyInfo = lobbyRepo.getLobbyInfo(lobbyId)
+            ?: return@run failure(LobbyError.LobbyNotFound)
+
+        success(lobbyInfo)
     }
 
     fun getAll(): List<Lobby> {

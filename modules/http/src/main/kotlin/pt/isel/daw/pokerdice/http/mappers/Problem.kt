@@ -5,7 +5,7 @@ import org.springframework.http.ResponseEntity
 typealias StatusCode = Int
 
 class Problem(type: String) {
-    val type = "https://github.com/isel-leic-daw/s2223i-51d-51n-public/tree/main/code/tic-tac-tow-service/docs/problems/$type"
+    val type = "https://github.com/isel-leic-daw/s2526i-52d-public/tree/main/code/poker-dice-service/docs/problems/$type"
 
     companion object {
         const val MEDIA_TYPE = "application/problem+json"
