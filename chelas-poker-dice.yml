@@ -1,0 +1,398 @@
+openapi: 3.0.3
+info:
+  title: PokerDice API
+  version: 1.0.0
+  description: >
+    API REST para o jogo **PokerDice**, desenvolvida em Kotlin com Spring Boot.  
+    Permite gestão de utilizadores, lobbies e partidas (matches).
+
+servers:
+  - url: http://localhost:8080
+    description: Servidor local de desenvolvimento
+
+tags:
+  - name: Users
+    description: Gestão de utilizadores e autenticação
+  - name: Lobbies
+    description: Criação e gestão de lobbies
+  - name: Matches
+    description: Gestão e jogabilidade das partidas (matches)
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/users:
+    post:
+      tags: [Users]
+      summary: Criação de um novo utilizador
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreateInputModel'
+      responses:
+        '201':
+          description: Utilizador criado com sucesso
+          headers:
+            Location:
+              description: URL do novo utilizador criado
+              schema:
+                type: string
+        '400':
+          description: Username já existe ou password insegura
+
+  /api/users/token:
+    post:
+      tags: [Users]
+      summary: Criação de token de autenticação
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreateTokenInputModel'
+      responses:
+        '200':
+          description: Token criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserTokenCreateOutputModel'
+        '400':
+          description: Username ou password inválidos
+
+  /api/logout:
+    post:
+      tags: [Users]
+      summary: Termina a sessão do utilizador atual
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Logout efetuado com sucesso
+
+  /api/me:
+    get:
+      tags: [Users]
+      summary: Devolve informações básicas do utilizador autenticado
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Detalhes do utilizador
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserHomeOutputModel'
+
+  /api/all/users:
+    get:
+      tags: [Users]
+      summary: Lista todos os utilizadores
+      security: []
+      responses:
+        '200':
+          description: Lista de utilizadores existentes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserHomeOutputModel'
+
+  /api/lobbies:
+    get:
+      tags: [Lobbies]
+      summary: Lista todos os lobbies disponíveis
+      security: []
+      responses:
+        '200':
+          description: Lista de lobbies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LobbyOutputModel'
+    post:
+      tags: [Lobbies]
+      summary: Cria um novo lobby
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LobbyInputModel'
+      responses:
+        '201':
+          description: Lobby criado com sucesso
+        '400':
+          description: Dados inválidos ou utilizador já pertence a outro lobby
+
+  /api/lobbies/join/{lobbyId}:
+    post:
+      tags: [Lobbies]
+      summary: Junta o utilizador autenticado a um lobby existente
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: lobbyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Utilizador juntou-se ao lobby
+        '404':
+          description: Lobby não encontrado
+
+  /api/lobbies/leave/{lobbyId}:
+    put:
+      tags: [Lobbies]
+      summary: Sai de um lobby
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: lobbyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Saída do lobby efetuada com sucesso
+        '404':
+          description: Lobby não encontrado
+
+  /api/match/lobby/{lobbyId}:
+    post:
+      tags: [Matches]
+      summary: Cria uma partida (match) a partir de um lobby
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: lobbyId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: Match criada com sucesso
+        '400':
+          description: Erro ao criar match
+
+  /api/match/{matchId}/play:
+    post:
+      tags: [Matches]
+      summary: Efetua o lançamento inicial dos dados
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Jogada registada
+
+  /api/match/{matchId}/play/again:
+    post:
+      tags: [Matches]
+      summary: Efetua novo lançamento mantendo dados específicos
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReRollInputModel'
+      responses:
+        '200':
+          description: Novo lançamento realizado
+
+  /api/match/{matchId}/hold:
+    post:
+      tags: [Matches]
+      summary: Termina o turno do jogador atual
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Dados mantidos com sucesso
+
+  /api/match/{matchId}/hand:
+    get:
+      tags: [Matches]
+      summary: Obtém a mão atual do jogador autenticado
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Mão do jogador retornada
+
+  /api/match/{matchId}/round/complete:
+    post:
+      tags: [Matches]
+      summary: Marca a ronda atual como concluída
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Ronda concluída
+
+  /api/match/{matchId}/round/begin:
+    post:
+      tags: [Matches]
+      summary: Inicia uma nova ronda
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Nova ronda iniciada
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    UserCreateInputModel:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          example: "player1"
+        password:
+          type: string
+          format: password
+          example: "securePass123"
+    UserCreateTokenInputModel:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          example: "player1"
+        password:
+          type: string
+          format: password
+          example: "securePass123"
+    UserTokenCreateOutputModel:
+      type: object
+      properties:
+        token:
+          type: string
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+    UserHomeOutputModel:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        username:
+          type: string
+          example: "player1"
+    LobbyInputModel:
+      type: object
+      required: [name, description, expectedPlayers, rounds, initialBalance, ante]
+      properties:
+        name:
+          type: string
+          example: "Poker Night"
+        description:
+          type: string
+          example: "Lobby para 4 jogadores"
+        expectedPlayers:
+          type: integer
+          example: 4
+        rounds:
+          type: integer
+          example: 3
+        initialBalance:
+          type: integer
+          example: 1000
+        ante:
+          type: integer
+          example: 10
+    LobbyOutputModel:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        hostName:
+          type: string
+        state:
+          type: string
+        matchSetup:
+          type: object
+          properties:
+            maxRounds:
+              type: integer
+            maxPlayers:
+              type: integer
+            ante:
+              type: integer
+            initialBalance:
+              type: integer
+    ReRollInputModel:
+      type: object
+      properties:
+        holdDices:
+          type: array
+          items:
+            type: integer
+          example: [1, 3, 5]

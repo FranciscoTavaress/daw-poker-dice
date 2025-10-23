@@ -7,6 +7,5 @@ subprojects {
 tasks.register<Exec>("composeDown") {
     commandLine("docker", "compose", "down")
 }
-
 extra["composeFileDir"] = layout.projectDirectory
 println("composeFileDir - ${layout.projectDirectory}")
