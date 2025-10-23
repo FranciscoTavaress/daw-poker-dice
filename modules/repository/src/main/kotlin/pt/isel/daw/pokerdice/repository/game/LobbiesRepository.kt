@@ -27,4 +27,6 @@ interface LobbiesRepository {
     fun findLobbyByUUID(lobbyId: UUID): Lobby?
 
     fun findAll(): List<Lobby>
+
+    fun clear()
 }

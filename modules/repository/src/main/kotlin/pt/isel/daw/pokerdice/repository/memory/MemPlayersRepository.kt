@@ -263,4 +263,10 @@ open class MemPlayersRepository(
             }
         }
     }
+
+    override fun clear() {
+        players.clear()
+        matchPlayers.clear()
+    }
+
 }

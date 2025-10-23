@@ -97,4 +97,9 @@ open class MemUsersRepository(
             0
         }
     }
+
+    override fun clear() {
+        users.clear()
+    }
+
 }

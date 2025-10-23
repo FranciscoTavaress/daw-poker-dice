@@ -116,4 +116,7 @@ open class MemMatchRepository(
             it.lobbyId == lobbyId &&
                 it.status == Match.MatchStatus.Started
         }
+
+    override fun clear() {}
+
 }

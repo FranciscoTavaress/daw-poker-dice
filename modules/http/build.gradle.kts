@@ -9,8 +9,9 @@ version = "1.0-SNAPSHOT"
 dependencies {
 
     // Module dependencies
-    implementation(project(":domain"))
+    api(project(":domain"))
     implementation(project(":services"))
+    implementation(project(":repository"))
 
     // To use Spring MVC and the Servlet API
     implementation("org.springframework:spring-webmvc:6.2.10")
@@ -21,6 +22,14 @@ dependencies {
 
     // To use Kotlin specific date and time functions
     implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.4.1")
+
+
+    testImplementation(kotlin("test"))
+    testImplementation(platform("org.junit:junit-bom:5.12.0"))
+    testImplementation("org.springframework:spring-test:6.2.11")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("jakarta.servlet:jakarta.servlet-api:6.0.0")
 }
 
 tasks.test {

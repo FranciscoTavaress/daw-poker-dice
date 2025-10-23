@@ -113,4 +113,8 @@ open class MemRoundsRepository(
             }
         }
     }
+
+    override fun clear() {
+        rounds.clear()
+    }
 }

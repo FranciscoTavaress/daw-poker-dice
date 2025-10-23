@@ -66,4 +66,6 @@ interface PlayersRepository {
     )
 
     fun resetPlayerStates(lobbyId: UUID)
+
+    fun clear()
 }

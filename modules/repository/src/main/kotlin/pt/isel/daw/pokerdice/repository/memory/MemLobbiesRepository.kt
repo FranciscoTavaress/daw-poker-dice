@@ -93,4 +93,9 @@ open class MemLobbiesRepository(
                 }
             }
             .sortedByDescending { it.createdAt }
+
+    override fun clear() {
+        lobbies.clear()
+        users.clear()
+    }
 }

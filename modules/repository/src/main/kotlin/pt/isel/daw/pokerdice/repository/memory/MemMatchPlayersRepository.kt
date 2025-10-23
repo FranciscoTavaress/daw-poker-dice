@@ -82,4 +82,9 @@ open class MemMatchPlayersRepository(
         matchPlayers.addAll(playersToAdd)
         return playersToAdd.size
     }
+
+    override fun clear() {
+        matchPlayers.clear()
+        players.clear()
+    }
 }

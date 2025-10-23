@@ -35,4 +35,6 @@ interface PlayerHandsRepository {
     ): PlayerHand?
 
     fun getFinalHands(roundId: Int): List<PlayerHand>
+
+    fun clear()
 }

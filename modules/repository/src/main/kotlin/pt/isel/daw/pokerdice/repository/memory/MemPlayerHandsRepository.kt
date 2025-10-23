@@ -119,6 +119,10 @@ open class MemPlayerHandsRepository(
             .sortedBy { it.playerId }
     }
 
+    override fun clear() {
+        playersHand.clear()
+    }
+
     private fun getLastUnfinalizedHand(
         roundId: Int,
         playerId: Int,
@@ -131,4 +135,6 @@ open class MemPlayerHandsRepository(
             }
             .maxByOrNull { it.numTry }
     }
+
+
 }

@@ -33,4 +33,6 @@ interface MatchRepository {
     )
 
     fun findActiveByLobby(lobbyId: UUID): Match?
+
+    fun clear()
 }

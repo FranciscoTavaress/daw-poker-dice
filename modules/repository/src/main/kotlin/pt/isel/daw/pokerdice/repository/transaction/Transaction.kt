@@ -29,6 +29,5 @@ interface Transaction {
 
     val bootstrapRepository: BootstrapRepository
 
-    // other repository types
     fun rollback()
 }

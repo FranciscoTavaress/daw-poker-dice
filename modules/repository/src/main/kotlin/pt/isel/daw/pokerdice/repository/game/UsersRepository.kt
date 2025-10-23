@@ -33,4 +33,6 @@ interface UsersRepository {
     )
 
     fun removeTokenByValidationInfo(tokenValidationInfo: TokenValidationInfo): Int
+
+    fun clear()
 }

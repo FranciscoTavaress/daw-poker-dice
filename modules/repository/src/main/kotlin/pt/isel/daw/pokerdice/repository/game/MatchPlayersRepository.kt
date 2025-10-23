@@ -19,4 +19,6 @@ interface MatchPlayersRepository {
         lobbyId: UUID,
         hostId: Int,
     ): Int
+
+    fun clear()
 }
