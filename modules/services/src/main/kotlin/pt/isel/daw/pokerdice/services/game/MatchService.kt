@@ -156,11 +156,8 @@ class MatchService(
                 }
 
             val roundId = roundRepo.getIdByMatchAndIndex(matchId, match.currentRound!!)!!
-            val playerHand: PlayerHand? = playerHandRepo.getLastHand(roundId, player.id)
-
-            if (playerHand == null) {
-                return@run failure(MatchError.HasNotRolledYet)
-            }
+            val playerHand: PlayerHand = playerHandRepo.getLastHand(roundId, player.id)
+                ?: return@run failure(MatchError.HasNotRolledYet)
 
             playerHandRepo.finalizeCurrentHand(roundId, player.id)
             playerRepo.updatePlayerState(player.id, Player.GameState.AlreadyPlayed)

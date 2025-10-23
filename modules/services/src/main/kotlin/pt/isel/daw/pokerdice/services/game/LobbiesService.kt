@@ -56,15 +56,11 @@ open class LobbiesService(
                     initialBalance,
                     ante,
                 )
-
-            // criar player
-            val playerId =
                 playerRepo.createPlayer(
                     host.id,
                     lobbyId,
                     initialBalance,
                 )
-
             return@run success(lobbyId)
         }
     }

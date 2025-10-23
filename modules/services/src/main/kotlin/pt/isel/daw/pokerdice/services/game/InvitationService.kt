@@ -10,13 +10,13 @@ import java.time.Instant
 import java.util.UUID
 
 sealed class InvitationError {
-    object InvitationNotFound : InvitationError()
+    data object InvitationNotFound : InvitationError()
 
-    object InvitationUsed : InvitationError()
+    data object InvitationUsed : InvitationError()
 
-    object InvitationExpired : InvitationError()
+    data object InvitationExpired : InvitationError()
 
-    object CouldNotBeCreated : InvitationError()
+    data object CouldNotBeCreated : InvitationError()
 }
 typealias CreateInvitationResult = Either<InvitationError, String>
 typealias ValidateInvitationResult = Either<InvitationError, Invitation>
