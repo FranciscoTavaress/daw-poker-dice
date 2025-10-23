@@ -31,5 +31,6 @@ interface RoundsRepository {
         roundId: Int,
         winnerId: Int,
     )
+
     fun clear()
 }

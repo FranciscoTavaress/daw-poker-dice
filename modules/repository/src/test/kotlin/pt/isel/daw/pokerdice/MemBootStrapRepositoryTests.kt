@@ -1,5 +1,3 @@
 package pt.isel.daw.pokerdice
 
-class MemBootStrapRepositoryTests {
-
-}
+class MemBootStrapRepositoryTests

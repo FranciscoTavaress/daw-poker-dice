@@ -13,10 +13,8 @@ import pt.isel.daw.pokerdice.utils.Either
 import java.util.UUID
 import kotlin.test.*
 
-
 @SpringJUnitConfig(TestConfig::class)
 class LobbiesServiceTest {
-
     @Autowired
     private lateinit var trxManager: TransactionManager
 
@@ -57,64 +55,66 @@ class LobbiesServiceTest {
 
         lobbyCounter++
         lobbyName = "Lobby$lobbyCounter"
-        val uniqueName = "Lobby${lobbyName}"
+        val uniqueName = "Lobby$lobbyName"
 
-        val result = lobbiesService.createLobby(
-            name = uniqueName,
-            description = "Teste",
-            host = host,
-            expectedPlayers = 2,
-            rounds = 3,
-            initialBalance = 100,
-            ante = 10
-        )
+        val result =
+            lobbiesService.createLobby(
+                name = uniqueName,
+                description = "Teste",
+                host = host,
+                expectedPlayers = 2,
+                rounds = 3,
+                initialBalance = 100,
+                ante = 10,
+            )
         lobbyId = unwrapRight(result) as UUID
     }
-
-
 
     // ---------- CREATE LOBBY ----------
 
     @Test
     fun `createLobby should succeed for valid input`() {
-        val result = lobbiesService.createLobby(
-            name = "OutroLobby",
-            description = "Teste2",
-            host = guest,
-            expectedPlayers = 2,
-            rounds = 3,
-            initialBalance = 100,
-            ante = 10
-        )
+        val result =
+            lobbiesService.createLobby(
+                name = "OutroLobby",
+                description = "Teste2",
+                host = guest,
+                expectedPlayers = 2,
+                rounds = 3,
+                initialBalance = 100,
+                ante = 10,
+            )
         assertIs<Either.Right<*>>(result)
     }
 
     @Test
     fun `createLobby should fail if user is already in a lobby`() {
-        val result = lobbiesService.createLobby(
-            name = "Duplicado",
-            description = "Erro esperado",
-            host = host,
-            expectedPlayers = 2,
-            rounds = 3,
-            initialBalance = 100,
-            ante = 10
-        )
+        val result =
+            lobbiesService.createLobby(
+                name = "Duplicado",
+                description = "Erro esperado",
+                host = host,
+                expectedPlayers = 2,
+                rounds = 3,
+                initialBalance = 100,
+                ante = 10,
+            )
         assertIs<Either.Left<*>>(result)
         assertEquals(LobbyError.UserAlreadyInLobby, result.value)
     }
 
     @Test
     fun `createLobby should fail if expectedPlayers is invalid`() {
-        val result = lobbiesService.createLobby(
-            name = "MinPlayersErro",
-            description = "Erro",
-            host = guest,
-            expectedPlayers = 1,
-            rounds = 3,
-            initialBalance = 100,
-            ante = 10
-        )
+        val result =
+            lobbiesService.createLobby(
+                name = "MinPlayersErro",
+                description = "Erro",
+                host = guest,
+                expectedPlayers = 1,
+                rounds = 3,
+                initialBalance = 100,
+                ante = 10,
+            )
         assertIs<Either.Left<*>>(result)
         assertEquals(LobbyError.InvalidExpectedPlayers, result.value)
     }
@@ -137,7 +137,7 @@ class LobbiesServiceTest {
             2,
             3,
             100,
-            10
+            10,
         )
         val result = lobbiesService.join(lobbyId, guest)
         assertIs<Either.Left<*>>(result)
@@ -193,6 +193,4 @@ class LobbiesServiceTest {
         assertTrue(all.isNotEmpty())
         assertTrue(all.any { it.id == lobbyId }) // ✅ mais robusto
     }
-
-
 }

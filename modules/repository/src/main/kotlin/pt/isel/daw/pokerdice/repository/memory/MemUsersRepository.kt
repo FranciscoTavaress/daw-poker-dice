@@ -101,5 +101,4 @@ open class MemUsersRepository(
     override fun clear() {
         users.clear()
     }
-
 }

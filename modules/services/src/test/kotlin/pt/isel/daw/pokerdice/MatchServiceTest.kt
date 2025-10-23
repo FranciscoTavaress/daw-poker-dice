@@ -16,7 +16,6 @@ import kotlin.test.*
 
 @SpringJUnitConfig(TestConfig::class)
 class MatchServiceTest {
-
     @Autowired
     private lateinit var matchService: MatchService
 
@@ -46,15 +45,16 @@ class MatchServiceTest {
             userHost = User(id1, "Host", passInfo1)
             userGuest = User(id2, "Guest", passInfo2)
 
-            lobbyId = lobbyRepo.createLobby(
-                name = "TestLobby",
-                description = "Lobby para testes",
-                host = userHost,
-                expectedPlayers = 2,
-                rounds = 5,
-                initialBalance = 100,
-                ante = 10
-            )
+            lobbyId =
+                lobbyRepo.createLobby(
+                    name = "TestLobby",
+                    description = "Lobby para testes",
+                    host = userHost,
+                    expectedPlayers = 2,
+                    rounds = 5,
+                    initialBalance = 100,
+                    ante = 10,
+                )
 
             playersRepo.createPlayer(userHost.id, lobbyId, balance = 100)
             playersRepo.createPlayer(userGuest.id, lobbyId, balance = 100)
@@ -119,7 +119,6 @@ class MatchServiceTest {
         assertIs<Either.Left<*>>(result)
         assertEquals(MatchError.NoActiveRound, result.value)
     }
-
 
     @Test
     fun `completeRound should fail if no active round`() {

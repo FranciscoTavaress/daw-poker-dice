@@ -1,6 +1,5 @@
 package pt.isel.daw.pokerdice.services.game
 
-import jakarta.inject.Named
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import org.springframework.stereotype.Service

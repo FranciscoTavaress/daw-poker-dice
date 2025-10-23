@@ -23,7 +23,6 @@ dependencies {
     // To use Kotlin specific date and time functions
     implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.4.1")
 
-
     testImplementation(kotlin("test"))
     testImplementation(platform("org.junit:junit-bom:5.12.0"))
     testImplementation("org.springframework:spring-test:6.2.11")

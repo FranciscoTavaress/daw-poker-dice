@@ -12,13 +12,11 @@ import kotlin.test.*
 
 @SpringJUnitConfig(TestConfig::class)
 class UsersServiceTest {
-
     @Autowired
     private lateinit var service: UsersService
 
     @Autowired
     private lateinit var passwordEncoder: PasswordEncoder
-
 
     @Test
     fun `createUser stores user and encodes password`() {
@@ -35,7 +33,6 @@ class UsersServiceTest {
         }
     }
 
-
     @Test
     fun `createToken returns token for valid credentials`() {
         service.createUser("Xico", "russos123")
@@ -43,12 +40,10 @@ class UsersServiceTest {
         if (result is Either.Right) {
             val tokenInfo = result.value
             assertTrue(tokenInfo.tokenValue.isNotEmpty())
-
         } else {
             throw AssertionError("Expected success but got failure: $result")
         }
     }
-
 
     @Test
     fun `getUserByToken returns user for valid token`() {
@@ -67,7 +62,6 @@ class UsersServiceTest {
             throw AssertionError("Expected success but got failure: $user")
         }
     }
-
 
     @Test
     fun `revokeToken removes token`() {

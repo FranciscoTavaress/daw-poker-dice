@@ -18,11 +18,9 @@ import pt.isel.daw.pokerdice.services.game.UsersService
 import pt.isel.daw.pokerdice.utils.Either
 import kotlin.test.*
 
-
 @ActiveProfiles("in-memory")
 @SpringJUnitConfig(TestConfig::class)
 class UsersControllerTests {
-
     @Autowired
     private lateinit var playersRepository: PlayersRepository
 
@@ -75,7 +73,10 @@ class UsersControllerTests {
         }
     }
 
-    private fun createAuthenticatedUser(username: String, password: String = "password123"): AuthenticatedUser {
+    private fun createAuthenticatedUser(
+        username: String,
+        password: String = "password123",
+    ): AuthenticatedUser {
         val userRes = usersService.createUser(username, password)
         assertTrue(userRes is Either.Right<*>)
         val tokenRes = usersService.createToken(username, password)
@@ -89,10 +90,11 @@ class UsersControllerTests {
 
     @Test
     fun `create user returns 201 when successful`() {
-        val input = UserCreateInputModel(
-            username = "user_${System.currentTimeMillis()}",
-            password = "StrongPass123"
-        )
+        val input =
+            UserCreateInputModel(
+                username = "user_${System.currentTimeMillis()}",
+                password = "StrongPass123",
+            )
         val response = usersController.create(input)
 
         assertEquals(HttpStatus.CREATED, response.statusCode)

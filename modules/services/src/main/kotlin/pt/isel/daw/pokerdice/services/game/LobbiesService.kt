@@ -56,11 +56,11 @@ open class LobbiesService(
                     initialBalance,
                     ante,
                 )
-                playerRepo.createPlayer(
-                    host.id,
-                    lobbyId,
-                    initialBalance,
-                )
+            playerRepo.createPlayer(
+                host.id,
+                lobbyId,
+                initialBalance,
+            )
             return@run success(lobbyId)
         }
     }

@@ -135,6 +135,4 @@ open class MemPlayerHandsRepository(
             }
             .maxByOrNull { it.numTry }
     }
-
-
 }

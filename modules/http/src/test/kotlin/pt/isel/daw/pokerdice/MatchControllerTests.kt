@@ -1,25 +1,25 @@
-//package pt.isel.daw.pokerdice
+// package pt.isel.daw.pokerdice
 //
-//import org.junit.jupiter.api.BeforeEach
-//import org.junit.jupiter.api.Test
-//import org.springframework.beans.factory.annotation.Autowired
-//import org.springframework.http.HttpStatus
-//import org.springframework.test.context.ActiveProfiles
-//import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
-//import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
-//import pt.isel.daw.pokerdice.http.controllers.MatchController
-//import pt.isel.daw.pokerdice.http.model.play.ReRollInputModel
-//import pt.isel.daw.pokerdice.repository.game.*
-//import pt.isel.daw.pokerdice.repository.transaction.MemTransactionManager
-//import pt.isel.daw.pokerdice.services.game.LobbiesService
-//import pt.isel.daw.pokerdice.services.game.UsersService
-//import pt.isel.daw.pokerdice.utils.Either
-//import java.util.*
-//import kotlin.test.*
+// import org.junit.jupiter.api.BeforeEach
+// import org.junit.jupiter.api.Test
+// import org.springframework.beans.factory.annotation.Autowired
+// import org.springframework.http.HttpStatus
+// import org.springframework.test.context.ActiveProfiles
+// import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
+// import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
+// import pt.isel.daw.pokerdice.http.controllers.MatchController
+// import pt.isel.daw.pokerdice.http.model.play.ReRollInputModel
+// import pt.isel.daw.pokerdice.repository.game.*
+// import pt.isel.daw.pokerdice.repository.transaction.MemTransactionManager
+// import pt.isel.daw.pokerdice.services.game.LobbiesService
+// import pt.isel.daw.pokerdice.services.game.UsersService
+// import pt.isel.daw.pokerdice.utils.Either
+// import java.util.*
+// import kotlin.test.*
 //
-//@ActiveProfiles("in-memory")
-//@SpringJUnitConfig(TestConfig::class)
-//class MatchControllerTests {
+// @ActiveProfiles("in-memory")
+// @SpringJUnitConfig(TestConfig::class)
+// class MatchControllerTests {
 //
 //    @Autowired lateinit var playersRepository: PlayersRepository
 //    @Autowired lateinit var roundsRepository: RoundsRepository
@@ -190,4 +190,4 @@
 //            matchController.getPlayersHands(matchId, authUser)
 //        }
 //    }
-//}
+// }

@@ -1,5 +1,3 @@
 package pt.isel.daw.pokerdice
 
-class MemInvitationRepositoryTests {
-
-}
+class MemInvitationRepositoryTests

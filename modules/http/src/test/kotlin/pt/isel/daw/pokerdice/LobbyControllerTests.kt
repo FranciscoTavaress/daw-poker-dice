@@ -20,22 +20,31 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-
 @ActiveProfiles("in-memory")
 @SpringJUnitConfig(TestConfig::class)
 class LobbyControllerTests {
-
     @Autowired lateinit var playersRepository: PlayersRepository
+
     @Autowired lateinit var roundsRepository: RoundsRepository
+
     @Autowired lateinit var usersRepository: UsersRepository
+
     @Autowired lateinit var matchRepository: MatchRepository
+
     @Autowired lateinit var bootstrapRepository: BootstrapRepository
+
     @Autowired lateinit var matchPlayersRepository: MatchPlayersRepository
+
     @Autowired lateinit var playerHandsRepository: PlayerHandsRepository
+
     @Autowired lateinit var lobbiesRepository: LobbiesRepository
+
     @Autowired lateinit var invitationRepository: InvitationRepository
+
     @Autowired lateinit var lobbyController: LobbyController
+
     @Autowired lateinit var usersService: UsersService
+
     @Autowired lateinit var trxManager: MemTransactionManager
 
     @BeforeEach
@@ -54,7 +63,10 @@ class LobbyControllerTests {
         }
     }
 
-    private fun createAuthenticatedUser(username: String, password: String = "password123"): AuthenticatedUser {
+    private fun createAuthenticatedUser(
+        username: String,
+        password: String = "password123",
+    ): AuthenticatedUser {
         val userResult = usersService.createUser(username, password)
         assertTrue(userResult is Either.Right<*>, "User creation should succeed")
         (userResult as Either.Right<Int>).value
@@ -73,14 +85,15 @@ class LobbyControllerTests {
     @Test
     fun `createLobby returns created status on success`() {
         val authUser = createAuthenticatedUser("lobbycreator_${UUID.randomUUID()}")
-        val input = LobbyInputModel(
-            name = "Lobby${UUID.randomUUID().toString().take(4)}",
-            description = "Test Description",
-            expectedPlayers = 4,
-            rounds = 5,
-            initialBalance = 1000,
-            ante = 10
-        )
+        val input =
+            LobbyInputModel(
+                name = "Lobby${UUID.randomUUID().toString().take(4)}",
+                description = "Test Description",
+                expectedPlayers = 4,
+                rounds = 5,
+                initialBalance = 1000,
+                ante = 10,
+            )
 
         val response = lobbyController.createLobby(input, authUser)
         assertEquals(HttpStatus.CREATED, response.statusCode)
@@ -108,22 +121,24 @@ class LobbyControllerTests {
     fun `getAllLobbies returns ok status with list of lobbies`() {
         val authUser = createAuthenticatedUser("lobbycreator3_${UUID.randomUUID()}")
 
-        val lobby1Input = LobbyInputModel(
-            name = "LobbyA${UUID.randomUUID().toString().take(3)}",
-            description = "Description 1",
-            expectedPlayers = 4,
-            rounds = 5,
-            initialBalance = 1000,
-            ante = 10
-        )
-        val lobby2Input = LobbyInputModel(
-            name = "LobbyB${UUID.randomUUID().toString().take(3)}",
-            description = "Description 2",
-            expectedPlayers = 6,
-            rounds = 3,
-            initialBalance = 500,
-            ante = 5
-        )
+        val lobby1Input =
+            LobbyInputModel(
+                name = "LobbyA${UUID.randomUUID().toString().take(3)}",
+                description = "Description 1",
+                expectedPlayers = 4,
+                rounds = 5,
+                initialBalance = 1000,
+                ante = 10,
+            )
+        val lobby2Input =
+            LobbyInputModel(
+                name = "LobbyB${UUID.randomUUID().toString().take(3)}",
+                description = "Description 2",
+                expectedPlayers = 6,
+                rounds = 3,
+                initialBalance = 500,
+                ante = 5,
+            )
 
         lobbyController.createLobby(lobby1Input, authUser)
         lobbyController.createLobby(lobby2Input, authUser)
@@ -140,14 +155,15 @@ class LobbyControllerTests {
     @Test
     fun `createLobby returns error for invalid player count`() {
         val authUser = createAuthenticatedUser("user3_${UUID.randomUUID()}")
-        val input = LobbyInputModel(
-            name = "Invalid${UUID.randomUUID().toString().take(4)}",
-            description = "Test Description",
-            expectedPlayers = 1,
-            rounds = 5,
-            initialBalance = 1000,
-            ante = 10
-        )
+        val input =
+            LobbyInputModel(
+                name = "Invalid${UUID.randomUUID().toString().take(4)}",
+                description = "Test Description",
+                expectedPlayers = 1,
+                rounds = 5,
+                initialBalance = 1000,
+                ante = 10,
+            )
 
         val response = lobbyController.createLobby(input, authUser)
         assertEquals(HttpStatus.BAD_REQUEST, response.statusCode)
@@ -158,14 +174,15 @@ class LobbyControllerTests {
         val authUser1 = createAuthenticatedUser("user4_${UUID.randomUUID()}")
         val authUser2 = createAuthenticatedUser("user5_${UUID.randomUUID()}")
 
-        val baseInput = LobbyInputModel(
-            name = "Lobby${UUID.randomUUID().toString().take(4)}",
-            description = "Test Description",
-            expectedPlayers = 4,
-            rounds = 5,
-            initialBalance = 1000,
-            ante = 10
-        )
+        val baseInput =
+            LobbyInputModel(
+                name = "Lobby${UUID.randomUUID().toString().take(4)}",
+                description = "Test Description",
+                expectedPlayers = 4,
+                rounds = 5,
+                initialBalance = 1000,
+                ante = 10,
+            )
 
         val response1 = lobbyController.createLobby(baseInput.copy(name = "LobbyA${UUID.randomUUID().toString().take(4)}"), authUser1)
         val response2 = lobbyController.createLobby(baseInput.copy(name = "LobbyB${UUID.randomUUID().toString().take(4)}"), authUser2)
@@ -178,14 +195,15 @@ class LobbyControllerTests {
     fun `createLobby returns error for duplicate lobby name`() {
         val authUser = createAuthenticatedUser("user6_${UUID.randomUUID()}")
         val lobbyName = "Lobby${UUID.randomUUID().toString().take(4)}"
-        val input = LobbyInputModel(
-            name = lobbyName,
-            description = "Test Description",
-            expectedPlayers = 4,
-            rounds = 5,
-            initialBalance = 1000,
-            ante = 10
-        )
+        val input =
+            LobbyInputModel(
+                name = lobbyName,
+                description = "Test Description",
+                expectedPlayers = 4,
+                rounds = 5,
+                initialBalance = 1000,
+                ante = 10,
+            )
 
         val firstResponse = lobbyController.createLobby(input, authUser)
         assertEquals(HttpStatus.CREATED, firstResponse.statusCode)
