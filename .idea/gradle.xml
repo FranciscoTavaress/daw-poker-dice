@@ -13,6 +13,7 @@
             <option value="$PROJECT_DIR$/modules/host" />
             <option value="$PROJECT_DIR$/modules/http" />
             <option value="$PROJECT_DIR$/modules/repository" />
+            <option value="$PROJECT_DIR$/modules/repository-jdbi" />
             <option value="$PROJECT_DIR$/modules/services" />
           </set>
         </option>
