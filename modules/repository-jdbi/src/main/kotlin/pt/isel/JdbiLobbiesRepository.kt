@@ -1,11 +1,11 @@
 package pt.isel
 
-
 import org.jdbi.v3.core.Handle
 import org.jdbi.v3.core.kotlin.mapTo
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.Lobby
+import pt.isel.daw.pokerdice.domain.game.LobbyPlayersInfo
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.game.LobbiesRepository
 import java.util.UUID
@@ -89,6 +89,10 @@ class JdbiLobbiesRepository(
         )
             .mapTo<Lobby>()
             .list() as List<Lobby>
+
+    override fun getLobbyInfo(lobbyId: UUID): LobbyPlayersInfo? {
+        TODO("Not yet implemented")
+    }
 
     override fun isLobbyNameTaken(name: String): Boolean =
         handle.createQuery(

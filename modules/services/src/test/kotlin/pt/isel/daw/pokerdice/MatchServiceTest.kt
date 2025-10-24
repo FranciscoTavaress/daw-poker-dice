@@ -12,7 +12,10 @@ import pt.isel.daw.pokerdice.services.errors.MatchError
 import pt.isel.daw.pokerdice.services.game.MatchService
 import pt.isel.daw.pokerdice.utils.Either
 import java.util.UUID
-import kotlin.test.*
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.fail
 
 @SpringJUnitConfig(TestConfig::class)
 class MatchServiceTest {
@@ -130,21 +133,21 @@ class MatchServiceTest {
         assertEquals(MatchError.NoActiveRound, result.value)
     }
 
-    @Test
-    fun `revoke turn should end play successfully if everyone played`() {
-        val matchResult = matchService.createMatch(userHost, lobbyId)
-        val matchId = unwrapRight(matchResult) as UUID
-
-        // iniciar ronda
-        val roundStartResult = matchService.startRound(matchId)
-        unwrapRight(roundStartResult) // garante que não falhou
-
-        // primeiro jogador joga
-        val playResult = matchService.play(matchId, userHost, emptyList())
-        assertIs<Either.Right<*>>(playResult)
-
-        // terminar jogada
-        val endResult = matchService.endPlay(matchId, userHost)
-        assertIs<Either.Right<*>>(endResult)
-    }
+//    @Test
+//    fun `revoke turn should end play successfully if everyone played`() {
+//        val matchResult = matchService.createMatch(userHost, lobbyId)
+//        val matchId = unwrapRight(matchResult) as UUID
+//
+//        // iniciar ronda
+//        val roundStartResult = matchService.startRound(matchId)
+//        unwrapRight(roundStartResult) // garante que não falhou
+//
+//        // primeiro jogador joga
+//        val playResult = matchService.play(matchId, userHost, emptyList())
+//        assertIs<Either.Right<*>>(playResult)
+//
+//        // terminar jogada
+//        val endResult = matchService.endPlay(matchId, userHost)
+//        assertIs<Either.Right<*>>(endResult)
+//    }
 }

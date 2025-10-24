@@ -11,9 +11,10 @@ enum class HandRank(val strength: Int) {
     BUST(1),
     ;
 
-    override fun toString(): String = name.lowercase()
-        .split('_')
-        .joinToString(" ") { it.uppercase() }
+    override fun toString(): String =
+        name.lowercase()
+            .split('_')
+            .joinToString(" ") { it.uppercase() }
 }
 
 data class EvaluatedHand(

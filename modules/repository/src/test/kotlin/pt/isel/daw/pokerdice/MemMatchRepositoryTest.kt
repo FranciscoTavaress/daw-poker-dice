@@ -1,15 +1,16 @@
 package pt.isel.daw.pokerdice
 
-import pt.isel.daw.pokerdice.repository.memory.MemMatchRepository
-
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import pt.isel.daw.pokerdice.domain.game.Match
-import kotlin.test.*
-import java.util.*
+import pt.isel.daw.pokerdice.repository.memory.MemMatchRepository
+import java.util.UUID
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class MemMatchRepositoryTest {
-
     private lateinit var repo: MemMatchRepository
     private lateinit var matches: MutableList<Match>
     private lateinit var lobbyId: UUID

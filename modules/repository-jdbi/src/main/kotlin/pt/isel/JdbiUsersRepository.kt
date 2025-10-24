@@ -124,6 +124,10 @@ class JdbiUsersRepository(
             .execute()
     }
 
+    override fun findById(userId: Int): User? {
+        TODO("Not yet implemented")
+    }
+
     private data class UserAndTokenModel(
         val id: Int,
         val username: String,

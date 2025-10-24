@@ -33,7 +33,11 @@ interface RoundsRepository {
         winnerId: Int,
     )
 
-    fun getRoundInfo(matchId: UUID, lobbyId: UUID, roundIndex: Int) : RoundPlayersInfo
+    fun getRoundInfo(
+        matchId: UUID,
+        lobbyId: UUID,
+        roundIndex: Int,
+    ): RoundPlayersInfo
 
     fun clear()
 }

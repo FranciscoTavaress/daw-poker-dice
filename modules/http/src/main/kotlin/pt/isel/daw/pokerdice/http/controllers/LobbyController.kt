@@ -14,7 +14,6 @@ import pt.isel.daw.pokerdice.http.mappers.handler
 import pt.isel.daw.pokerdice.http.mappers.toHttp
 import pt.isel.daw.pokerdice.http.model.lobby.LobbyInputModel
 import pt.isel.daw.pokerdice.http.model.lobby.LobbyOutputModel
-import pt.isel.daw.pokerdice.http.pipeline.AuthenticationInterceptor
 import pt.isel.daw.pokerdice.services.game.LobbiesService
 import java.util.UUID
 
@@ -61,18 +60,15 @@ class LobbyController(
             error.toHttp()
         }
 
-
     @GetMapping(Uris.Lobby.LOBBY_INFO)
     fun getLobbyInformation(
         @PathVariable lobbyId: String,
-        authUser: AuthenticatedUser
-    ) : ResponseEntity<*> =
+        authUser: AuthenticatedUser,
+    ): ResponseEntity<*> =
         handler(lobbiesService.getLobbyInfo(UUID.fromString(lobbyId)), HttpStatus.OK) {
-                error -> error.toHttp()
+                error ->
+            error.toHttp()
         }
-
-
-
 
     @GetMapping(Uris.Lobby.LIST)
     fun getAllLobbies(): ResponseEntity<*> {

@@ -52,11 +52,10 @@ fun Transaction.finishMatch(
     this.lobbiesRepository.updateLobbyState(match.lobbyId, Lobby.LobbyState.Full)
 }
 
-fun Transaction.usernameOfPlayerId(playerId: Int) : String {
+fun Transaction.usernameOfPlayerId(playerId: Int): String {
     val player = playersRepository.findById(playerId)!!
     return usersRepository.findById(player.userId)!!.username
 }
-
 
 fun validateMatchAndPlayer(
     matchId: UUID,
@@ -74,7 +73,7 @@ fun validateMatchAndPlayer(
 
     val hasActiveRound =
         match.currentRound != null &&
-                ts.roundsRepository.isRoundInProgress(matchId, match.currentRound!!)
+            ts.roundsRepository.isRoundInProgress(matchId, match.currentRound!!)
 
     val err =
         when {

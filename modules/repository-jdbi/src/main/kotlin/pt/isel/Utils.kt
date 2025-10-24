@@ -4,10 +4,25 @@ import kotlinx.datetime.Instant
 import org.jdbi.v3.core.Jdbi
 import org.jdbi.v3.core.kotlin.KotlinPlugin
 import org.jdbi.v3.postgres.PostgresPlugin
-import pt.isel.daw.pokerdice.domain.game.*
+import pt.isel.daw.pokerdice.domain.game.ActivePlayerMatch
+import pt.isel.daw.pokerdice.domain.game.Lobby
+import pt.isel.daw.pokerdice.domain.game.Match
+import pt.isel.daw.pokerdice.domain.game.MatchPlayerTurn
+import pt.isel.daw.pokerdice.domain.game.Player
+import pt.isel.daw.pokerdice.domain.game.PlayerHand
+import pt.isel.daw.pokerdice.domain.game.Round
 import pt.isel.daw.pokerdice.domain.users.PasswordValidationInfo
 import pt.isel.daw.pokerdice.domain.users.TokenValidationInfo
-import pt.isel.mapper.*
+import pt.isel.mapper.ActivePlayerMatchMapper
+import pt.isel.mapper.InstantMapper
+import pt.isel.mapper.LobbyMapper
+import pt.isel.mapper.MatchMapper
+import pt.isel.mapper.MatchPlayerTurnMapper
+import pt.isel.mapper.PasswordValidationInfoMapper
+import pt.isel.mapper.PlayerHandMapper
+import pt.isel.mapper.PlayerMapper
+import pt.isel.mapper.RoundMapper
+import pt.isel.mapper.TokenValidationInfoMapper
 
 fun Jdbi.configureWithAppRequirements(): Jdbi {
     installPlugin(KotlinPlugin())

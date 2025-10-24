@@ -2,12 +2,17 @@ package pt.isel.daw.pokerdice
 
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import pt.isel.daw.pokerdice.domain.game.*
+import pt.isel.daw.pokerdice.domain.game.Dice
+import pt.isel.daw.pokerdice.domain.game.Face
+import pt.isel.daw.pokerdice.domain.game.Hand
+import pt.isel.daw.pokerdice.domain.game.PlayerHand
 import pt.isel.daw.pokerdice.repository.memory.MemPlayerHandsRepository
-import kotlin.test.*
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class MemPlayerHandsRepositoryTest {
-
     private lateinit var repo: MemPlayerHandsRepository
     private lateinit var hands: MutableList<PlayerHand>
 
@@ -114,7 +119,6 @@ class MemPlayerHandsRepositoryTest {
         repo.insertInitialRoll(1, 1, handOf(Face.JACK, Face.JACK, Face.JACK, Face.JACK, Face.JACK))
         repo.insertReroll(1, 1, 2, handOf(Face.KING, Face.KING, Face.KING, Face.KING, Face.KING))
         repo.finalizeCurrentHand(1, 1)
-
 
         repo.insertInitialRoll(1, 2, handOf(Face.NINE, Face.NINE, Face.NINE, Face.NINE, Face.NINE))
 

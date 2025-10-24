@@ -1,18 +1,19 @@
 package pt.isel.daw.pokerdice
 
-import pt.isel.daw.pokerdice.repository.memory.MemPlayersRepository
-
-
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import pt.isel.daw.pokerdice.domain.game.ActivePlayerMatch
 import pt.isel.daw.pokerdice.domain.game.MatchPlayers
 import pt.isel.daw.pokerdice.domain.game.Player
-import kotlin.test.*
-import java.util.*
+import pt.isel.daw.pokerdice.repository.memory.MemPlayersRepository
+import java.util.UUID
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class MemPlayersRepositoryTest {
-
     private lateinit var repo: MemPlayersRepository
     private lateinit var players: MutableList<Player>
     private lateinit var matchPlayers: MutableList<MatchPlayers>
@@ -179,4 +180,3 @@ class MemPlayersRepositoryTest {
         assertNotNull(repo.findByUserIdInMatch(1, matchId))
     }
 }
-

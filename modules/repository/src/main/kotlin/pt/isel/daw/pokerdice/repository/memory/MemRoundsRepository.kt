@@ -17,7 +17,7 @@ open class MemRoundsRepository(
     private val rounds: MutableList<Round>,
     private val players: MutableList<Player>,
     private val users: MutableList<User>,
-    private val playerHands: MutableList<PlayerHand>
+    private val playerHands: MutableList<PlayerHand>,
 ) : RoundsRepository {
     private var roundIdCounter = 0
 
@@ -125,7 +125,7 @@ open class MemRoundsRepository(
     override fun getRoundInfo(
         matchId: UUID,
         lobbyId: UUID,
-        roundIndex: Int
+        roundIndex: Int,
     ): RoundPlayersInfo {
         val round = rounds.find { it.matchId == matchId && it.roundIdx == roundIndex }!!
 
@@ -134,51 +134,52 @@ open class MemRoundsRepository(
 
         val visibleStates = setOf(Player.GameState.Turn, Player.GameState.AlreadyPlayed)
 
-        val playersInfo = matchPlayers.map { player ->
-            val user = users.find { it.id == player.userId }!!
+        val playersInfo =
+            matchPlayers.map { player ->
+                val user = users.find { it.id == player.userId }!!
 
-            val shouldHideHand = player.isExcluded || !showHands || player.gameState !in visibleStates
+                val shouldHideHand = player.isExcluded || !showHands || player.gameState !in visibleStates
 
-            if(shouldHideHand){
-                RoundPlayersInfo.PlayerHandInfo(
-                    username = user.username,
-                    hand = emptyList(),
-                    handRank = "",
-                    balance = player.balance,
-                    gameState = player.gameState.toDbValue()
-                )
-            } else {
-                val handEntry = playerHands
-                    .filter { it.roundId == round.id && it.playerId == player.id}
-                    .maxByOrNull { it.numTry }
-
-                // se for null, ainda nao jogou
-                if(handEntry == null) {
+                if (shouldHideHand) {
                     RoundPlayersInfo.PlayerHandInfo(
                         username = user.username,
                         hand = emptyList(),
                         handRank = "",
                         balance = player.balance,
-                        gameState = player.gameState.toDbValue()
+                        gameState = player.gameState.toDbValue(),
                     )
                 } else {
-                    val hand = handEntry.hand
-                    RoundPlayersInfo.PlayerHandInfo(
-                        username = user.username,
-                        hand = hand.dice.map { it.face.name },
-                        handRank = EvaluatedHand.convert(hand).rank.toString(),
-                        balance = player.balance,
-                        gameState = player.gameState.toDbValue()
-                    )
-                }
+                    val handEntry =
+                        playerHands
+                            .filter { it.roundId == round.id && it.playerId == player.id }
+                            .maxByOrNull { it.numTry }
 
+                    // se for null, ainda nao jogou
+                    if (handEntry == null) {
+                        RoundPlayersInfo.PlayerHandInfo(
+                            username = user.username,
+                            hand = emptyList(),
+                            handRank = "",
+                            balance = player.balance,
+                            gameState = player.gameState.toDbValue(),
+                        )
+                    } else {
+                        val hand = handEntry.hand
+                        RoundPlayersInfo.PlayerHandInfo(
+                            username = user.username,
+                            hand = hand.dice.map { it.face.name },
+                            handRank = EvaluatedHand.convert(hand).rank.toString(),
+                            balance = player.balance,
+                            gameState = player.gameState.toDbValue(),
+                        )
+                    }
+                }
             }
-        }
 
         return RoundPlayersInfo(
-            roundIdx =  round.roundIdx,
+            roundIdx = round.roundIdx,
             totalBet = round.totalBet,
-            players = playersInfo
+            players = playersInfo,
         )
     }
 

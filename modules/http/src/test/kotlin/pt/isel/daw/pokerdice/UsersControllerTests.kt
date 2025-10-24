@@ -12,11 +12,23 @@ import pt.isel.daw.pokerdice.http.model.user.UserCreateInputModel
 import pt.isel.daw.pokerdice.http.model.user.UserCreateTokenInputModel
 import pt.isel.daw.pokerdice.http.model.user.UserHomeOutputModel
 import pt.isel.daw.pokerdice.http.model.user.UserTokenCreateOutputModel
-import pt.isel.daw.pokerdice.repository.game.*
+import pt.isel.daw.pokerdice.repository.game.BootstrapRepository
+import pt.isel.daw.pokerdice.repository.game.InvitationRepository
+import pt.isel.daw.pokerdice.repository.game.LobbiesRepository
+import pt.isel.daw.pokerdice.repository.game.MatchPlayersRepository
+import pt.isel.daw.pokerdice.repository.game.MatchRepository
+import pt.isel.daw.pokerdice.repository.game.PlayerHandsRepository
+import pt.isel.daw.pokerdice.repository.game.PlayersRepository
+import pt.isel.daw.pokerdice.repository.game.RoundsRepository
+import pt.isel.daw.pokerdice.repository.game.UsersRepository
 import pt.isel.daw.pokerdice.repository.transaction.MemTransactionManager
 import pt.isel.daw.pokerdice.services.game.UsersService
 import pt.isel.daw.pokerdice.utils.Either
-import kotlin.test.*
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @ActiveProfiles("in-memory")
 @SpringJUnitConfig(TestConfig::class)

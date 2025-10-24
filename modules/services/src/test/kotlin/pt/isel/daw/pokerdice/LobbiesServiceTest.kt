@@ -11,7 +11,10 @@ import pt.isel.daw.pokerdice.services.errors.LobbyError
 import pt.isel.daw.pokerdice.services.game.LobbiesService
 import pt.isel.daw.pokerdice.utils.Either
 import java.util.UUID
-import kotlin.test.*
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlin.test.fail
 
 @SpringJUnitConfig(TestConfig::class)
 class LobbiesServiceTest {

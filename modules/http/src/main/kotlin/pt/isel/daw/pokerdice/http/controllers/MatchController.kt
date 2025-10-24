@@ -16,7 +16,6 @@ import pt.isel.daw.pokerdice.http.model.play.HandResultOutput
 import pt.isel.daw.pokerdice.http.model.play.InfoOutput
 import pt.isel.daw.pokerdice.http.model.play.ReRollInputModel
 import pt.isel.daw.pokerdice.services.game.MatchService
-import pt.isel.daw.pokerdice.utils.Either
 import pt.isel.daw.pokerdice.utils.Failure
 import pt.isel.daw.pokerdice.utils.Success
 import pt.isel.daw.pokerdice.utils.failure
@@ -44,13 +43,14 @@ class MatchController(
     ): ResponseEntity<*> {
         val result = matchServices.play(UUID.fromString(matchId), authUser.user, holdDicePositions = null)
 
-        val handResult = when(result) {
-            is Success -> {
-                val hand = result.value
-                success(HandResultOutput(hand.dice.map { it.face.name }, EvaluatedHand.convert(hand).rank.toString()))
+        val handResult =
+            when (result) {
+                is Success -> {
+                    val hand = result.value
+                    success(HandResultOutput(hand.dice.map { it.face.name }, EvaluatedHand.convert(hand).rank.toString()))
+                }
+                is Failure -> failure(result.value)
             }
-            is Failure -> failure(result.value)
-        }
 
         return handler(handResult, HttpStatus.OK) { error -> error.toHttp() }
     }
@@ -63,13 +63,14 @@ class MatchController(
     ): ResponseEntity<*> {
         val result = matchServices.play(UUID.fromString(matchId), authUser.user, holdDiceInput.holdDices)
 
-        val handResult = when(result) {
-            is Success -> {
-                val hand = result.value
-                success(HandResultOutput(hand.dice.map { it.face.name }, EvaluatedHand.convert(hand).rank.toString()))
+        val handResult =
+            when (result) {
+                is Success -> {
+                    val hand = result.value
+                    success(HandResultOutput(hand.dice.map { it.face.name }, EvaluatedHand.convert(hand).rank.toString()))
+                }
+                is Failure -> failure(result.value)
             }
-            is Failure -> failure(result.value)
-        }
 
         return handler(handResult, HttpStatus.OK) { error -> error.toHttp() }
     }
@@ -81,13 +82,14 @@ class MatchController(
     ): ResponseEntity<*> {
         val result = matchServices.endPlay(UUID.fromString(matchId), authUser.user)
 
-        val handResult = when(result) {
-            is Success -> {
-                val hand = result.value
-                success(HandResultOutput(hand.dice.map { it.face.name }, EvaluatedHand.convert(hand).rank.toString()))
+        val handResult =
+            when (result) {
+                is Success -> {
+                    val hand = result.value
+                    success(HandResultOutput(hand.dice.map { it.face.name }, EvaluatedHand.convert(hand).rank.toString()))
+                }
+                is Failure -> failure(result.value)
             }
-            is Failure -> failure(result.value)
-        }
 
         return handler(handResult, HttpStatus.OK) { error -> error.toHttp() }
     }
@@ -98,10 +100,11 @@ class MatchController(
     ): ResponseEntity<*> {
         val result = matchServices.completeRound(UUID.fromString(matchId))
 
-        val messageResult = when(result) {
-            is Success -> success(InfoOutput(result.value))
-            is Failure -> failure(result.value)
-        }
+        val messageResult =
+            when (result) {
+                is Success -> success(InfoOutput(result.value))
+                is Failure -> failure(result.value)
+            }
 
         return handler(messageResult, HttpStatus.OK) { error -> error.toHttp() }
     }
@@ -115,7 +118,6 @@ class MatchController(
             error.toHttp()
         }
 
-
     @GetMapping(Uris.Match.HAND)
     fun getPlayerHand(
         @PathVariable matchId: String,
@@ -128,11 +130,10 @@ class MatchController(
 
     @GetMapping(Uris.Match.ROUND_INFO)
     fun getRoundPlayersInfo(
-        @PathVariable matchId: String
-    ) : ResponseEntity<*> =
+        @PathVariable matchId: String,
+    ): ResponseEntity<*> =
         handler(matchServices.getRoundPlayersInfo(UUID.fromString(matchId)), HttpStatus.OK) {
-                error -> error.toHttp()
+                error ->
+            error.toHttp()
         }
-
-
 }

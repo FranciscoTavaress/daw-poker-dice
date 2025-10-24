@@ -7,13 +7,17 @@ import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.ActivePlayerMatch
 import pt.isel.daw.pokerdice.domain.game.Player
 import pt.isel.daw.pokerdice.repository.game.PlayersRepository
-import java.util.*
+import java.util.UUID
 
 @Repository
 @Profile("Jdbi")
 class JdbiPlayersRepository(
     private val handle: Handle,
 ) : PlayersRepository {
+    override fun findById(playerId: Int): Player? {
+        TODO("Not yet implemented")
+    }
+
     override fun createPlayer(
         userId: Int,
         lobbyId: UUID,

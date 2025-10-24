@@ -4,8 +4,13 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import pt.isel.daw.pokerdice.domain.game.Round
 import pt.isel.daw.pokerdice.repository.memory.MemRoundsRepository
-import java.util.*
-import kotlin.test.*
+import java.util.UUID
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class MemRoundRepositoryTest {
     private lateinit var repo: MemRoundsRepository
@@ -13,7 +18,7 @@ class MemRoundRepositoryTest {
 
     @BeforeEach
     fun setup() {
-        repo = MemRoundsRepository(mutableListOf())
+        repo = MemRoundsRepository(mutableListOf(), mutableListOf(), mutableListOf(), mutableListOf())
         matchId = UUID.randomUUID()
     }
 

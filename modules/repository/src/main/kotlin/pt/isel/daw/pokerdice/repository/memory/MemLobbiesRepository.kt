@@ -16,7 +16,7 @@ import java.util.UUID
 open class MemLobbiesRepository(
     private val lobbies: MutableList<Lobby>,
     private val users: MutableList<User>,
-    private val players: MutableList<Player>
+    private val players: MutableList<Player>,
 ) : LobbiesRepository {
     override fun createLobby(
         name: String,
@@ -92,14 +92,14 @@ open class MemLobbiesRepository(
             }
             .sortedByDescending { it.createdAt }
 
-
     override fun getLobbyInfo(lobbyId: UUID): LobbyPlayersInfo? {
         val lobby = lobbies.find { it.id == lobbyId } ?: return null
         val playersInLobby = players.filter { it.lobbyId == lobbyId && it.state !is Player.PlayerState.PlayerOffline }
-        val playerInfos = playersInLobby.map { player ->
-            val user = users.find { it.id == player.userId }!!
-            LobbyPlayersInfo.PlayerInfo(username = user.username, playerId = player.id)
-        }
+        val playerInfos =
+            playersInLobby.map { player ->
+                val user = users.find { it.id == player.userId }!!
+                LobbyPlayersInfo.PlayerInfo(username = user.username, playerId = player.id)
+            }
 
         return LobbyPlayersInfo(lobby.name.value, lobby.state.toDbValue(), playerInfos)
     }

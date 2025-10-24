@@ -5,11 +5,14 @@ import org.junit.jupiter.api.Test
 import pt.isel.daw.pokerdice.domain.game.MatchPlayers
 import pt.isel.daw.pokerdice.domain.game.Player
 import pt.isel.daw.pokerdice.repository.memory.MemMatchPlayersRepository
-import java.util.*
-import kotlin.test.*
+import java.util.UUID
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class MemMatchPlayersRepositoryTest {
-
     private lateinit var repo: MemMatchPlayersRepository
     private lateinit var matchPlayers: MutableList<MatchPlayers>
     private lateinit var players: MutableList<Player>
@@ -28,18 +31,19 @@ class MemMatchPlayersRepositoryTest {
         id: Int,
         userId: Int,
         lobbyId: UUID,
-        createdAt: Long = System.currentTimeMillis()
+        createdAt: Long = System.currentTimeMillis(),
     ): Player {
-        val player = Player(
-            id = id,
-            userId = userId,
-            lobbyId = lobbyId,
-            state = Player.PlayerState.WaitingInLobby,
-            gameState = Player.GameState.WaitingForRound,
-            balance = 100,
-            createdAt = createdAt,
-            updatedAt = createdAt
-        )
+        val player =
+            Player(
+                id = id,
+                userId = userId,
+                lobbyId = lobbyId,
+                state = Player.PlayerState.WaitingInLobby,
+                gameState = Player.GameState.WaitingForRound,
+                balance = 100,
+                createdAt = createdAt,
+                updatedAt = createdAt,
+            )
         players.add(player)
         return player
     }
@@ -48,7 +52,7 @@ class MemMatchPlayersRepositoryTest {
         matchId: UUID,
         playerId: Int,
         seat: Int,
-        isActive: Boolean = true
+        isActive: Boolean = true,
     ): MatchPlayers {
         val mp = MatchPlayers(matchId, playerId, seat, isActive)
         matchPlayers.add(mp)

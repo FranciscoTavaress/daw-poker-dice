@@ -7,7 +7,11 @@ import pt.isel.daw.pokerdice.domain.users.PasswordValidationInfo
 import pt.isel.daw.pokerdice.domain.users.Token
 import pt.isel.daw.pokerdice.domain.users.TokenValidationInfo
 import pt.isel.daw.pokerdice.repository.memory.MemUsersRepository
-import kotlin.test.*
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 
 class MemUsersRepositoryTest {

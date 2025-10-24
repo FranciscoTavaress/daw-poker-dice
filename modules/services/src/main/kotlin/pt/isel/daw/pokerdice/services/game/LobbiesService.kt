@@ -141,17 +141,16 @@ open class LobbiesService(
         }
     }
 
+    fun getLobbyInfo(lobbyId: UUID): LobbyInfoResult =
+        transactionManager.run { ts ->
+            val lobbyRepo = ts.lobbiesRepository
 
-    fun getLobbyInfo(
-        lobbyId: UUID
-    ) : LobbyInfoResult = transactionManager.run { ts ->
-        val lobbyRepo = ts.lobbiesRepository
+            val lobbyInfo =
+                lobbyRepo.getLobbyInfo(lobbyId)
+                    ?: return@run failure(LobbyError.LobbyNotFound)
 
-        val lobbyInfo = lobbyRepo.getLobbyInfo(lobbyId)
-            ?: return@run failure(LobbyError.LobbyNotFound)
-
-        success(lobbyInfo)
-    }
+            success(lobbyInfo)
+        }
 
     fun getAll(): List<Lobby> {
         return transactionManager.run { ts ->

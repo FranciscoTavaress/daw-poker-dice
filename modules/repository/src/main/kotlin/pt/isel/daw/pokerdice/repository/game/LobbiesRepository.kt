@@ -29,7 +29,7 @@ interface LobbiesRepository {
 
     fun findAll(): List<Lobby>
 
-    fun getLobbyInfo(lobbyId: UUID) : LobbyPlayersInfo?
+    fun getLobbyInfo(lobbyId: UUID): LobbyPlayersInfo?
 
     fun clear()
 }

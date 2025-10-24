@@ -1,6 +1,5 @@
 package pt.isel.mapper
 
-
 import org.jdbi.v3.core.mapper.ColumnMapper
 import org.jdbi.v3.core.statement.StatementContext
 import pt.isel.daw.pokerdice.domain.users.PasswordValidationInfo

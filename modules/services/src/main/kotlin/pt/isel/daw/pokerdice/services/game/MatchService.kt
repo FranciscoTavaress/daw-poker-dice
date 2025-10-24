@@ -37,7 +37,6 @@ typealias StartRoundResult = Either<MatchError, StartRoundOutcome>
 
 typealias RoundPlayersInfoResult = Either<MatchError, RoundPlayersInfo>
 
-
 @Service
 class MatchService(
     private val transactionManager: TransactionManager,
@@ -160,8 +159,9 @@ class MatchService(
                 }
 
             val roundId = roundRepo.getIdByMatchAndIndex(matchId, match.currentRound!!)!!
-            val playerHand: PlayerHand = playerHandRepo.getLastHand(roundId, player.id)
-                ?: return@run failure(MatchError.HasNotRolledYet)
+            val playerHand: PlayerHand =
+                playerHandRepo.getLastHand(roundId, player.id)
+                    ?: return@run failure(MatchError.HasNotRolledYet)
 
             playerHandRepo.finalizeCurrentHand(roundId, player.id)
             playerRepo.updatePlayerState(player.id, Player.GameState.AlreadyPlayed)
@@ -240,13 +240,14 @@ class MatchService(
 
             playersRepo.setAllGameState(matchId, Player.GameState.WaitingForRound)
 
-            val message : String = if(isTie){
-                val names = winners.map { ts.usernameOfPlayerId(it) }
-                "Tie in round ${round.roundIdx} between ${names.joinToString(", ")}."
-            } else {
-                val name = ts.usernameOfPlayerId(winners.first())
-                "Winner of round ${round.roundIdx}: $name"
-            }
+            val message: String =
+                if (isTie) {
+                    val names = winners.map { ts.usernameOfPlayerId(it) }
+                    "Tie in round ${round.roundIdx} between ${names.joinToString(", ")}."
+                } else {
+                    val name = ts.usernameOfPlayerId(winners.first())
+                    "Winner of round ${round.roundIdx}: $name"
+                }
 
             return@run success(message)
         }
@@ -351,21 +352,17 @@ class MatchService(
             success(last.hand)
         }
 
+    fun getRoundPlayersInfo(matchId: UUID): RoundPlayersInfoResult =
+        transactionManager.run { ts ->
+            val match =
+                ts.matchRepository.findMatchByUUID(matchId)
+                    ?: return@run failure(MatchError.MatchNotFound)
 
-    fun getRoundPlayersInfo(
-        matchId: UUID
-    ) : RoundPlayersInfoResult = transactionManager.run { ts ->
-        val match =
-            ts.matchRepository.findMatchByUUID(matchId)
-                ?: return@run failure(MatchError.MatchNotFound)
+            if (match.isCompleted) return@run failure(MatchError.MatchAlreadyFinished)
+            if (match.currentRound == null) return@run failure(MatchError.NoActiveRound)
 
-        if(match.isCompleted) return@run failure(MatchError.MatchAlreadyFinished)
-        if(match.currentRound == null) return@run failure(MatchError.NoActiveRound)
+            val roundInfo = ts.roundsRepository.getRoundInfo(matchId, match.lobbyId, match.currentRound!!)
 
-        val roundInfo = ts.roundsRepository.getRoundInfo(matchId, match.lobbyId, match.currentRound!!)
-
-        success(roundInfo)
-    }
-
-
+            success(roundInfo)
+        }
 }

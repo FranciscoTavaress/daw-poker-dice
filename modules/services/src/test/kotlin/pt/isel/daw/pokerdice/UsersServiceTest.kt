@@ -8,7 +8,11 @@ import pt.isel.daw.pokerdice.services.game.TokenCreationError
 import pt.isel.daw.pokerdice.services.game.TokenExternalInfo
 import pt.isel.daw.pokerdice.services.game.UsersService
 import pt.isel.daw.pokerdice.utils.Either
-import kotlin.test.*
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @SpringJUnitConfig(TestConfig::class)
 class UsersServiceTest {
