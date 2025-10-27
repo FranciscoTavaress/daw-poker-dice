@@ -20,7 +20,7 @@ sealed class InvitationError {
 }
 typealias CreateInvitationResult = Either<InvitationError, String>
 typealias ValidateInvitationResult = Either<InvitationError, Invitation>
-
+/*
 @Service
 open class InvitationService(
     private val transactionManager: TransactionManager,
@@ -90,4 +90,4 @@ open class InvitationService(
     }
 
     private fun generateInvitationCode(): String = UUID.randomUUID().toString().substring(0, 8).uppercase()
-}
+}*/

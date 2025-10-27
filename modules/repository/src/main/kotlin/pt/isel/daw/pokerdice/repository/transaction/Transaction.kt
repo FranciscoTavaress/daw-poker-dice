@@ -25,9 +25,9 @@ interface Transaction {
 
     val matchPlayersRepository: MatchPlayersRepository
 
-    val invitationRepository: InvitationRepository
+    //val invitationRepository: InvitationRepository
 
-    val bootstrapRepository: BootstrapRepository
+    //val bootstrapRepository: BootstrapRepository
 
     fun rollback()
 }

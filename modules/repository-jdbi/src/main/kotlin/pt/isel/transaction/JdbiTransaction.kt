@@ -22,8 +22,7 @@ import pt.isel.daw.pokerdice.repository.game.UsersRepository
 import pt.isel.daw.pokerdice.repository.transaction.Transaction
 
 class JdbiTransaction(
-    private val handle: Handle,
-    private val jdbi: Jdbi,
+    private val handle: Handle
 ) : Transaction {
     override val usersRepository: UsersRepository = JdbiUsersRepository(handle)
     override val lobbiesRepository: LobbiesRepository = JdbiLobbiesRepository(handle)
@@ -32,8 +31,8 @@ class JdbiTransaction(
     override val matchPlayersRepository: MatchPlayersRepository = JdbiMatchPlayersRepository(handle)
     override val roundsRepository: RoundsRepository = JdbiRoundsRepository(handle)
     override val playersHandsRepository = JdbiPlayerHandsRepository(handle)
-    override val invitationRepository: InvitationRepository = JdbiInvitationRepository(jdbi)
-    override val bootstrapRepository: BootstrapRepository = JdbiBootsStrapRepository(jdbi)
+   // override val invitationRepository: InvitationRepository = JdbiInvitationRepository(jdbi)
+//    override val bootstrapRepository: BootstrapRepository = JdbiBootsStrapRepository(jdbi)
 
     override fun rollback() {
         handle.rollback()

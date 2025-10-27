@@ -1,6 +1,8 @@
 package pt.isel.daw.pokerdice
 
 import kotlinx.datetime.Clock
+import org.jdbi.v3.core.Jdbi
+import org.postgresql.ds.PGSimpleDataSource
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
@@ -11,6 +13,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.web.method.support.HandlerMethodArgumentResolver
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
+import pt.isel.configureWithAppRequirements
 import pt.isel.daw.pokerdice.domain.users.Sha256TokenEncoder
 import pt.isel.daw.pokerdice.domain.users.UsersDomainConfig
 import pt.isel.daw.pokerdice.http.pipeline.AuthenticatedUserArgumentResolver
@@ -19,6 +22,8 @@ import pt.isel.daw.pokerdice.repository.transaction.MemTransaction
 import pt.isel.daw.pokerdice.repository.transaction.MemTransactionManager
 import pt.isel.daw.pokerdice.repository.transaction.Transaction
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
+import pt.isel.transaction.JdbiTransaction
+import pt.isel.transaction.JdbiTransactionManager
 import kotlin.time.Duration.Companion.hours
 
 @SpringBootApplication
@@ -41,12 +46,28 @@ class PokerDiceApplication {
             maxTokensPerUser = 3,
         )
 
+
     @Bean
-    fun transaction(): Transaction = MemTransaction()
+    @Profile("jdbi")
+    fun jdbi(): Jdbi = Jdbi.create(
+        PGSimpleDataSource().apply {
+            setURL("jdbc:postgresql://localhost:5432/postgres?user=postgres&password=123")
+        }
+    ).configureWithAppRequirements()
+
+    @Bean
+    @Profile("jdbi")
+    fun TransactionManagerInJdbi(jdbi: Jdbi): TransactionManager = JdbiTransactionManager(jdbi)
 
     @Bean
     @Profile("in-memory")
-    fun memTransaction(t: Transaction): TransactionManager = MemTransactionManager(t)
+    fun TransactionInMemory(): Transaction = MemTransaction()
+
+    @Bean
+    @Profile("in-memory")
+    fun memoryTransactionManager(t: Transaction): TransactionManager = MemTransactionManager(t)
+
+
 }
 
 @Configuration

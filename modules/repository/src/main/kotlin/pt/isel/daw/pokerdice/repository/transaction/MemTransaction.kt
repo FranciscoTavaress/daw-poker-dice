@@ -47,8 +47,8 @@ class MemTransaction() : Transaction {
     override val roundsRepository: RoundsRepository = MemRoundsRepository(sharedRounds, sharedPlayers, sharedUsers, sharedPlayersHand)
     override val playersHandsRepository: PlayerHandsRepository = MemPlayerHandsRepository(sharedPlayersHand)
     override val matchPlayersRepository: MatchPlayersRepository = MemMatchPlayersRepository(sharedMatchPlayers, sharedPlayers)
-    override val invitationRepository: InvitationRepository = MemInvitationRepository(sharedInvitation)
-    override val bootstrapRepository: BootstrapRepository = MemBootstrapRepository(sharedBootstrap)
+    //override val invitationRepository: InvitationRepository = MemInvitationRepository(sharedInvitation)
+    //override val bootstrapRepository: BootstrapRepository = MemBootstrapRepository(sharedBootstrap)
 
     override fun rollback() {
         sharedUsers.clear()
@@ -59,7 +59,7 @@ class MemTransaction() : Transaction {
         sharedRounds.clear()
         sharedPlayersHand.clear()
         sharedMatchPlayers.clear()
-        invitationRepository.clear()
-        bootstrapRepository.clear()
+        //invitationRepository.clear()
+        //bootstrapRepository.clear()
     }
 }
