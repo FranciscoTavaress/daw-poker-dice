@@ -118,13 +118,13 @@ class MatchService(
                         when {
                             lastPlayerHand == null -> MatchError.HasNotRolledYet
                             lastPlayerHand.numTry >= 3 -> MatchError.AlreadyUsedThreeTries
-                            holdDicePositions.isNotValid() -> MatchError.InvalidHoldDiceInput
+                            holdDicePositions!!.isNotValid() -> MatchError.InvalidHoldDiceInput
                             else -> null
                         }
                     error?.let { return@run failure(it) }
 
                     val nextTry = lastPlayerHand!!.numTry + 1
-                    val holdMask: Int = HoldMask.fromList(holdDicePositions)
+                    val holdMask: Int = HoldMask.fromList(holdDicePositions!!)
                     val newHand = lastPlayerHand.hand.reRoll(holdDicePositions)
 
                     playersHandsRepository.updateHoldMaskOfLastPlay(roundId, player.id, lastPlayerHand.numTry, holdMask)

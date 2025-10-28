@@ -1,4 +1,4 @@
-package pt.isel.daw.pokerdice.http.controllers
+package pt.isel.daw.pokerdice.http.controllers.lobby
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -20,6 +20,7 @@ import java.util.UUID
 @RestController
 class LobbyController(
     private val lobbiesService: LobbiesService,
+    private val lobbySse: LobbySse
 ) {
     @PostMapping(Uris.Lobby.CREATE)
     fun createLobby(
@@ -45,20 +46,36 @@ class LobbyController(
         @PathVariable lobbyId: String,
         authUser: AuthenticatedUser,
     ): ResponseEntity<*> =
-        handler(lobbiesService.join(UUID.fromString(lobbyId), authUser.user), HttpStatus.OK) {
-                error ->
+        handler(lobbiesService.join(UUID.fromString(lobbyId), authUser.user), HttpStatus.OK) { error ->
             error.toHttp()
+        }.also { resp ->
+            if (resp.statusCode.is2xxSuccessful) {
+                lobbySse.broadcastToLobby(
+                    UUID.fromString(lobbyId),
+                    "player-joined",
+                    mapOf("username" to authUser.user.username)
+                )
+            }
         }
+
 
     @PutMapping(Uris.Lobby.LEAVE)
     fun leaveLobby(
         @PathVariable lobbyId: String,
         authUser: AuthenticatedUser,
     ): ResponseEntity<*> =
-        handler(lobbiesService.leaveLobby(UUID.fromString(lobbyId), authUser.user), HttpStatus.OK) {
-                error ->
+        handler(lobbiesService.leaveLobby(UUID.fromString(lobbyId), authUser.user), HttpStatus.OK) { error ->
             error.toHttp()
+        }.also { resp ->
+            if (resp.statusCode.is2xxSuccessful) {
+                lobbySse.broadcastToLobby(
+                    UUID.fromString(lobbyId),
+                    "player-left",
+                    mapOf("username" to authUser.user.username)
+                )
+            }
         }
+
 
     @GetMapping(Uris.Lobby.LOBBY_INFO)
     fun getLobbyInformation(

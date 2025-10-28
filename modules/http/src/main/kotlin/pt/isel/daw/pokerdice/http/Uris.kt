@@ -12,13 +12,16 @@ object Uris {
 
     object Users {
         const val BASE = "/users"
-        const val GET_BY_ID = "/{id}"
+        const val GET_BY_ID = "user/{id}"
         const val HOME = "/me"
 
-        const val CREATE = "$PREFIX/users"
+        const val CREATE_ADMIN = "$PREFIX/admin"
+        const val CREATE_USER = "$PREFIX/users"
         const val ALL = "$PREFIX/all/users"
         const val TOKEN = "$PREFIX/users/token"
+        const val LOGIN = "$PREFIX/login"
         const val LOGOUT = "$PREFIX/logout"
+        const val INVITATION = "$PREFIX/users/invitation"
 
 
         fun byId(id: Int): URI = UriTemplate(GET_BY_ID).expand(id)
@@ -29,7 +32,7 @@ object Uris {
 
         fun login(): URI = URI(TOKEN)
 
-        fun register(): URI = URI(CREATE)
+        fun register(): URI = URI(CREATE_USER)
     }
 
     object Lobby {

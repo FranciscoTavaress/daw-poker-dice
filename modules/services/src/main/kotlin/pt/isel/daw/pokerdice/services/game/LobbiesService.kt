@@ -146,7 +146,6 @@ open class LobbiesService(
             success(lobbyInfo)
     }
 
-
     fun getAll(): List<Lobby> = transactionManager.run {
         lobbiesRepository.findAll()
     }

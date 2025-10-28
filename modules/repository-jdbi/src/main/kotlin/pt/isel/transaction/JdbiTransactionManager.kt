@@ -12,6 +12,6 @@ class JdbiTransactionManager(
     override fun <R> run(block: Transaction.() -> R): R =
         jdbi.inTransaction<R, Exception> { handle ->
             val transaction = JdbiTransaction(handle)
-            block(transaction)
+            transaction.block()
         }
 }

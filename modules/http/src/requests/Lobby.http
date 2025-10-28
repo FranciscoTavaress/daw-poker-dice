@@ -1,9 +1,9 @@
-@authToken = IqjzIfUmIPdsf_kFS80pX49EnW6EhhCQrV6HtkARz58=
-@authToken2 = Lh3IwxRUDXI70a5y6c1jOHCYYZR0jdW_Lqos7FYAkcU=
-@LobbyToken = c9fd08e7-256b-495a-a384-3a8d8d5aa0e4
+@authToken = hx3GXTFsBRaoNCU_lXh1_yccBUw9Z1aoc-GVVtdcum8=
+@authToken2 = gyIvLNukke9aKTfug6BnqzMPN6LQHuZ3OKbwfvZ-V8o=
+@LobbyToken = ec499a2c-a102-497e-b615-6ce56d689a86
 
 ### Create Lobbie
-POST http://localhost:8080/api/lobbies
+POST http://localhost:8080/chelas-poker-dice/lobbies
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
@@ -17,7 +17,7 @@ Authorization: Bearer {{authToken}}
 }
 
 ### Join Lobbie
-POST http://localhost:8080/api/lobbies/join/{{LobbyToken}}
+POST http://localhost:8080/chelas-poker-dice/lobbies/join/{{LobbyToken}}
 Content-Type: application/json
 Authorization: Bearer {{authToken2}}
 
@@ -26,11 +26,11 @@ GET http://localhost:8180/api/lobbies
 Content-Type: application/json
 
 ### Get Lobby Info
-GET http://localhost:8080/api/lobbies/info/{{LobbyToken}}
+GET http://localhost:8080/chelas-poker-dice/lobbies/info/{{LobbyToken}}
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 ### Leave Lobby
-POST http://localhost:8080/api/lobbies
+POST http://localhost:8080/chelas-poker-dice/lobbies
 Content-Type: application/json
 Authorization: Bearer {{authToken}}

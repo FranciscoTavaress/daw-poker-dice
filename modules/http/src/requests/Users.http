@@ -1,40 +1,47 @@
 
 ### Create a new user
 
-POST http://localhost:8080/api/users
+POST http://localhost:8080/chelas-poker-dice/admin
 Content-Type: application/json
 
 {
-  "username": "chico",
+  "username": "Gui",
   "password": "metallica"
 }
 
 ### Get token Chico
-
-POST http://localhost:8080/api/users/token
+POST http://localhost:8080/chelas-poker-dice/users/token
 Content-Type: application/json
 
 {
-  "username": "chico",
+  "username": "Gui",
   "password": "metallica"
 }
 
-### Create another user
-POST http://localhost:8080/api/users
+
+### Invitation
+POST http://localhost:8080/chelas-poker-dice/users/invitation
 Content-Type: application/json
+Authorization: Bearer gyIvLNukke9aKTfug6BnqzMPN6LQHuZ3OKbwfvZ-V8o=
+
+
+### Create another user
+POST http://localhost:8080/chelas-poker-dice/users
+Content-Type: application/json
+Authorization: Bearer Wa3n2ujCwVdcP_tq8ggBFysiXkSxwgP2QDfbzfF2leQ=
 
 {
-"username": "martim",
+"username": "Andre",
 "password": "sandrini"
 }
 
 ### Get token Martim
 
-POST http://localhost:8080/api/users/token
+POST http://localhost:8080/chelas-poker-dice/users/token
 Content-Type: application/json
 
 {
-  "username": "martim",
+  "username": "Andre",
   "password": "sandrini"
 }
 

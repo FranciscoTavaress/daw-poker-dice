@@ -1,4 +1,4 @@
-package pt.isel.daw.pokerdice.http.controllers
+package pt.isel.daw.pokerdice.http.controllers.match
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity

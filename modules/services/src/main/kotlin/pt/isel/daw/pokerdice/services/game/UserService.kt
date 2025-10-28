@@ -1,7 +1,6 @@
 package pt.isel.daw.pokerdice.services.game
 
 import kotlinx.datetime.Clock
-import kotlinx.datetime.Instant
 import org.springframework.stereotype.Service
 import pt.isel.daw.pokerdice.domain.users.Token
 import pt.isel.daw.pokerdice.domain.users.User
@@ -29,10 +28,10 @@ sealed class CreateUserError {
 }
 typealias CreateUserResult = Either<CreateUserError, Int>
 
-sealed class LoginError {
-    data object UserOrPasswordAreInvalid : LoginError()
+sealed class TokenError {
+    data object UserOrPasswordAreInvalid : TokenError()
 }
-typealias LoginResult = Either<LoginError, TokenExternalInfo>
+typealias TokenResult = Either<TokenError, TokenExternalInfo>
 
 sealed class LogoutError {
     data object TokenNotFound : LogoutError()
@@ -46,11 +45,6 @@ sealed class GetUserError {
     data object UserNotFound : GetUserError()
 }
 typealias GetUserResult = Either<GetUserError, User>
-
-data class TokenExternalInfo(
-    val tokenValue: String,
-    val tokenExpiration: Instant,
-)
 
 @Service
 open class UserService(
@@ -114,21 +108,21 @@ open class UserService(
         }
     }
 
-    fun login(
+    fun createToken(
         username: String,
         password: String,
-    ): LoginResult {
+    ): TokenResult {
         if (username.isBlank() || password.isBlank()) {
-            return failure(LoginError.UserOrPasswordAreInvalid)
+            return failure(TokenError.UserOrPasswordAreInvalid)
         }
 
         return transactionManager.run {
             val usersRepository = usersRepository
             val user: User = usersRepository.getUserByUsername(username)
-                ?: return@run failure(LoginError.UserOrPasswordAreInvalid)
+                ?: return@run failure(TokenError.UserOrPasswordAreInvalid)
 
             if (!usersDomain.validatePassword(password, user.passwordValidation)) {
-                return@run failure(LoginError.UserOrPasswordAreInvalid)
+                return@run failure(TokenError.UserOrPasswordAreInvalid)
             }
 
             val tokenValue = usersDomain.generateTokenValue()

@@ -7,7 +7,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig
 import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
-import pt.isel.daw.pokerdice.http.controllers.LobbyController
+import pt.isel.daw.pokerdice.http.controllers.lobby.LobbyController
 import pt.isel.daw.pokerdice.http.model.lobby.LobbyInputModel
 import pt.isel.daw.pokerdice.http.model.lobby.LobbyOutputModel
 import pt.isel.daw.pokerdice.repository.game.InvitationRepository

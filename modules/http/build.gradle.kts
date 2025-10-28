@@ -17,6 +17,9 @@ dependencies {
     implementation("org.springframework:spring-webmvc:6.2.10")
     compileOnly("jakarta.servlet:jakarta.servlet-api:6.1.0")
 
+    // To use PreDestroy annotation
+    implementation("jakarta.annotation:jakarta.annotation-api:2.1.1")
+
     // To use SLF4J
     implementation("org.slf4j:slf4j-api:2.0.16")
 

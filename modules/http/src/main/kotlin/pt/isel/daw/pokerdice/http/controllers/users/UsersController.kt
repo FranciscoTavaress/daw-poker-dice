@@ -1,9 +1,10 @@
-package pt.isel.daw.pokerdice.http.controllers
+package pt.isel.daw.pokerdice.http.controllers.users
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
+import pt.isel.daw.pokerdice.http.Uris
 import pt.isel.daw.pokerdice.http.mappers.Problem
 import pt.isel.daw.pokerdice.http.model.AuthInvitation
 import pt.isel.daw.pokerdice.http.model.UserInputModel
@@ -11,14 +12,13 @@ import pt.isel.daw.pokerdice.services.game.*
 
 
 @RestController
-@RequestMapping("/chelas-poker-dice/users")
 class UsersController(
     private val userService: UserService,
 ) {
 
     /**Create Administrator*/
-    @PostMapping("/admin")
-    fun createAdminUserAcount(
+    @PostMapping(Uris.Users.CREATE_ADMIN)
+    fun createAdminUserAccount(
         @RequestBody body: UserInputModel
     ): ResponseEntity<*>  =
         userService
@@ -45,7 +45,7 @@ class UsersController(
 
 
     /**Create User*/
-    @PostMapping
+    @PostMapping(Uris.Users.CREATE_USER)
     fun createUserAccount(
         @RequestBody body: UserInputModel,
         authInvitation: AuthInvitation
@@ -79,13 +79,13 @@ class UsersController(
             )
 
 
-    /**Create Login*/
-    @PostMapping("/login")
-    fun login(
+    /**Create Token**/
+    @PostMapping(Uris.Users.TOKEN)
+    fun token(
         @RequestBody body: UserInputModel
     ): ResponseEntity<*> =
         userService
-            .login(body.username, body.password)
+            .createToken(body.username, body.password)
             .fold(
                 onSuccess = { tokenInfo ->
                     ResponseEntity
@@ -94,7 +94,7 @@ class UsersController(
                 },
                 onFailure = { error ->
                     when (error) {
-                        is LoginError.UserOrPasswordAreInvalid ->
+                        is TokenError.UserOrPasswordAreInvalid ->
                             Problem.response(HttpStatus.UNAUTHORIZED.value(), Problem.invalidCredentials)
                     }
                 }
@@ -102,7 +102,7 @@ class UsersController(
 
 
     /**Create Logout*/
-    @PostMapping("/logout")
+    @PostMapping(Uris.Users.LOGOUT)
     fun logout(
         authUser: AuthenticatedUser
     ): ResponseEntity<*> =
@@ -123,7 +123,7 @@ class UsersController(
             )
 
     /**Create Invite*/
-    @PostMapping("/invitation")
+    @PostMapping(Uris.Users.INVITATION)
     fun createInvitation(
         authUser: AuthenticatedUser
     ): ResponseEntity<*> =
@@ -144,7 +144,7 @@ class UsersController(
 
 
     /**Get Specific User*/
-    @GetMapping("/{userId}")
+    @GetMapping(Uris.Users.GET_BY_ID)
     fun getUserById(
         @PathVariable userId: Int
     ): ResponseEntity<*> =
@@ -164,8 +164,8 @@ class UsersController(
                 }
             )
 
-    /**Get Me(loged in)*/
-    @GetMapping("/me")
+    /**Get Me(logged in)*/
+    @GetMapping(Uris.Users.HOME)
     fun getMyself(
         authUser: AuthenticatedUser
     ): ResponseEntity<*> =
@@ -186,7 +186,7 @@ class UsersController(
             )
 
     /**Get all Users*/
-    @GetMapping
+    @GetMapping(Uris.Users.ALL)
     fun getAllUsers(
     ): ResponseEntity<*> =
         ResponseEntity
