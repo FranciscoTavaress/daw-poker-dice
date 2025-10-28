@@ -1,5 +1,4 @@
 package pt.isel.daw.pokerdice.repository.transaction
-import pt.isel.daw.pokerdice.domain.game.Bootstrap
 import pt.isel.daw.pokerdice.domain.game.Invitation
 import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.game.Match
@@ -9,7 +8,6 @@ import pt.isel.daw.pokerdice.domain.game.PlayerHand
 import pt.isel.daw.pokerdice.domain.game.Round
 import pt.isel.daw.pokerdice.domain.users.Token
 import pt.isel.daw.pokerdice.domain.users.User
-import pt.isel.daw.pokerdice.repository.game.BootstrapRepository
 import pt.isel.daw.pokerdice.repository.game.InvitationRepository
 import pt.isel.daw.pokerdice.repository.game.LobbiesRepository
 import pt.isel.daw.pokerdice.repository.game.MatchPlayersRepository
@@ -18,7 +16,6 @@ import pt.isel.daw.pokerdice.repository.game.PlayerHandsRepository
 import pt.isel.daw.pokerdice.repository.game.PlayersRepository
 import pt.isel.daw.pokerdice.repository.game.RoundsRepository
 import pt.isel.daw.pokerdice.repository.game.UsersRepository
-import pt.isel.daw.pokerdice.repository.memory.MemBootstrapRepository
 import pt.isel.daw.pokerdice.repository.memory.MemInvitationRepository
 import pt.isel.daw.pokerdice.repository.memory.MemLobbiesRepository
 import pt.isel.daw.pokerdice.repository.memory.MemMatchPlayersRepository
@@ -32,7 +29,6 @@ class MemTransaction() : Transaction {
     private val sharedUsers: MutableList<User> = mutableListOf()
     private val sharedTokens: MutableList<Token> = mutableListOf()
     private val sharedInvitation: MutableList<Invitation> = mutableListOf()
-    private val sharedBootstrap: MutableList<Bootstrap> = mutableListOf()
     private val sharedLobbies: MutableList<Lobby> = mutableListOf()
     private val sharedMatch: MutableList<Match> = mutableListOf()
     private val sharedPlayers: MutableList<Player> = mutableListOf()
@@ -47,8 +43,8 @@ class MemTransaction() : Transaction {
     override val roundsRepository: RoundsRepository = MemRoundsRepository(sharedRounds, sharedPlayers, sharedUsers, sharedPlayersHand)
     override val playersHandsRepository: PlayerHandsRepository = MemPlayerHandsRepository(sharedPlayersHand)
     override val matchPlayersRepository: MatchPlayersRepository = MemMatchPlayersRepository(sharedMatchPlayers, sharedPlayers)
-    //override val invitationRepository: InvitationRepository = MemInvitationRepository(sharedInvitation)
-    //override val bootstrapRepository: BootstrapRepository = MemBootstrapRepository(sharedBootstrap)
+    override val invitationRepository: InvitationRepository = MemInvitationRepository(sharedInvitation)
+
 
     override fun rollback() {
         sharedUsers.clear()

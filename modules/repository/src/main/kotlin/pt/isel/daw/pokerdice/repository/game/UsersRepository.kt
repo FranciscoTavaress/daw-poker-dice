@@ -27,6 +27,8 @@ interface UsersRepository {
         maxTokens: Int,
     )
 
+    fun revokeUserTokens(userId: Int): Int
+
     fun updateTokenLastUsed(
         token: Token,
         now: Instant,

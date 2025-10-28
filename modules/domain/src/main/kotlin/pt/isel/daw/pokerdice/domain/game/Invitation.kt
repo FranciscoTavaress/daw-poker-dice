@@ -1,6 +1,7 @@
 package pt.isel.daw.pokerdice.domain.game
 
 data class Invitation(
+    val id: Int,
     val code: String,
     val createdBy: Int,
     val createdAt: Long,

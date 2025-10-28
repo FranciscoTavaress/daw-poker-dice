@@ -5,18 +5,21 @@ import java.net.URI
 import java.util.UUID
 
 object Uris {
-    const val PREFIX = "/api"
+    const val PREFIX = "/chelas-poker-dice"
     const val HOME = PREFIX
 
     fun home(): URI = URI(HOME)
 
     object Users {
+        const val BASE = "/users"
+        const val GET_BY_ID = "/{id}"
+        const val HOME = "/me"
+
         const val CREATE = "$PREFIX/users"
         const val ALL = "$PREFIX/all/users"
         const val TOKEN = "$PREFIX/users/token"
         const val LOGOUT = "$PREFIX/logout"
-        const val GET_BY_ID = "$PREFIX/users/{id}"
-        const val HOME = "$PREFIX/me"
+
 
         fun byId(id: Int): URI = UriTemplate(GET_BY_ID).expand(id)
 

@@ -66,6 +66,12 @@ open class MemUsersRepository(
         tokens.add(token)
     }
 
+    override fun revokeUserTokens(userId: Int): Int {
+        val userTokens = tokens.filter { it.userId == userId }
+        userTokens.forEach { tokens.remove(it) }
+        return userTokens.size
+    }
+
     override fun updateTokenLastUsed(
         token: Token,
         now: Instant,
@@ -73,7 +79,7 @@ open class MemUsersRepository(
         val existingTokenIndex =
             tokens.indexOfFirst {
                 it.tokenValidationInfo.validationInfo == token.tokenValidationInfo.validationInfo &&
-                    it.userId == token.userId
+                        it.userId == token.userId
             }
 
         if (existingTokenIndex != -1) {

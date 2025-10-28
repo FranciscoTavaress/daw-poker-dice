@@ -10,7 +10,6 @@ import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
 import pt.isel.daw.pokerdice.http.controllers.LobbyController
 import pt.isel.daw.pokerdice.http.model.lobby.LobbyInputModel
 import pt.isel.daw.pokerdice.http.model.lobby.LobbyOutputModel
-import pt.isel.daw.pokerdice.repository.game.BootstrapRepository
 import pt.isel.daw.pokerdice.repository.game.InvitationRepository
 import pt.isel.daw.pokerdice.repository.game.LobbiesRepository
 import pt.isel.daw.pokerdice.repository.game.MatchPlayersRepository

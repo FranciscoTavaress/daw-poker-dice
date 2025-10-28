@@ -82,6 +82,10 @@ class JdbiUsersRepository(
             .execute()
     }
 
+    override fun revokeUserTokens(userId: Int): Int {
+        TODO("Not yet implemented")
+    }
+
     override fun updateTokenLastUsed(
         token: Token,
         now: Instant,

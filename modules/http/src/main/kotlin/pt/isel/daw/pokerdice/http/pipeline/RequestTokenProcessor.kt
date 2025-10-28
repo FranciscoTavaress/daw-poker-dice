@@ -2,11 +2,11 @@ package pt.isel.daw.pokerdice.http.pipeline
 
 import org.springframework.stereotype.Component
 import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
-import pt.isel.daw.pokerdice.services.game.UsersService
+import pt.isel.daw.pokerdice.services.game.UserService
 
 @Component
 class RequestTokenProcessor(
-    val usersService: UsersService,
+    val usersService: UserService,
 ) {
     fun processAuthorizationHeaderValue(authorizationValue: String?): AuthenticatedUser? {
         if (authorizationValue == null) {

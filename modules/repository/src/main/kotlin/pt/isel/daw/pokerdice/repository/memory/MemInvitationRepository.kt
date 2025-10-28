@@ -1,5 +1,7 @@
 package pt.isel.daw.pokerdice.repository.memory
 
+import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.Invitation
@@ -11,32 +13,41 @@ import java.util.concurrent.atomic.AtomicInteger
 open class MemInvitationRepository(
     private val invitations: MutableList<Invitation>,
 ) : InvitationRepository {
-    private val idCounter = AtomicInteger(1)
 
-    override fun create(invitation: Invitation): String? {
-        val code = "INV${idCounter.getAndIncrement().toString().padStart(6, '0')}"
-        val newInvitation = invitation.copy(code = code)
-        val i = invitations.find { it.code == newInvitation.code } ?: return null
-        return i.code
+
+    private val clock: Clock = Clock.System
+    private val idCounter: AtomicInteger = AtomicInteger(1)
+
+    override fun storeInvitation(code: String, createdBy: Int, expiresAt: Instant) {
+        val invitation = Invitation(
+            id = idCounter.getAndIncrement(),
+            code = code,
+            createdBy = createdBy,
+            usedBy = null,
+            expiresAt = expiresAt.toEpochMilliseconds(),
+            createdAt = clock.now().toEpochMilliseconds(),
+            usedAt = null,
+            isActive = true,
+        )
+        invitations.add(invitation)
     }
 
-    override fun findByCode(code: String): Invitation? {
-        return invitations.find { it.code == code }
+    override fun getValidInvitationByCode(code: String): Invitation? {
+        val now = clock.now().toEpochMilliseconds()
+
+        return invitations.find { invitation ->
+            invitation.code == code &&
+                    invitation.usedBy == null &&
+                    invitation.expiresAt >= now
+        }
     }
 
-    override fun markAsUsed(
-        code: String,
-        usedBy: Int,
-        time: Long,
-    ) {
-        val i = findByCode(code) ?: return
-        i.usedBy = usedBy
-        i.usedAt = time
-        i.isActive = false
+    override fun markInvitationAsUsed(code: String, usedBy: Int) {
+        val invitationIndex = invitations.indexOfFirst { it.code == code }
+        if (invitationIndex != -1) {
+            val invitation = invitations[invitationIndex]
+            invitations[invitationIndex] = invitation.copy(usedBy = usedBy)
+        }
     }
 
-    override fun clear() {
-        invitations.clear()
-        idCounter.set(1)
-    }
 }

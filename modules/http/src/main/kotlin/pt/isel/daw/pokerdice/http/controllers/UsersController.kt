@@ -2,93 +2,194 @@ package pt.isel.daw.pokerdice.http.controllers
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
-import pt.isel.daw.pokerdice.http.Uris
 import pt.isel.daw.pokerdice.http.mappers.Problem
-import pt.isel.daw.pokerdice.http.model.user.UserCreateInputModel
-import pt.isel.daw.pokerdice.http.model.user.UserCreateTokenInputModel
-import pt.isel.daw.pokerdice.http.model.user.UserHomeOutputModel
-import pt.isel.daw.pokerdice.http.model.user.UserTokenCreateOutputModel
-import pt.isel.daw.pokerdice.services.game.TokenCreationError
-import pt.isel.daw.pokerdice.services.game.UserCreationError
-import pt.isel.daw.pokerdice.services.game.UsersService
-import pt.isel.daw.pokerdice.utils.Failure
-import pt.isel.daw.pokerdice.utils.Success
+import pt.isel.daw.pokerdice.http.model.AuthInvitation
+import pt.isel.daw.pokerdice.http.model.UserInputModel
+import pt.isel.daw.pokerdice.services.game.*
+
 
 @RestController
+@RequestMapping("/chelas-poker-dice/users")
 class UsersController(
-    private val userService: UsersService,
+    private val userService: UserService,
 ) {
-    @PostMapping(Uris.Users.CREATE)
-    fun create(
-        @RequestBody input: UserCreateInputModel,
-    ): ResponseEntity<*> {
-        println("User creation called for username: ${input.username}")
-        val res = userService.createUser(input.username, input.password)
 
-        println("User creation result: $res")
-        return when (res) {
-            is Success ->
-                ResponseEntity.status(201)
-                    .header(
-                        "Location",
-                        Uris.Users.byId(res.value).toASCIIString(),
-                    ).build<Unit>()
+    /**Create Administrator*/
+    @PostMapping("/admin")
+    fun createAdminUserAcount(
+        @RequestBody body: UserInputModel
+    ): ResponseEntity<*>  =
+        userService
+            .createAdministrator(body.username, body.password)
+            .fold(
+                onSuccess = {
+                    ResponseEntity
+                        .status(HttpStatus.CREATED)
+                        .body(it)
+                },
+                onFailure = { error ->
+                    when (error) {
+                        is CreateAdminError.UserAlreadyExists ->
+                            Problem
+                                .response(HttpStatus.BAD_REQUEST.value(), Problem.userAlreadyExists)
 
-            is Failure ->
-                when (res.value) {
-                    UserCreationError.InsecurePassword -> Problem.response(400, Problem.insecurePassword)
-                    UserCreationError.UserAlreadyExists -> Problem.response(400, Problem.userAlreadyExists)
+                        is CreateAdminError.InsecurePassword ->
+                            Problem
+                                .response(HttpStatus.CONFLICT.value(), Problem.insecurePassword)
+                    }
                 }
-        }
-    }
+            )
 
-    @PostMapping(Uris.Users.TOKEN)
-    fun token(
-        @RequestBody input: UserCreateTokenInputModel,
-    ): ResponseEntity<*> {
-        val res = userService.createToken(input.username, input.password)
-        return when (res) {
-            is Success ->
-                ResponseEntity.status(HttpStatus.OK)
-                    .body(UserTokenCreateOutputModel(res.value.tokenValue))
 
-            is Failure ->
-                when (res.value) {
-                    TokenCreationError.UserOrPasswordAreInvalid ->
-                        Problem.response(400, Problem.userOrPasswordAreInvalid)
+
+    /**Create User*/
+    @PostMapping
+    fun createUserAccount(
+        @RequestBody body: UserInputModel,
+        authInvitation: AuthInvitation
+    ): ResponseEntity<*> =
+        userService
+            .createUser(body.username, body.password, authInvitation.token)
+            .fold(
+                onSuccess = { userId ->
+                    ResponseEntity
+                        .status(HttpStatus.CREATED)
+                        .body(userId)
+                },
+                onFailure = { error ->
+                    when (error) {
+                        is CreateUserError.UserAlreadyExists ->
+                            Problem.response(HttpStatus.BAD_REQUEST.value(), Problem.userAlreadyExists)
+
+                        is CreateUserError.InsecurePassword ->
+                            Problem.response(HttpStatus.CONFLICT.value(), Problem.insecurePassword)
+
+                        is CreateUserError.InvalidInvitationCode ->
+                            Problem.response(HttpStatus.BAD_REQUEST.value(), Problem.invalidInvitationCode)
+
+                        is CreateUserError.InvitationCodeAlreadyUsed ->
+                            Problem.response(HttpStatus.CONFLICT.value(), Problem.invitationCodeAlreadyUsed)
+
+                        is CreateUserError.InvitationCodeExpired ->
+                            Problem.response(HttpStatus.GONE.value(), Problem.invitationCodeExpired)
+                    }
                 }
-        }
-    }
+            )
 
-    @PostMapping(Uris.Users.LOGOUT)
-    fun logout(user: AuthenticatedUser) {
-        userService.revokeToken(user.token)
-    }
 
-    @GetMapping(Uris.Users.GET_BY_ID)
-    fun getById(
-        @PathVariable id: String,
-    ) {
-        TODO("TODO")
-    }
+    /**Create Login*/
+    @PostMapping("/login")
+    fun login(
+        @RequestBody body: UserInputModel
+    ): ResponseEntity<*> =
+        userService
+            .login(body.username, body.password)
+            .fold(
+                onSuccess = { tokenInfo ->
+                    ResponseEntity
+                        .status(HttpStatus.OK)
+                        .body(tokenInfo)
+                },
+                onFailure = { error ->
+                    when (error) {
+                        is LoginError.UserOrPasswordAreInvalid ->
+                            Problem.response(HttpStatus.UNAUTHORIZED.value(), Problem.invalidCredentials)
+                    }
+                }
+            )
 
-    @GetMapping(Uris.Users.HOME)
-    fun getUserHome(userAuthenticatedUser: AuthenticatedUser): UserHomeOutputModel {
-        return UserHomeOutputModel(
-            id = userAuthenticatedUser.user.id,
-            username = userAuthenticatedUser.user.username,
-        )
-    }
 
-    @GetMapping(Uris.Users.ALL)
-    fun getAll(): List<UserHomeOutputModel> {
-        val res = userService.getAll()
-        return res.map { UserHomeOutputModel(it.id, it.username) }
-    }
+    /**Create Logout*/
+    @PostMapping("/logout")
+    fun logout(
+        authUser: AuthenticatedUser
+    ): ResponseEntity<*> =
+        userService
+            .logout(authUser.user)
+            .fold(
+                onSuccess = {
+                    ResponseEntity
+                        .status(HttpStatus.NO_CONTENT)
+                        .build<Any>()
+                },
+                onFailure = { error ->
+                    when (error) {
+                        is LogoutError.TokenNotFound ->
+                            Problem.response(HttpStatus.NOT_FOUND.value(), Problem.tokenNotFound)
+                    }
+                }
+            )
+
+    /**Create Invite*/
+    @PostMapping("/invitation")
+    fun createInvitation(
+        authUser: AuthenticatedUser
+    ): ResponseEntity<*> =
+        userService
+            .newInvite(authUser.user)
+            .fold(
+                onSuccess = { invitationCode ->
+                    ResponseEntity
+                        .status(HttpStatus.CREATED)
+                        .body(invitationCode)
+                },
+                onFailure = { error ->
+                    ResponseEntity
+                        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .build<Any>()
+                }
+            )
+
+
+    /**Get Specific User*/
+    @GetMapping("/{userId}")
+    fun getUserById(
+        @PathVariable userId: Int
+    ): ResponseEntity<*> =
+        userService
+            .getUserById(userId)
+            .fold(
+                onSuccess = { user ->
+                    ResponseEntity
+                        .status(HttpStatus.OK)
+                        .body(user)
+                },
+                onFailure = { error ->
+                    when (error) {
+                        is GetUserError.UserNotFound ->
+                            Problem.response(HttpStatus.NOT_FOUND.value(), Problem.userNotFound)
+                    }
+                }
+            )
+
+    /**Get Me(loged in)*/
+    @GetMapping("/me")
+    fun getMyself(
+        authUser: AuthenticatedUser
+    ): ResponseEntity<*> =
+        userService
+            .getUserById(authUser.user.id)
+            .fold(
+                onSuccess = { user ->
+                    ResponseEntity
+                        .status(HttpStatus.OK)
+                        .body(user)
+                },
+                onFailure = { error ->
+                    when (error) {
+                        is GetUserError.UserNotFound ->
+                            Problem.response(HttpStatus.NOT_FOUND.value(), Problem.userNotFound)
+                    }
+                }
+            )
+
+    /**Get all Users*/
+    @GetMapping
+    fun getAllUsers(
+    ): ResponseEntity<*> =
+        ResponseEntity
+            .status(HttpStatus.OK)
+            .body(userService.getAllUsers())
 }

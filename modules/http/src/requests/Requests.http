@@ -1,0 +1,113 @@
+### ============================================================================
+### ENVIRONMENT VARIABLES & CONFIGURATION
+### ============================================================================
+@Port = 8080
+@Api = chelas-poker-dice
+@BaseUri = http://localhost:{{Port}}/{{Api}}
+@UserUri = users
+
+### USER 1 - System Administrator
+@U1Name = Cristiano
+@U1Pass = ChampionsLeague
+@U1Token = JL4_X0MxYx7TdJPFSWetbUzKqy5sO4uFc5B2lIZVWX0=
+@U1Invite = MLCFWx3I38oKY5UvD85vAAVGIruUjv1bVB1CK1ODJkc=
+
+
+### USER X - Regular User (via invitation)
+@UxName = Ronaldo
+@UxPass = ChampionsLeague
+@UxToken = ZCKmHT4E-yj8tAAf15_bK-LoJQ8CN1qaNyL13VYG0Ek=
+@UxInvite = hzMjdBLpFYzH-1xg80gAQCYQsRDoLUpvXizE6_mQzhM=
+
+### ============================================================================
+### USER 1 - SYSTEM ADMINISTRATOR FLOW
+### ============================================================================
+
+### CREATE FIRST USER (System Initialization)
+
+POST {{BaseUri}}/{{UserUri}}/admin
+Content-Type: application/json
+
+{
+    "username": "{{U1Name}}",
+    "password": "{{U1Pass}}"
+}
+
+### LOGIN - 1st User (Get Authentication Token)
+
+POST {{BaseUri}}/{{UserUri}}/login
+Content-Type: application/json
+
+{
+    "username": "{{U1Name}}",
+    "password": "{{U1Pass}}"
+}
+
+### LOGOUT - 1st User (remove token)
+
+POST {{BaseUri}}/{{UserUri}}/logout
+Content-Type: application/json
+Authorization: Bearer {{U1Token}}
+
+
+### create invitation
+
+POST {{BaseUri}}/{{UserUri}}/invitation
+Content-Type: application/json
+Authorization: Bearer {{U1Token}}
+
+
+### GET CURRENT USER PROFILE (User 1)
+GET {{BaseUri}}/{{UserUri}}/me
+Content-Type: application/json
+Authorization: Bearer {{U1Token}}
+
+### ============================================================================
+### USER X - INVITED USER FLOW
+### ============================================================================
+
+### Create Other Users
+
+POST {{BaseUri}}/{{UserUri}}
+Content-Type: application/json
+Authorization: Bearer {{U1Invite}}
+
+{
+    "username": "{{UxName}}",
+    "password": "{{UxPass}}"
+}
+
+### LOGIN - 1st User (create token and save)
+
+POST {{BaseUri}}/{{UserUri}}/login
+Content-Type: application/json
+
+{
+    "username": "{{UxName}}",
+    "password": "{{UxPass}}"
+}
+
+### LOGOUT - 1st User (remove token)
+
+POST {{BaseUri}}/{{UserUri}}/login
+Content-Type: application/json
+Authorization: Bearer {{UxToken}}
+
+### create invitation
+
+POST {{BaseUri}}/{{UserUri}}/invitation
+Content-Type: application/json
+Authorization: Bearer {{UxToken}}
+
+### GET CURRENT USER PROFILE (User x)
+GET {{BaseUri}}/{{UserUri}}/me
+Content-Type: application/json
+Authorization: Bearer {{UxToken}}
+
+### ============================================================================
+### USER MANAGEMENT (Additional Operations)
+### ============================================================================
+
+### GET ALL USERS (User 1 views all users)
+GET {{BaseUri}}/{{UserUri}}
+Content-Type: application/json

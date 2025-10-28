@@ -23,6 +23,14 @@ class Problem(type: String) {
         val insecurePassword = Problem("insecure-password")
         val userOrPasswordAreInvalid = Problem("user-or-password-are-invalid")
         val invalidRequestContent = Problem("invalid-request-content")
+        val invalidCredentials = Problem("invalid-credentials")
+        val userNotFound = Problem("user-not-found")
+
+        /** ------------------------------INVITATION CODE------------------------------------------**/
+        val invalidInvitationCode = Problem("invalid-invitation-code")
+        val invitationCodeAlreadyUsed = Problem("invitation-code-already-used")
+        val invitationCodeExpired = Problem("invitation-code-expired")
+        val tokenNotFound = Problem("token-not-found")
 
         /** ------------------------------LOBBY------------------------------------------**/
         val lobbyAlreadyExists = Problem("lobby-already-exists")

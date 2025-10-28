@@ -12,7 +12,6 @@ import pt.isel.daw.pokerdice.http.model.user.UserCreateInputModel
 import pt.isel.daw.pokerdice.http.model.user.UserCreateTokenInputModel
 import pt.isel.daw.pokerdice.http.model.user.UserHomeOutputModel
 import pt.isel.daw.pokerdice.http.model.user.UserTokenCreateOutputModel
-import pt.isel.daw.pokerdice.repository.game.BootstrapRepository
 import pt.isel.daw.pokerdice.repository.game.InvitationRepository
 import pt.isel.daw.pokerdice.repository.game.LobbiesRepository
 import pt.isel.daw.pokerdice.repository.game.MatchPlayersRepository
