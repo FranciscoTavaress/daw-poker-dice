@@ -251,13 +251,17 @@ open class MemPlayersRepository(
         }
     }
 
-    override fun resetPlayerStates(lobbyId: UUID) {
+    override fun updateAllPlayersState(
+        lobbyId: UUID,
+        state: Player.PlayerState,
+        gameState: Player.GameState
+    ) {
         val now = System.currentTimeMillis()
         players.replaceAll { player ->
             if (player.lobbyId == lobbyId) {
                 player.copy(
-                    state = Player.PlayerState.WaitingInLobby,
-                    gameState = Player.GameState.NotInGame,
+                    state = state,
+                    gameState = gameState,
                     updatedAt = now,
                 )
             } else {

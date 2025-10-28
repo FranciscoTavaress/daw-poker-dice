@@ -67,7 +67,7 @@ interface PlayersRepository {
         ante: Int,
     )
 
-    fun resetPlayerStates(lobbyId: UUID)
+    fun updateAllPlayersState(lobbyId: UUID, state: Player.PlayerState, gameState: Player.GameState)
 
     fun clear()
 }

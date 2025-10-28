@@ -305,13 +305,18 @@ class JdbiPlayersRepository(
             .execute()
     }
 
-    // quando a partida acaba, voltam para o respetivo lobby
-    override fun resetPlayerStates(lobbyId: UUID) {
+
+    // verificar esta funçao mais tarde
+    override fun updateAllPlayersState(
+        lobbyId: UUID,
+        state: Player.PlayerState,
+        gameState: Player.GameState
+    ) {
         handle.createUpdate(
             """
             UPDATE dbo.Players p
-            SET state = 'waiting',
-                game_state = 'not_in_game',
+            SET state = :state,
+                game_state = :game_state,
                 balance = l.initial_balance,
                 updated_at = :now
             FROM dbo.Lobbies l
@@ -320,9 +325,12 @@ class JdbiPlayersRepository(
             """.trimIndent(),
         )
             .bind("lobbyId", lobbyId)
+            .bind("state", state.toDbValue())
+            .bind("game_state", gameState.toDbValue())
             .bind("now", System.currentTimeMillis())
             .execute()
     }
+
 
     override fun clear() {
         TODO("Not yet implemented")

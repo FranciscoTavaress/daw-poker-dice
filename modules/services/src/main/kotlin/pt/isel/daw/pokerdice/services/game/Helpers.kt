@@ -48,7 +48,11 @@ fun Transaction.finishMatch(
     winner: Int?,
 ) {
     this.matchRepository.finishMatch(match.id, winner)
-    this.playersRepository.resetPlayerStates(match.lobbyId)
+    this.playersRepository.updateAllPlayersState(
+        match.lobbyId,
+        Player.PlayerState.WaitingInLobby,
+        Player.GameState.NotInGame
+    )
     this.lobbiesRepository.updateLobbyState(match.lobbyId, Lobby.LobbyState.Full)
 }
 

@@ -3,6 +3,7 @@ package pt.isel.daw.pokerdice.services.game
 import org.springframework.stereotype.Service
 import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.game.LobbyPlayersInfo
+import pt.isel.daw.pokerdice.domain.game.Player
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
 import pt.isel.daw.pokerdice.services.errors.LobbyError
@@ -29,14 +30,11 @@ open class LobbiesService(
         initialBalance: Int,
         ante: Int,
     ): LobbyCreationResult {
-        return transactionManager.run { ts ->
-            val lobbyRepo = ts.lobbiesRepository
-            val playerRepo = ts.playersRepository
-
+        return transactionManager.run {
             val error =
                 when {
-                    playerRepo.isPlayerInAnyLobby(host.id) -> LobbyError.UserAlreadyInLobby
-                    lobbyRepo.isLobbyNameTaken(name) -> LobbyError.LobbyNameAlreadyExists
+                    playersRepository.isPlayerInAnyLobby(host.id) -> LobbyError.UserAlreadyInLobby
+                    lobbiesRepository.isLobbyNameTaken(name) -> LobbyError.LobbyNameAlreadyExists
                     expectedPlayers < 2 -> LobbyError.InvalidExpectedPlayers
                     rounds <= 0 -> LobbyError.InvalidRounds
                     ante <= 0 -> LobbyError.InvalidAnte
@@ -49,7 +47,7 @@ open class LobbiesService(
 
             // criar lobby
             val lobbyId =
-                lobbyRepo.createLobby(
+                lobbiesRepository.createLobby(
                     name,
                     description,
                     host,
@@ -58,7 +56,7 @@ open class LobbiesService(
                     initialBalance,
                     ante,
                 )
-            playerRepo.createPlayer(
+            playersRepository.createPlayer(
                 host.id,
                 lobbyId,
                 initialBalance,
@@ -71,19 +69,17 @@ open class LobbiesService(
         lobbyId: UUID,
         user: User,
     ): LobbyJoinResult {
-        return transactionManager.run { ts ->
-            val lobbyRepo = ts.lobbiesRepository
-            val playerRepo = ts.playersRepository
+        return transactionManager.run {
 
             val lobby =
-                lobbyRepo.findLobbyByUUID(lobbyId)
+                lobbiesRepository.findLobbyByUUID(lobbyId)
                     ?: return@run failure(LobbyError.LobbyNotFound)
 
-            val numOfCurrentPlayers = playerRepo.countPlayersInLobby(lobbyId)
+            val numOfCurrentPlayers = playersRepository.countPlayersInLobby(lobbyId)
 
             val error =
                 when {
-                    playerRepo.isPlayerInAnyLobby(user.id) -> LobbyError.UserAlreadyInLobby
+                    playersRepository.isPlayerInAnyLobby(user.id) -> LobbyError.UserAlreadyInLobby
                     lobby.state !is Lobby.LobbyState.WaitingForPlayers -> LobbyError.LobbyIsNotWaiting
                     numOfCurrentPlayers >= lobby.matchSettings.maxPlayers -> LobbyError.LobbyIsFull
                     else -> null
@@ -92,7 +88,7 @@ open class LobbiesService(
             error?.let { return@run failure(it) }
 
             val created =
-                playerRepo.createPlayer(
+                playersRepository.createPlayer(
                     user.id,
                     lobbyId,
                     lobby.matchSettings.initialBalance,
@@ -100,7 +96,7 @@ open class LobbiesService(
 
             // Atualizar o estado do lobby para "full" se atingir o máximo de jogadores
             if (numOfCurrentPlayers + 1 == lobby.matchSettings.maxPlayers) {
-                lobbyRepo.updateLobbyState(lobbyId, Lobby.LobbyState.Full)
+                lobbiesRepository.updateLobbyState(lobbyId, Lobby.LobbyState.Full)
             }
 
             return@run success(lobbyId)
@@ -111,50 +107,48 @@ open class LobbiesService(
         lobbyId: UUID,
         user: User,
     ): LobbyLeaveResult {
-        return transactionManager.run { ts ->
-            val lobbyRepo = ts.lobbiesRepository
-            val playerRepo = ts.playersRepository
-            val matchRepo = ts.matchRepository
+        return transactionManager.run {
 
             val lobby =
-                lobbyRepo.findLobbyByUUID(lobbyId)
+                lobbiesRepository.findLobbyByUUID(lobbyId)
                     ?: return@run failure(LobbyError.LobbyNotFound)
 
-            if (!(playerRepo.isPlayerInThisLobby(user.id, lobbyId))) {
+            if (!(playersRepository.isPlayerInThisLobby(user.id, lobbyId))) {
                 return@run failure(LobbyError.UserIsNotInLobby)
             }
 
-            val activeMatch = matchRepo.findActiveByLobby(lobbyId)
+            val activeMatch = matchRepository.findActiveByLobby(lobbyId)
             if (activeMatch != null) {
                 return@run failure(LobbyError.CannotLeaveDuringMatch)
             }
-            playerRepo.leaveLobby(user.id, lobbyId)
+            playersRepository.leaveLobby(user.id, lobbyId)
 
             if (user.id == lobby.host.id) {
-                lobbyRepo.updateLobbyState(lobbyId, Lobby.LobbyState.ClosedByHost(user.id))
-                // TODO("Notificar os outros jogadores")
+                lobbiesRepository.updateLobbyState(lobbyId, Lobby.LobbyState.ClosedByHost(user.id))
+                playersRepository.updateAllPlayersState(
+                    lobbyId,
+                    Player.PlayerState.PlayerOffline,
+                    Player.GameState.NotInGame
+                )
             } else if (lobby.state == Lobby.LobbyState.Full) {
-                lobbyRepo.updateLobbyState(lobbyId, Lobby.LobbyState.WaitingForPlayers)
+                lobbiesRepository.updateLobbyState(lobbyId, Lobby.LobbyState.WaitingForPlayers)
             }
 
             return@run success(lobbyId)
         }
     }
 
-    fun getLobbyInfo(lobbyId: UUID): LobbyInfoResult =
-        transactionManager.run { ts ->
-            val lobbyRepo = ts.lobbiesRepository
-
+    fun getLobbyInfo(lobbyId: UUID): LobbyInfoResult = transactionManager.run {
             val lobbyInfo =
-                lobbyRepo.getLobbyInfo(lobbyId)
+                lobbiesRepository.getLobbyInfo(lobbyId)
                     ?: return@run failure(LobbyError.LobbyNotFound)
 
             success(lobbyInfo)
-        }
-
-    fun getAll(): List<Lobby> {
-        return transactionManager.run { ts ->
-            ts.lobbiesRepository.findAll()
-        }
     }
+
+
+    fun getAll(): List<Lobby> = transactionManager.run {
+        lobbiesRepository.findAll()
+    }
+
 }
