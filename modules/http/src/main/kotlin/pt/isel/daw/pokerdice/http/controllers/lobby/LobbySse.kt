@@ -37,7 +37,7 @@ class LobbySse {
         }
 
 
-    @GetMapping("/api/lobbies/{lobbyId}/events")
+    @GetMapping("/chelas-poker-dice/lobbies/{lobbyId}/events")
     fun subscribe(
         @PathVariable lobbyId: String,
         @RequestHeader(value = "Last-Event-ID", required = false) lastEventId: String?,
@@ -107,17 +107,22 @@ class LobbySse {
         lock.withLock { listeners.removeIf { it.lobbyId == listener.lobbyId && it.callback == listener.callback } }
 
 
-    private fun keepAlive() =
+    private fun keepAlive() {
+        val snapshot: List<Listener>
         lock.withLock {
-            logger.info("Sending keep-alive to {} listeners", listeners.size)
-            listeners.forEach {
-                try {
-                    it.callback()
-                } catch (ex: Exception) {
-                    logger.info("Failed to send keep-alive: {}", ex.message)
-                }
+            snapshot = listeners.toList()  // copiar listeners de forma segura
+        }
+
+        logger.info("Sending keep-alive to {} listeners", snapshot.size)
+        snapshot.forEach {
+            try {
+                it.callback()
+            } catch (ex: Exception) {
+                logger.info("Failed to send keep-alive: {}", ex.message)
             }
         }
+    }
+
 
 
     fun broadcastToLobby(lobbyId: UUID, eventName: String, data: Any) {
@@ -128,7 +133,7 @@ class LobbySse {
         logger.info("Broadcasting $eventName to ${targets.size} listeners of lobby $lobbyId")
         targets.forEach { listener ->
             try {
-                listener.callback.invoke()
+                listener.callback
             } catch (ex: Exception) {
                 logger.info("Failed to broadcast to $lobbyId: {}", ex.message)
             }
@@ -137,7 +142,7 @@ class LobbySse {
 
     @PreDestroy
     fun destroy() {
-        logger.info("Stopping SSE executor")
+        logger.info("Shutting down LobbySsE executor")
         executor.shutdown()
     }
 }

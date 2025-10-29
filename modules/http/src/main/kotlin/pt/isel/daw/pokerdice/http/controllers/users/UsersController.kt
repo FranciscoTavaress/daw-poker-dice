@@ -14,6 +14,7 @@ import pt.isel.daw.pokerdice.services.game.*
 @RestController
 class UsersController(
     private val userService: UserService,
+    private val usersSse: UsersSse,
 ) {
 
     /**Create Administrator*/
@@ -54,6 +55,10 @@ class UsersController(
             .createUser(body.username, body.password, authInvitation.token)
             .fold(
                 onSuccess = { userId ->
+                    usersSse.broadcast(
+                        "user-created",
+                        mapOf("id" to userId, "username" to body.username)
+                    )
                     ResponseEntity
                         .status(HttpStatus.CREATED)
                         .body(userId)

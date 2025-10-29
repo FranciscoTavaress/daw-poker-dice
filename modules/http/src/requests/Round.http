@@ -1,15 +1,15 @@
 ### Get Round Status
-POST http://localhost:8080/api/lobbies
+POST http://localhost:8080/chelas-poker-dice/lobbies
 Content-Type: application/json
 Authorization: Bearer
 
 ### Play my first turn
-POST http://localhost:8080/api/lobbies
+POST http://localhost:8080/chelas-poker-dice/lobbies
 Content-Type: application/json
 Authorization: Bearer
 
 ### Play my turn -- se  hold todos e o ultimo a jogar update balnce
-POST http://localhost:8080/api/lobbies
+POST http://localhost:8080/chelas-poker-dice/lobbies
 Content-Type: application/json
 Authorization: Bearer
 {

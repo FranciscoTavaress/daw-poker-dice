@@ -1,43 +1,43 @@
-@authToken = xxh15vogVf40a81Gcn6kA6P0tbnkbcdzcm5iUeHnebA=
-@authToken2 = Lh3IwxRUDXI70a5y6c1jOHCYYZR0jdW_Lqos7FYAkcU=
-@LobbyToken = 6f333058-ad27-4b79-86c6-20c5dec34bb7
-@MatchToken = 8265b9d8-77c4-4528-8e84-32dc6621eb7d
+@authToken = vfhuAItR7o5kkT_y4moTFXdzAUnHzgbzjOS9YRtylcA=
+@authToken2 = OGuIBUnUyRt1xO_1Gau4nRuJzaogJQc28KzWQok9ydQ=
+@LobbyToken = 9497811d-15c5-40b1-af8a-48864071c55b
+@MatchToken = 860ced83-119c-4c2d-870c-1840b59d3e92
 
 ### Start a new Match by host
-POST http://localhost:8080/api/match/lobby/{{LobbyToken}}
+POST http://localhost:8080/chelas-poker-dice/match/lobby/{{LobbyToken}}
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 
 ### Play
-POST http://localhost:8080/api/match/play/{{MatchToken}}
+POST http://localhost:8080/chelas-poker-dice/match/play/{{MatchToken}}
 Content-Type: application/json
-Authorization: Bearer {{authToken2}}
+Authorization: Bearer {{authToken}}
 
 
 ### Play Again
-POST http://localhost:8080/api/match/play/again/{{MatchToken}}
+POST http://localhost:8080/chelas-poker-dice/match/play/again/{{MatchToken}}
 Content-Type: application/json
-Authorization: Bearer {{authToken2}}
+Authorization: Bearer {{authToken}}
 
 {
-  "holdDices": []
+  "holdDices": [1,2]
 }
 
 ### Hold Dice
-POST http://localhost:8080/api/match/hold/{{MatchToken}}
+POST http://localhost:8080/chelas-poker-dice/match/hold/{{MatchToken}}
 Content-Type: application/json
-Authorization: Bearer {{authToken2}}
+Authorization: Bearer {{authToken}}
 
 
 ### Begin Round
-POST http://localhost:8080/api/match/round/begin/{{MatchToken}}
+POST http://localhost:8080/chelas-poker-dice/match/round/begin/{{MatchToken}}
 Content-Type: application/json
 
 ### Complete Round
-POST http://localhost:8080/api/match/round/complete/{{MatchToken}}
+POST http://localhost:8080/chelas-poker-dice/match/round/complete/{{MatchToken}}
 Content-Type: application/json
 
 ### Get Match Status
-GET http://localhost:8080/api/match/info/{{MatchToken}}
+GET http://localhost:8080/chelas-poker-dice/match/info/{{MatchToken}}
 Content-Type: application/json

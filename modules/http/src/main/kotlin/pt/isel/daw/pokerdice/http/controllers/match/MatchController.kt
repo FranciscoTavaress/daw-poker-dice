@@ -25,6 +25,7 @@ import java.util.UUID
 @RestController
 class MatchController(
     private val matchServices: MatchService,
+    private val matchSse: MatchSse
 ) {
     @PostMapping(Uris.Match.CREATE)
     fun createMatch(
@@ -47,7 +48,16 @@ class MatchController(
             when (result) {
                 is Success -> {
                     val hand = result.value
-                    success(HandResultOutput(hand.dice.map { it.face.name }, EvaluatedHand.convert(hand).rank.toString()))
+                    val data = HandResultOutput(hand.dice.map { it.face.name }, EvaluatedHand.convert(hand).rank.toString())
+                    matchSse.broadcastToMatch(
+                        UUID.fromString(matchId),
+                        "player-roll",
+                        mapOf(
+                            "player" to authUser.user.username,
+                            "hand" to data
+                        )
+                    )
+                    success(data)
                 }
                 is Failure -> failure(result.value)
             }
@@ -86,7 +96,16 @@ class MatchController(
             when (result) {
                 is Success -> {
                     val hand = result.value
-                    success(HandResultOutput(hand.dice.map { it.face.name }, EvaluatedHand.convert(hand).rank.toString()))
+                    val data = HandResultOutput(hand.dice.map { it.face.name }, EvaluatedHand.convert(hand).rank.toString())
+                    matchSse.broadcastToMatch(
+                        UUID.fromString(matchId),
+                        "player-end-turn",
+                        mapOf(
+                            "player" to authUser.user.username,
+                            "hand" to data
+                        )
+                    )
+                    success(data)
                 }
                 is Failure -> failure(result.value)
             }
@@ -98,11 +117,18 @@ class MatchController(
     fun completeRound(
         @PathVariable matchId: String,
     ): ResponseEntity<*> {
-        val result = matchServices.completeRound(UUID.fromString(matchId))
-
         val messageResult =
-            when (result) {
-                is Success -> success(InfoOutput(result.value))
+            when (val result = matchServices.completeRound(UUID.fromString(matchId))) {
+                is Success -> {
+                    val info = InfoOutput(result.value)
+                    matchSse.broadcastToMatch(
+                        UUID.fromString(matchId),
+                        "round-complete",
+                        info
+                    )
+                    success(info)
+                }
+
                 is Failure -> failure(result.value)
             }
 
@@ -116,6 +142,14 @@ class MatchController(
         handler(matchServices.startRound(UUID.fromString(matchId)), HttpStatus.OK) {
                 error ->
             error.toHttp()
+        }.also { resp ->
+            if (resp.statusCode.is2xxSuccessful) {
+                matchSse.broadcastToMatch(
+                    UUID.fromString(matchId),
+                    "round-start",
+                    mapOf("matchId" to matchId)
+                )
+            }
         }
 
     @GetMapping(Uris.Match.HAND)
