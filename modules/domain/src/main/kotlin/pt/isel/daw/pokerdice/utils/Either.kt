@@ -19,5 +19,14 @@ fun <R> success(value: R) = Either.Right(value)
 
 fun <L> failure(error: L) = Either.Left(error)
 
+// adicionado
+fun <L, R, T> Either<L, R>.mapSuccess(transform: (R) -> T) : Either<L, T> {
+    return when (this) {
+        is Success -> Success(transform(this.value))
+        is Failure -> this
+    }
+}
+
+
 typealias Success<S> = Either.Right<S>
 typealias Failure<F> = Either.Left<F>

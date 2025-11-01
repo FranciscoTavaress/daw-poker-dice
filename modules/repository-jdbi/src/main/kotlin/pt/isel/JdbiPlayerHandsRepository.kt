@@ -54,6 +54,7 @@ class JdbiPlayerHandsRepository(
             .execute()
     }
 
+
     override fun finalizeCurrentHand(
         roundId: Int,
         playerId: Int,

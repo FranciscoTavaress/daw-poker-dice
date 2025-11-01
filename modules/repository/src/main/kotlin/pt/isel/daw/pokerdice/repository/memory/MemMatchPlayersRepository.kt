@@ -3,7 +3,7 @@ package pt.isel.daw.pokerdice.repository.memory
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.MatchPlayerTurn
-import pt.isel.daw.pokerdice.domain.game.MatchPlayers
+import pt.isel.daw.pokerdice.domain.game.MatchPlayer
 import pt.isel.daw.pokerdice.domain.game.Player
 import pt.isel.daw.pokerdice.repository.game.MatchPlayersRepository
 import java.util.UUID
@@ -11,10 +11,10 @@ import java.util.UUID
 @Repository
 @Profile("in-memory")
 open class MemMatchPlayersRepository(
-    private val matchPlayers: MutableList<MatchPlayers>,
+    private val matchPlayers: MutableList<MatchPlayer>,
     private val players: MutableList<Player>,
 ) : MatchPlayersRepository {
-    override fun getActiveMatchPlayers(matchId: UUID): List<MatchPlayers>? {
+    override fun getActiveMatchPlayers(matchId: UUID): List<MatchPlayer>? {
         val activePlayers =
             matchPlayers
                 .filter { it.matchId == matchId && it.isActive }
@@ -71,7 +71,7 @@ open class MemMatchPlayersRepository(
 
         val playersToAdd =
             lobbyPlayers.mapIndexed { index, player ->
-                MatchPlayers(
+                MatchPlayer(
                     matchId = matchId,
                     playerId = player.id,
                     seatNumber = index,

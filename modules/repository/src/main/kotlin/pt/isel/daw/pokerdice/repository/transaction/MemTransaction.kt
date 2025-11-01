@@ -2,7 +2,7 @@ package pt.isel.daw.pokerdice.repository.transaction
 import pt.isel.daw.pokerdice.domain.game.Invitation
 import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.game.Match
-import pt.isel.daw.pokerdice.domain.game.MatchPlayers
+import pt.isel.daw.pokerdice.domain.game.MatchPlayer
 import pt.isel.daw.pokerdice.domain.game.Player
 import pt.isel.daw.pokerdice.domain.game.PlayerHand
 import pt.isel.daw.pokerdice.domain.game.Round
@@ -34,7 +34,7 @@ class MemTransaction() : Transaction {
     private val sharedPlayers: MutableList<Player> = mutableListOf()
     private val sharedRounds: MutableList<Round> = mutableListOf()
     private val sharedPlayersHand: MutableList<PlayerHand> = mutableListOf()
-    private val sharedMatchPlayers: MutableList<MatchPlayers> = mutableListOf()
+    private val sharedMatchPlayers: MutableList<MatchPlayer> = mutableListOf()
 
     override val usersRepository: UsersRepository = MemUsersRepository(sharedUsers, sharedTokens)
     override val lobbiesRepository: LobbiesRepository = MemLobbiesRepository(sharedLobbies, sharedUsers, sharedPlayers)

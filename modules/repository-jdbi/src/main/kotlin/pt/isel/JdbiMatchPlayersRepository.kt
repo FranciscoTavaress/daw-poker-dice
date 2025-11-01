@@ -5,7 +5,7 @@ import org.jdbi.v3.core.kotlin.mapTo
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.MatchPlayerTurn
-import pt.isel.daw.pokerdice.domain.game.MatchPlayers
+import pt.isel.daw.pokerdice.domain.game.MatchPlayer
 import pt.isel.daw.pokerdice.repository.game.MatchPlayersRepository
 import java.util.UUID
 
@@ -14,7 +14,8 @@ import java.util.UUID
 class JdbiMatchPlayersRepository(
     private val handle: Handle,
 ) : MatchPlayersRepository {
-    override fun getActiveMatchPlayers(matchId: UUID): List<MatchPlayers>? {
+
+    override fun getActiveMatchPlayers(matchId: UUID): List<MatchPlayer>? {
         return handle.createQuery(
             """
             SELECT 
@@ -29,7 +30,7 @@ class JdbiMatchPlayersRepository(
             """.trimIndent(),
         )
             .bind("matchId", matchId)
-            .mapTo<MatchPlayers>()
+            .mapTo<MatchPlayer>()
             .list()
             .takeIf { it.isNotEmpty() }
     }
@@ -38,16 +39,22 @@ class JdbiMatchPlayersRepository(
         matchId: UUID,
         playerIds: List<Int>,
     ) {
+        if(playerIds.isEmpty()) return
+
+        // Criamos manualmente um array SQL (int4[]) porque o JDBI não converte List<Int> automaticamente para ARRAY em Postgres
+        val sqlArray = handle.connection.createArrayOf("int4", playerIds.toTypedArray())
+
         handle.createUpdate(
             """
             UPDATE dbo.MatchPlayers
             SET is_active = FALSE
             WHERE match_id = :matchId
-              AND player_id = ANY(:playerIds)
+                AND is_active = TRUE
+                AND player_id = ANY(:playerIds)
             """.trimIndent(),
         )
             .bind("matchId", matchId)
-            .bind("playerIds", playerIds)
+            .bind("playerIds",sqlArray)
             .execute()
     }
 

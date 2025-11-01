@@ -151,10 +151,10 @@ class UsersController(
     /**Get Specific User*/
     @GetMapping(Uris.Users.GET_BY_ID)
     fun getUserById(
-        @PathVariable userId: Int
+        @PathVariable id: Int
     ): ResponseEntity<*> =
         userService
-            .getUserById(userId)
+            .getUserById(id)
             .fold(
                 onSuccess = { user ->
                     ResponseEntity

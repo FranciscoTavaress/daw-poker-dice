@@ -92,8 +92,10 @@ open class MemLobbiesRepository(
             }
             .sortedByDescending { it.createdAt }
 
+
     override fun getLobbyInfo(lobbyId: UUID): LobbyPlayersInfo? {
         val lobby = lobbies.find { it.id == lobbyId } ?: return null
+        if(lobby.state is Lobby.LobbyState.ClosedByHost) return null
         val playersInLobby = players.filter { it.lobbyId == lobbyId && it.state !is Player.PlayerState.PlayerOffline }
         val playerInfos =
             playersInLobby.map { player ->
@@ -103,6 +105,7 @@ open class MemLobbiesRepository(
 
         return LobbyPlayersInfo(lobby.name.value, lobby.state.toDbValue(), playerInfos)
     }
+
 
     override fun clear() {
         lobbies.clear()

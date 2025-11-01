@@ -47,6 +47,7 @@ class JdbiLobbiesRepository(
             """
             INSERT INTO dbo.Lobbies (name, description, host_id, expected_players, rounds, initial_balance, ante, state, created_at, updated_at)
             VALUES (:name, :description, :host_id, :expected_players, :rounds, :initial_balance, :ante, :state, :created_at, :updated_at)
+            RETURNING id
             """.trimIndent(),
         )
             .bind("name", name)
@@ -59,7 +60,7 @@ class JdbiLobbiesRepository(
             .bind("state", Lobby.LobbyState.WaitingForPlayers.toDbValue())
             .bind("created_at", now)
             .bind("updated_at", now)
-            .executeAndReturnGeneratedKeys("id")
+            .executeAndReturnGeneratedKeys()
             .mapTo(UUID::class.java)
             .one()
     }
@@ -78,29 +79,70 @@ class JdbiLobbiesRepository(
             .singleOrNull()
     }
 
-    override fun findAll(): List<Lobby> =
-        handle.createQuery(
+    override fun findAll(): List<Lobby> {
+        return handle.createQuery(
             """
-            select $lobbySelectClause            
-            from dbo.Lobbies as l
-            join dbo.Users as u on l.host_id = u.id
-            order by l.created_at desc
+            SELECT $lobbySelectClause            
+            FROM dbo.Lobbies AS l
+            JOIN dbo.Users AS u ON l.host_id = u.id
+            ORDER BY l.created_at DESC 
             """.trimIndent(),
         )
             .mapTo<Lobby>()
-            .list() as List<Lobby>
+            .list()
+    }
+
+
 
     override fun getLobbyInfo(lobbyId: UUID): LobbyPlayersInfo? {
-        TODO("Not yet implemented")
+        val lobbyPlayers = handle.createQuery(
+            """
+        SELECT 
+            p.id       AS player_id,
+            u.username AS username
+        FROM dbo.Players p
+        JOIN dbo.Users  u ON u.id = p.user_id
+        WHERE p.lobby_id = :lobbyId
+          AND p.state <> 'offline'
+        ORDER BY p.created_at
+        """.trimIndent()
+        )
+            .bind("lobbyId", lobbyId)
+            .mapTo<LobbyPlayersInfo.PlayerInfo>()
+            .list()
+
+        if (lobbyPlayers.isEmpty()) return null
+
+        data class LobbyHeader(val lobbyName: String, val lobbyState: String)
+
+        val lobbyHeader = handle.createQuery(
+            """
+        SELECT 
+            l.name  AS lobbyName,
+            l.state AS lobbyState
+        FROM dbo.Lobbies l
+        WHERE l.id = :lobbyId
+          AND l.state <> 'closed'
+        """.trimIndent()
+        )
+            .bind("lobbyId", lobbyId)
+            .mapToBean(LobbyHeader::class.java)
+            .singleOrNull() ?: return null
+
+        return LobbyPlayersInfo(
+            lobbyName = lobbyHeader.lobbyName,
+            lobbyState = lobbyHeader.lobbyState,
+            players = lobbyPlayers
+        )
     }
 
     override fun isLobbyNameTaken(name: String): Boolean =
         handle.createQuery(
             """
-            select exists(
-              select 1
-              from dbo.Lobbies
-              where name = :name
+            SELECT exists(
+              SELECT 1
+              FROM dbo.Lobbies
+              WHERE name = :name
             )
             """.trimIndent(),
         )

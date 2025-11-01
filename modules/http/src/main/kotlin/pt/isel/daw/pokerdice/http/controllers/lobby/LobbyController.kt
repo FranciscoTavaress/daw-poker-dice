@@ -12,9 +12,11 @@ import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
 import pt.isel.daw.pokerdice.http.Uris
 import pt.isel.daw.pokerdice.http.mappers.handler
 import pt.isel.daw.pokerdice.http.mappers.toHttp
+import pt.isel.daw.pokerdice.http.model.lobby.LobbyIdOutput
 import pt.isel.daw.pokerdice.http.model.lobby.LobbyInputModel
 import pt.isel.daw.pokerdice.http.model.lobby.LobbyOutputModel
 import pt.isel.daw.pokerdice.services.game.LobbiesService
+import pt.isel.daw.pokerdice.utils.mapSuccess
 import java.util.UUID
 
 @RestController
@@ -38,43 +40,51 @@ class LobbyController(
                 input.ante,
             )
 
-        return handler(result, HttpStatus.CREATED) { error -> error.toHttp() }
+        val output = result.mapSuccess { lobbyId -> LobbyIdOutput(lobbyId) }
+
+        return handler(output, HttpStatus.CREATED) { error -> error.toHttp() }
     }
 
     @PostMapping(Uris.Lobby.JOIN)
     fun joinLobby(
-        @PathVariable lobbyId: String,
+        @PathVariable lobbyId: UUID,
         authUser: AuthenticatedUser,
-    ): ResponseEntity<*> =
-        handler(lobbiesService.join(UUID.fromString(lobbyId), authUser.user), HttpStatus.OK) { error ->
-            error.toHttp()
-        }.also { resp ->
-            if (resp.statusCode.is2xxSuccessful) {
-                lobbySse.broadcastToLobby(
-                    UUID.fromString(lobbyId),
+    ): ResponseEntity<*> {
+        val result = lobbiesService.join(lobbyId, authUser.user)
+            .mapSuccess { id ->
+                lobbySse.broadcastToLobby(lobbyId,
                     "player-joined",
                     mapOf("username" to authUser.user.username)
                 )
+                LobbyIdOutput(id)
             }
+
+        return handler(result, HttpStatus.OK) { error ->
+            error.toHttp()
         }
+    }
 
 
     @PutMapping(Uris.Lobby.LEAVE)
     fun leaveLobby(
-        @PathVariable lobbyId: String,
+        @PathVariable lobbyId: UUID,
         authUser: AuthenticatedUser,
-    ): ResponseEntity<*> =
-        handler(lobbiesService.leaveLobby(UUID.fromString(lobbyId), authUser.user), HttpStatus.OK) { error ->
-            error.toHttp()
-        }.also { resp ->
-            if (resp.statusCode.is2xxSuccessful) {
+    ): ResponseEntity<*> {
+        val result = lobbiesService.leaveLobby(lobbyId, authUser.user)
+            .mapSuccess { id ->
                 lobbySse.broadcastToLobby(
-                    UUID.fromString(lobbyId),
+                    lobbyId,
                     "player-left",
                     mapOf("username" to authUser.user.username)
                 )
+                LobbyIdOutput(id)
             }
+
+        return handler(result, HttpStatus.OK) { error ->
+            error.toHttp()
         }
+    }
+
 
 
     @GetMapping(Uris.Lobby.LOBBY_INFO)

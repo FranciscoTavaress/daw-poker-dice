@@ -5,7 +5,7 @@ POST http://localhost:8080/chelas-poker-dice/admin
 Content-Type: application/json
 
 {
-  "username": "Gui",
+  "username": "chico",
   "password": "metallica"
 }
 
@@ -14,7 +14,7 @@ POST http://localhost:8080/chelas-poker-dice/users/token
 Content-Type: application/json
 
 {
-  "username": "Gui",
+  "username": "chico",
   "password": "metallica"
 }
 
@@ -22,16 +22,16 @@ Content-Type: application/json
 ### Invitation
 POST http://localhost:8080/chelas-poker-dice/users/invitation
 Content-Type: application/json
-Authorization: Bearer vfhuAItR7o5kkT_y4moTFXdzAUnHzgbzjOS9YRtylcA=
+Authorization: Bearer Mj7Cc-COV8Q4pg2_OW53SfNfx7ftZqiHdAaPaGgbh34=
 
 
 ### Create another user
 POST http://localhost:8080/chelas-poker-dice/users
 Content-Type: application/json
-Authorization: Bearer DtgrM14nDKI4TP4ZU3GuHESN4NKC2N3tQaIBKkwqwQA=
+Authorization: Bearer N3FkCHV6_j1HQbHHth2LMs34W3MOPhX1QcL0OwoVABY=
 
 {
-"username": "Andre",
+"username": "martim",
 "password": "sandrini"
 }
 
@@ -41,7 +41,7 @@ POST http://localhost:8080/chelas-poker-dice/users/token
 Content-Type: application/json
 
 {
-  "username": "Andre",
+  "username": "martim",
   "password": "sandrini"
 }
 

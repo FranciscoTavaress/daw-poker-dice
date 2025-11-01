@@ -14,8 +14,27 @@ import java.util.UUID
 class JdbiPlayersRepository(
     private val handle: Handle,
 ) : PlayersRepository {
+
+
     override fun findById(playerId: Int): Player? {
-        TODO("Not yet implemented")
+        return handle.createQuery(
+            """
+        SELECT 
+            id,
+            user_id,
+            lobby_id,
+            state,
+            game_state,
+            balance,
+            created_at,
+            updated_at
+        FROM dbo.Players
+        WHERE id = :playerId
+        """.trimIndent(),
+        )
+            .bind("playerId", playerId)
+            .mapTo<Player>()
+            .firstOrNull()
     }
 
     override fun createPlayer(
@@ -258,6 +277,10 @@ class JdbiPlayersRepository(
         matchId: UUID,
         playerIds: List<Int>,
     ) {
+
+        // Criamos manualmente um array SQL (int4[]) porque o JDBI não converte List<Int> automaticamente para ARRAY em Postgres
+        val sqlArray = handle.connection.createArrayOf("int4", playerIds.toTypedArray())
+
         handle.createUpdate(
             """
             UPDATE dbo.Players p
@@ -273,7 +296,7 @@ class JdbiPlayersRepository(
             """.trimIndent(),
         )
             .bind("matchId", matchId)
-            .bind("playerIds", playerIds)
+            .bind("playerIds", sqlArray)
             .bind("now", System.currentTimeMillis())
             .execute()
     }
@@ -283,6 +306,10 @@ class JdbiPlayersRepository(
         playersIds: List<Int>,
         ante: Int,
     ) {
+
+        // Criamos manualmente um array SQL (int4[]) porque o JDBI não converte List<Int> automaticamente para ARRAY em Postgres
+        val sqlArray = handle.connection.createArrayOf("int4", playersIds.toTypedArray())
+
         handle.createUpdate(
             """
             UPDATE dbo.Players p
@@ -299,7 +326,7 @@ class JdbiPlayersRepository(
             """.trimIndent(),
         )
             .bind("matchId", matchId)
-            .bind("playersIds", playersIds)
+            .bind("playersIds", sqlArray)
             .bind("ante", ante)
             .bind("now", System.currentTimeMillis())
             .execute()

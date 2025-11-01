@@ -9,8 +9,8 @@ data class Player(
     val state: PlayerState,
     val gameState: GameState,
     val balance: Int,
-    val createdAt: Long? = null,
-    val updatedAt: Long? = null,
+    val createdAt: Long,
+    val updatedAt: Long
 ) {
     val isTurn get() = gameState is GameState.Turn
     val isExcluded get() = gameState is GameState.Excluded

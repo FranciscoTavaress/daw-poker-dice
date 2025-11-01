@@ -1,7 +1,7 @@
-@authToken = vfhuAItR7o5kkT_y4moTFXdzAUnHzgbzjOS9YRtylcA=
-@authToken2 = OGuIBUnUyRt1xO_1Gau4nRuJzaogJQc28KzWQok9ydQ=
-@LobbyToken = 9497811d-15c5-40b1-af8a-48864071c55b
-@MatchToken = 860ced83-119c-4c2d-870c-1840b59d3e92
+@authToken = Mj7Cc-COV8Q4pg2_OW53SfNfx7ftZqiHdAaPaGgbh34=
+@authToken2 = -uXxex6R5QLDjUrkm7_VJIdwuwQD1EI8V_6LcfWzzLI=
+@LobbyToken = 868f0e61-4421-4855-b7f4-9efc1d3bfa4d
+@MatchToken = 188eef36-0243-4203-ad11-f003b46e602b
 
 ### Start a new Match by host
 POST http://localhost:8080/chelas-poker-dice/match/lobby/{{LobbyToken}}

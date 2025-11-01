@@ -1,11 +1,11 @@
 package pt.isel.daw.pokerdice.repository.game
 
 import pt.isel.daw.pokerdice.domain.game.MatchPlayerTurn
-import pt.isel.daw.pokerdice.domain.game.MatchPlayers
+import pt.isel.daw.pokerdice.domain.game.MatchPlayer
 import java.util.UUID
 
 interface MatchPlayersRepository {
-    fun getActiveMatchPlayers(matchId: UUID): List<MatchPlayers>?
+    fun getActiveMatchPlayers(matchId: UUID): List<MatchPlayer>?
 
     fun deactivatePlayers(
         matchId: UUID,

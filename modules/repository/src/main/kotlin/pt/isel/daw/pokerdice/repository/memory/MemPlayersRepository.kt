@@ -3,7 +3,7 @@ package pt.isel.daw.pokerdice.repository.memory
 import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.ActivePlayerMatch
-import pt.isel.daw.pokerdice.domain.game.MatchPlayers
+import pt.isel.daw.pokerdice.domain.game.MatchPlayer
 import pt.isel.daw.pokerdice.domain.game.Player
 import pt.isel.daw.pokerdice.repository.game.PlayersRepository
 import java.util.UUID
@@ -12,7 +12,7 @@ import java.util.UUID
 @Profile("in-memory")
 open class MemPlayersRepository(
     private val players: MutableList<Player>,
-    private val matchPlayers: MutableList<MatchPlayers>,
+    private val matchPlayers: MutableList<MatchPlayer>,
 ) : PlayersRepository {
     private var playerIdCounter = 0
 

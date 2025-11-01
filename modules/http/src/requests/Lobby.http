@@ -1,6 +1,6 @@
-@authToken = vfhuAItR7o5kkT_y4moTFXdzAUnHzgbzjOS9YRtylcA=
-@authToken2 = OGuIBUnUyRt1xO_1Gau4nRuJzaogJQc28KzWQok9ydQ=
-@LobbyToken =  9497811d-15c5-40b1-af8a-48864071c55b
+@authToken = Mj7Cc-COV8Q4pg2_OW53SfNfx7ftZqiHdAaPaGgbh34=
+@authToken2 = -uXxex6R5QLDjUrkm7_VJIdwuwQD1EI8V_6LcfWzzLI=
+@LobbyToken = 868f0e61-4421-4855-b7f4-9efc1d3bfa4d
 
 ### Create Lobbie
 POST http://localhost:8080/chelas-poker-dice/lobbies
@@ -13,7 +13,7 @@ Authorization: Bearer {{authToken}}
   "expectedPlayers": 2,
   "rounds": 5,
   "initialBalance": 10,
-  "ante": 9
+  "ante": 2
 }
 
 ### Join Lobbie

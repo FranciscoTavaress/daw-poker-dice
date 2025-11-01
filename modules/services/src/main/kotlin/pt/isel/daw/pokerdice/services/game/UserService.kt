@@ -38,7 +38,7 @@ sealed class LogoutError {
 }
 typealias LogoutResult = Either<LogoutError, Unit>
 
-sealed class NewInviteError {}
+sealed class NewInviteError
 typealias NewInviteResult = Either<NewInviteError, String>
 
 sealed class GetUserError {

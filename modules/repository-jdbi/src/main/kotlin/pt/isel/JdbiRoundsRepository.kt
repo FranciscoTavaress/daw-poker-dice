@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.Round
 import pt.isel.daw.pokerdice.domain.game.RoundPlayersInfo
 import pt.isel.daw.pokerdice.repository.game.RoundsRepository
+import pt.isel.mapper.PlayerHandInfoMapper
 import java.util.UUID
 
 @Repository
@@ -14,25 +15,27 @@ import java.util.UUID
 class JdbiRoundsRepository(
     private val handle: Handle,
 ) : RoundsRepository {
+
     override fun createRound(
         matchId: UUID,
         roundIdx: Int,
         starterSeat: Int,
         totalBet: Int,
     ): Int? {
-        return handle.createQuery(
+        return handle.createUpdate(
             """
             INSERT INTO dbo.Round (match_id, round_idx, starter_seat, total_bet, state)
             VALUES (:matchId, :roundIdx, :starterSeat, :totalBet, 'in_progress')
             RETURNING id
-            """.trimIndent(),
+            """.trimIndent()
         )
             .bind("matchId", matchId)
             .bind("roundIdx", roundIdx)
             .bind("starterSeat", starterSeat)
             .bind("totalBet", totalBet)
+            .executeAndReturnGeneratedKeys()
             .mapTo<Int>()
-            .singleOrNull()
+            .one()
     }
 
     override fun isRoundInProgress(
@@ -157,7 +160,76 @@ class JdbiRoundsRepository(
         lobbyId: UUID,
         roundIndex: Int,
     ): RoundPlayersInfo {
-        TODO("Not yet implemented")
+
+        data class RoundHeader(val id: Int, val roundIdx: Int, val totalBet: Int, val state: String)
+
+        val round = handle.createQuery(
+            """
+        SELECT
+            id,
+            round_idx AS roundIdx,
+            total_bet AS totalBet,
+            state 
+        FROM dbo.Round
+        WHERE match_id = :matchId AND round_idx = :roundIdx
+        LIMIT 1
+        """.trimIndent()
+        )
+            .bind("matchId", matchId)
+            .bind("roundIdx", roundIndex)
+            .mapToBean(RoundHeader::class.java)
+            .firstOrNull()
+
+
+        val showHands : Boolean = (round!!.state == "in_progress") // string hardcoded,, alterar mais tarde
+
+        // Jogadores por ordem de seat + última mão do round
+        val playersHand = handle.createQuery(
+        """
+            SELECT
+                u.username,
+                CASE
+                  WHEN :showHands = TRUE
+                   AND p.game_state IN ('turn','already_played')
+                   AND p.game_state <> 'excluded'
+                  THEN ph_last.hand
+                  ELSE NULL
+                END AS last_hand,
+                p.balance,
+                p.game_state
+            FROM dbo.MatchPlayers mp
+            JOIN dbo.Players p ON p.id = mp.player_id
+            JOIN dbo.Users   u ON u.id = p.user_id
+            LEFT JOIN (
+                SELECT ph.player_id, ph.hand
+                FROM dbo.PlayersHands ph
+                JOIN (
+                    SELECT player_id, MAX(num_tries) AS max_try
+                    FROM dbo.PlayersHands
+                    WHERE round_id = :roundId
+                    GROUP BY player_id
+                ) mx ON mx.player_id = ph.player_id
+                   AND ph.round_id   = :roundId
+                   AND ph.num_tries  = mx.max_try
+            ) ph_last ON ph_last.player_id = p.id
+            WHERE mp.match_id = :matchId
+              AND mp.is_active = TRUE
+            ORDER BY mp.seat ASC
+            """.trimIndent()
+        )
+            .bind("matchId", matchId)
+            .bind("roundId", round.id)
+            .bind("showHands", showHands)
+            .mapTo<RoundPlayersInfo.PlayerHandInfo>()
+            .list()
+
+
+        return RoundPlayersInfo(
+            roundIdx = roundIndex,
+            totalBet = round.totalBet,
+            players = playersHand
+        )
+
     }
 
     override fun clear() {

@@ -2,7 +2,7 @@ package pt.isel.daw.pokerdice
 
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import pt.isel.daw.pokerdice.domain.game.MatchPlayers
+import pt.isel.daw.pokerdice.domain.game.MatchPlayer
 import pt.isel.daw.pokerdice.domain.game.Player
 import pt.isel.daw.pokerdice.repository.memory.MemMatchPlayersRepository
 import java.util.UUID
@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 
 class MemMatchPlayersRepositoryTest {
     private lateinit var repo: MemMatchPlayersRepository
-    private lateinit var matchPlayers: MutableList<MatchPlayers>
+    private lateinit var matchPlayers: MutableList<MatchPlayer>
     private lateinit var players: MutableList<Player>
 
     private val matchId = UUID.randomUUID()
@@ -53,8 +53,8 @@ class MemMatchPlayersRepositoryTest {
         playerId: Int,
         seat: Int,
         isActive: Boolean = true,
-    ): MatchPlayers {
-        val mp = MatchPlayers(matchId, playerId, seat, isActive)
+    ): MatchPlayer {
+        val mp = MatchPlayer(matchId, playerId, seat, isActive)
         matchPlayers.add(mp)
         return mp
     }
