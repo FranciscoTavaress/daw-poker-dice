@@ -22,13 +22,13 @@ Content-Type: application/json
 ### Invitation
 POST http://localhost:8080/chelas-poker-dice/users/invitation
 Content-Type: application/json
-Authorization: Bearer Mj7Cc-COV8Q4pg2_OW53SfNfx7ftZqiHdAaPaGgbh34=
+Authorization: Bearer NyuA66RLbqGJSLaSDelqCHwPuQUoT1ToWARm627rdWo=
 
 
 ### Create another user
 POST http://localhost:8080/chelas-poker-dice/users
 Content-Type: application/json
-Authorization: Bearer N3FkCHV6_j1HQbHHth2LMs34W3MOPhX1QcL0OwoVABY=
+Authorization: Bearer 7w_7ka_ZGIJ5A3CzuI64CbE60K94slX52LRcY01n6_Y=
 
 {
 "username": "martim",

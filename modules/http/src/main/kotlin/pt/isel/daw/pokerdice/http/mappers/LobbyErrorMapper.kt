@@ -14,7 +14,7 @@ private val lobbyErrorMap: Map<LobbyError, Problem> =
         LobbyError.InvalidRounds to Problem.invalidRounds,
         LobbyError.InvalidAnte to Problem.invalidAnte,
         LobbyError.InvalidInitialBalance to Problem.invalidInitialBalance,
-        LobbyError.InitialBalanceLessThanAnte to Problem.initialAnteLessThanAnt,
+        LobbyError.InitialBalanceLessThanAnte to Problem.initialBalanceLessThanAnt,
         // Join
         LobbyError.LobbyNotFound to Problem.lobbyNotFound,
         LobbyError.LobbyIsFull to Problem.lobbyIsFull,
@@ -23,9 +23,11 @@ private val lobbyErrorMap: Map<LobbyError, Problem> =
         // Leave
         LobbyError.LobbyNotFoundLeave to Problem.lobbyNotFound,
         LobbyError.UserIsNotInLobby to Problem.userIsNotInLobby,
+        LobbyError.CannotLeaveDuringMatch to Problem.cannotLeaveDuringMatch,
     )
 
 /**
  * Convert um LobbyError no par (status, Problem)
  */
-fun LobbyError.toHttp(): Pair<Int, Problem> = this.status to (lobbyErrorMap[this] ?: Problem.internalServerError)
+fun LobbyError.toHttp(): Pair<Int, Problem> =
+    this.status to (lobbyErrorMap[this] ?: Problem.internalServerError)

@@ -36,4 +36,5 @@ private val matchErrorMap: Map<MatchError, Problem> =
 /**
  * Converte um MatchError no par (status, Problem)
  */
-fun MatchError.toHttp(): Pair<Int, Problem> = this.status to (matchErrorMap[this] ?: Problem.internalServerError)
+fun MatchError.toHttp(): Pair<Int, Problem> =
+    this.status to (matchErrorMap[this] ?: Problem.internalServerError)

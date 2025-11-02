@@ -6,6 +6,7 @@ import pt.isel.daw.pokerdice.domain.users.Token
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.domain.users.UsersDomain
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
+import pt.isel.daw.pokerdice.services.errors.UserError
 import pt.isel.daw.pokerdice.utils.Either
 import pt.isel.daw.pokerdice.utils.failure
 import pt.isel.daw.pokerdice.utils.success
@@ -13,38 +14,18 @@ import java.time.Duration
 import kotlin.text.isBlank
 import kotlin.time.toKotlinDuration
 
-sealed class CreateAdminError {
-    data object UserAlreadyExists : CreateAdminError()
-    data object InsecurePassword : CreateAdminError()
-}
-typealias CreateAdminResult = Either<CreateAdminError, Int>
 
-sealed class CreateUserError {
-    data object UserAlreadyExists : CreateUserError()
-    data object InsecurePassword : CreateUserError()
-    data object InvalidInvitationCode : CreateUserError()
-    data object InvitationCodeAlreadyUsed : CreateUserError()
-    data object InvitationCodeExpired : CreateUserError()
-}
-typealias CreateUserResult = Either<CreateUserError, Int>
+typealias CreateAdminResult = Either<UserError, Int>
 
-sealed class TokenError {
-    data object UserOrPasswordAreInvalid : TokenError()
-}
-typealias TokenResult = Either<TokenError, TokenExternalInfo>
+typealias CreateUserResult = Either<UserError, Int>
 
-sealed class LogoutError {
-    data object TokenNotFound : LogoutError()
-}
-typealias LogoutResult = Either<LogoutError, Unit>
+typealias TokenResult = Either<UserError, TokenExternalInfo>
 
-sealed class NewInviteError
-typealias NewInviteResult = Either<NewInviteError, String>
+typealias LogoutResult = Either<UserError, Unit>
 
-sealed class GetUserError {
-    data object UserNotFound : GetUserError()
-}
-typealias GetUserResult = Either<GetUserError, User>
+typealias NewInviteResult = Either<UserError, String>
+
+typealias GetUserResult = Either<UserError, User>
 
 @Service
 open class UserService(
@@ -58,7 +39,7 @@ open class UserService(
         password: String
     ): CreateAdminResult {
         if (!usersDomain.isSafePassword(password)) {
-            return failure(CreateAdminError.InsecurePassword)
+            return failure(UserError.InsecurePassword)
         }
         val passwordValidationInfo = usersDomain.createPasswordValidationInformation(password)
 
@@ -66,7 +47,7 @@ open class UserService(
             val usersRepository = usersRepository
 
             if (usersRepository.isUserStoredByUsername(username)) {
-                failure(CreateAdminError.UserAlreadyExists)
+                failure(UserError.UserAlreadyExists)
             } else {
 
                 val id = usersRepository.storeUser(username, passwordValidationInfo)
@@ -81,7 +62,7 @@ open class UserService(
         invitationCode: String
     ): CreateUserResult {
         if (!usersDomain.isSafePassword(password)) {
-            return failure(CreateUserError.InsecurePassword)
+            return failure(UserError.InsecurePassword)
         }
         val passwordValidationInfo = usersDomain.createPasswordValidationInformation(password)
 
@@ -90,15 +71,15 @@ open class UserService(
             val invitationRepository = invitationRepository
 
             if (usersRepository.isUserStoredByUsername(username)) {
-                failure(CreateUserError.UserAlreadyExists)
+                failure(UserError.UserAlreadyExists)
             } else {
                 val invitation = invitationRepository.getValidInvitationByCode(invitationCode)
                 if (invitation == null) {
-                    failure(CreateUserError.InvalidInvitationCode)
+                    failure(UserError.InvalidInvitationCode)
                 } else if (invitation.usedBy != null) {
-                    failure(CreateUserError.InvitationCodeAlreadyUsed)
+                    failure(UserError.InvitationCodeAlreadyUsed)
                 } else if (invitation.expiresAt < clock.now().toEpochMilliseconds()) {
-                    failure(CreateUserError.InvitationCodeExpired)
+                    failure(UserError.InvitationCodeExpired)
                 } else {
                     val id = usersRepository.storeUser(username, passwordValidationInfo)
                     invitationRepository.markInvitationAsUsed(invitationCode, id)
@@ -113,16 +94,16 @@ open class UserService(
         password: String,
     ): TokenResult {
         if (username.isBlank() || password.isBlank()) {
-            return failure(TokenError.UserOrPasswordAreInvalid)
+            return failure(UserError.UserOrPasswordAreInvalid)
         }
 
         return transactionManager.run {
             val usersRepository = usersRepository
             val user: User = usersRepository.getUserByUsername(username)
-                ?: return@run failure(TokenError.UserOrPasswordAreInvalid)
+                ?: return@run failure(UserError.UserOrPasswordAreInvalid)
 
             if (!usersDomain.validatePassword(password, user.passwordValidation)) {
-                return@run failure(TokenError.UserOrPasswordAreInvalid)
+                return@run failure(UserError.UserOrPasswordAreInvalid)
             }
 
             val tokenValue = usersDomain.generateTokenValue()
@@ -150,7 +131,7 @@ open class UserService(
         return transactionManager.run {
             val usersRepository = usersRepository
             val tokensRevoked = usersRepository.revokeUserTokens(user.id)
-            if (tokensRevoked > 0) success(Unit) else failure(LogoutError.TokenNotFound)
+            if (tokensRevoked > 0) success(Unit) else failure(UserError.TokenNotFound)
         }
     }
 
@@ -184,7 +165,7 @@ open class UserService(
             (if (user != null) {
                 success(user)
             } else {
-                failure(GetUserError.UserNotFound)
+                failure(UserError.UserNotFound)
             }) as GetUserResult
         }
     }

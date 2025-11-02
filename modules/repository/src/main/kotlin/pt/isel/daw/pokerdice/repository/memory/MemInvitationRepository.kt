@@ -16,11 +16,9 @@ open class MemInvitationRepository(
 
 
     private val clock: Clock = Clock.System
-    private val idCounter: AtomicInteger = AtomicInteger(1)
 
     override fun storeInvitation(code: String, createdBy: Int, expiresAt: Instant) {
         val invitation = Invitation(
-            id = idCounter.getAndIncrement(),
             code = code,
             createdBy = createdBy,
             usedBy = null,
@@ -46,7 +44,7 @@ open class MemInvitationRepository(
         val invitationIndex = invitations.indexOfFirst { it.code == code }
         if (invitationIndex != -1) {
             val invitation = invitations[invitationIndex]
-            invitations[invitationIndex] = invitation.copy(usedBy = usedBy)
+            invitations[invitationIndex] = invitation.copy(usedBy = usedBy, usedAt = clock.now().toEpochMilliseconds())
         }
     }
 

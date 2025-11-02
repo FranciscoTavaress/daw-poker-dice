@@ -44,13 +44,14 @@ class Problem(type: String) {
         val lobbyClosed = Problem("lobby-closed")
         val lobbyNotFull = Problem("lobby-not-full")
         val userNotHost = Problem("user-not-host")
+        val cannotLeaveDuringMatch = Problem("cannot-leave-during-match")
 
         /** ------------------------------LOBBY CREATION ATTRIBUTES------------------------------------------**/
         val invalidExpectedPlayers = Problem("invalid-expected-players")
         val invalidRounds = Problem("invalid-rounds")
         val invalidAnte = Problem("invalid-ante")
         val invalidInitialBalance = Problem("invalid-initial-balance")
-        val initialAnteLessThanAnt = Problem("initial-ante-less-than")
+        val initialBalanceLessThanAnt = Problem("initial-balance-less-than-ante")
 
         /** ------------------------------MATCH------------------------------------------**/
         val matchNotFound = Problem("match-not-found")
