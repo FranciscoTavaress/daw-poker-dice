@@ -1,7 +1,7 @@
 ### ============================================================================
 ### ENVIRONMENT VARIABLES & CONFIGURATION
 ### ============================================================================
-@Port = 8080
+@Port = 8180
 @Api = chelas-poker-dice
 @BaseUri = http://localhost:{{Port}}/{{Api}}
 @UserUri = users

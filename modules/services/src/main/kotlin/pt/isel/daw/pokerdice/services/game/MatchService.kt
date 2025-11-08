@@ -29,9 +29,9 @@ typealias GetHandResult = Either<MatchError, Hand>
 typealias CompleteRoundResult = Either<MatchError, String>
 
 sealed class StartRoundOutcome {
-    data class RoundStarted(val roundId: Int) : StartRoundOutcome()
+    data class RoundStarted(val roundIdx: Int) : StartRoundOutcome()
 
-    data class MatchCompletedEarly(val winnerName: String) : StartRoundOutcome()
+    data class MatchCompletedEarly(val winner: String) : StartRoundOutcome()
 }
 typealias StartRoundResult = Either<MatchError, StartRoundOutcome>
 
@@ -82,6 +82,7 @@ class MatchService(
                 )
 
             if (insertedSeats != currentPlayers) {
+                rollback()
                 return@run failure(MatchError.UpdatingMatchPlayers)
             }
 
@@ -217,7 +218,7 @@ class MatchService(
 
             roundsRepository.markCompleted(roundId)
 
-            val isLastRound: Boolean = match.currentRound == match.totalRounds - 1
+            val isLastRound: Boolean = match.currentRound == match.totalRounds
             if (isLastRound) {
                 this.finishMatch(match, winner = null)
                 return@run success("Partida Terminada")
@@ -227,10 +228,10 @@ class MatchService(
 
             val message: String =
                 if (isTie) {
-                    val names = winners.map { this.usernameOfPlayerId(it) }
+                    val names = winners.map { playersRepository.usernameOfPlayer(it) }
                     "Tie in round ${round.roundIdx} between ${names.joinToString(", ")}."
                 } else {
-                    val name = this.usernameOfPlayerId(winners.first())
+                    val name = playersRepository.usernameOfPlayer(winners.first())
                     "Winner of round ${round.roundIdx}: $name"
                 }
 
@@ -256,7 +257,7 @@ class MatchService(
                 return@run failure(MatchError.NotEnoughActivePlayers)
             }
 
-            val nextRoundIndex = (match.currentRound ?: -1) + 1
+            val nextRoundIndex = (match.currentRound ?: 0) + 1
 
             if (nextRoundIndex >= match.totalRounds) {
                 return@run failure(MatchError.HasReachedRoundsLimit)
@@ -269,7 +270,7 @@ class MatchService(
                 val winner = canPay.first()
 
                 this.finishMatch(match, winner.playerId)
-                val winnerName = this.usernameOfPlayerId(winner.playerId)
+                val winnerName = playersRepository.usernameOfPlayer(winner.playerId)!!
                 return@run success(StartRoundOutcome.MatchCompletedEarly(winnerName))
             }
 
@@ -310,7 +311,7 @@ class MatchService(
             playersRepository.setAllGameState(matchId, Player.GameState.WaitingForTurn) // Atualiza todos para WaitingForTurn
             playersRepository.updatePlayerState(starterPlayer.playerId, Player.GameState.Turn) // Atualiza o starter para Turn
 
-            success(StartRoundOutcome.RoundStarted(roundId))
+            success(StartRoundOutcome.RoundStarted(nextRoundIndex))
         }
 
     fun getPlayerHand(

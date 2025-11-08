@@ -1,36 +1,36 @@
-@authToken = YzdItjtLvL3v3P-yl5T8TVsbOtpX4Sq4hdQwLJCRmoE=
-@authToken2 = o9Crr0awJx0OcdPX8GMo-6wlA4RiiPVdZ9XGtzeBhks=
-@LobbyToken = ef1345e4-2aab-44f3-97c6-389e0686ccd0
+@authToken = LVIc4wzr3iLsZgJCEf0AqGEvFV7fygf3f-Q4SgQxsJc=
+@authToken2 = WRzb-BWUAGDM8nSTtD16KHJoB2aV5cQtrfqe7y4zn-Q=
+@authToken3 = wphxrqNpppGkODsL6ahdYFNRPzAY-thQK1wHU7WAWY0=
+@LobbyToken = 6588246d-92a5-4ccc-9809-7efa48b48a6d
 
 ### Create Lobbie
-POST http://localhost:8080/chelas-poker-dice/lobbies
+POST http://localhost:8180/chelas-poker-dice/lobbies
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 {
-  "name": "Chico Lobby2",
-  "description": "Master Of Puppets",
-  "expectedPlayers": 2,
+  "name": "Chico Lobby",
+  "description": "Master of Puppets",
+  "expectedPlayers": 3,
   "rounds": 5,
   "initialBalance": 10,
   "ante": 2
 }
 
 ### Join Lobbie
-POST http://localhost:8080/chelas-poker-dice/lobbies/join/{{LobbyToken}}
+POST http://localhost:8180/chelas-poker-dice/lobbies/join/{{LobbyToken}}
 Content-Type: application/json
-Authorization: Bearer {{authToken2}}
+Authorization: Bearer {{authToken3}}
 
 ### Get all Lobbies
 GET http://localhost:8180/api/lobbies
 Content-Type: application/json
 
-### Get Lobby Info
-GET http://localhost:8080/chelas-poker-dice/lobbies/info/{{LobbyToken}}
+### Leave Lobby
+PUT http://localhost:8180/chelas-poker-dice/lobbies/leave/{{LobbyToken}}
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
-### Leave Lobby
-PUT http://localhost:8080/chelas-poker-dice/lobbies/leave/{{LobbyToken}}
+### Get Lobby Info
+GET http://localhost:8180/chelas-poker-dice/lobbies/info/{{LobbyToken}}
 Content-Type: application/json
-Authorization: Bearer {{authToken}}

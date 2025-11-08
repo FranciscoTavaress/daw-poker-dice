@@ -37,6 +37,20 @@ class JdbiPlayersRepository(
             .firstOrNull()
     }
 
+    override fun usernameOfPlayer(playerId: Int): String? {
+        return  handle.createQuery(
+            """
+        SELECT u.username
+        FROM dbo.Players p
+        JOIN dbo.Users   u ON u.id = p.user_id
+        WHERE p.id = :playerId
+        """
+        )
+            .bind("playerId", playerId)
+            .mapTo(String::class.java)
+            .singleOrNull()
+    }
+
     override fun createPlayer(
         userId: Int,
         lobbyId: UUID,
@@ -149,7 +163,8 @@ class JdbiPlayersRepository(
             """
             SELECT COUNT(*)::int
             FROM dbo.Players
-            WHERE lobby_id = :lobbyId AND state IN ('waiting', 'playing')
+            WHERE lobby_id = :lobbyId 
+                AND state <> 'offline'
             """.trimIndent(),
         )
             .bind("lobbyId", lobbyId)
@@ -278,9 +293,6 @@ class JdbiPlayersRepository(
         playerIds: List<Int>,
     ) {
 
-        // Criamos manualmente um array SQL (int4[]) porque o JDBI não converte List<Int> automaticamente para ARRAY em Postgres
-        val sqlArray = handle.connection.createArrayOf("int4", playerIds.toTypedArray())
-
         handle.createUpdate(
             """
             UPDATE dbo.Players p
@@ -296,7 +308,7 @@ class JdbiPlayersRepository(
             """.trimIndent(),
         )
             .bind("matchId", matchId)
-            .bind("playerIds", sqlArray)
+            .bind("playerIds", playerIds.toTypedArray())
             .bind("now", System.currentTimeMillis())
             .execute()
     }
@@ -306,9 +318,6 @@ class JdbiPlayersRepository(
         playersIds: List<Int>,
         ante: Int,
     ) {
-
-        // Criamos manualmente um array SQL (int4[]) porque o JDBI não converte List<Int> automaticamente para ARRAY em Postgres
-        val sqlArray = handle.connection.createArrayOf("int4", playersIds.toTypedArray())
 
         handle.createUpdate(
             """
@@ -326,7 +335,7 @@ class JdbiPlayersRepository(
             """.trimIndent(),
         )
             .bind("matchId", matchId)
-            .bind("playersIds", sqlArray)
+            .bind("playersIds", playersIds.toTypedArray())
             .bind("ante", ante)
             .bind("now", System.currentTimeMillis())
             .execute()

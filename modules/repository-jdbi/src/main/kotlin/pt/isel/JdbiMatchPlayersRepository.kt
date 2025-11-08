@@ -41,9 +41,6 @@ class JdbiMatchPlayersRepository(
     ) {
         if(playerIds.isEmpty()) return
 
-        // Criamos manualmente um array SQL (int4[]) porque o JDBI não converte List<Int> automaticamente para ARRAY em Postgres
-        val sqlArray = handle.connection.createArrayOf("int4", playerIds.toTypedArray())
-
         handle.createUpdate(
             """
             UPDATE dbo.MatchPlayers
@@ -54,7 +51,7 @@ class JdbiMatchPlayersRepository(
             """.trimIndent(),
         )
             .bind("matchId", matchId)
-            .bind("playerIds",sqlArray)
+            .bind("playerIds", playerIds.toTypedArray())
             .execute()
     }
 
@@ -97,6 +94,7 @@ class JdbiMatchPlayersRepository(
               TRUE
             FROM dbo.Players p
             WHERE p.lobby_id = :lobbyId
+                AND p.state <> 'offline'
             """.trimIndent(),
         )
             .bind("matchId", matchId)

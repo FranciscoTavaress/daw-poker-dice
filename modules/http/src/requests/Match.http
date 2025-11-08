@@ -1,43 +1,44 @@
-@authToken = YzdItjtLvL3v3P-yl5T8TVsbOtpX4Sq4hdQwLJCRmoE=
-@authToken2 = o9Crr0awJx0OcdPX8GMo-6wlA4RiiPVdZ9XGtzeBhks=
-@LobbyToken = ef1345e4-2aab-44f3-97c6-389e0686ccd0
-@MatchToken = 188eef36-0243-4203-ad11-f003b46e602b
+@authToken = LVIc4wzr3iLsZgJCEf0AqGEvFV7fygf3f-Q4SgQxsJc=
+@authToken2 = WRzb-BWUAGDM8nSTtD16KHJoB2aV5cQtrfqe7y4zn-Q=
+@authToken3 = wphxrqNpppGkODsL6ahdYFNRPzAY-thQK1wHU7WAWY0=
+@LobbyToken = 6588246d-92a5-4ccc-9809-7efa48b48a6d
+@MatchToken = 3a768152-0370-4072-b281-e1418f61baa9
 
 ### Start a new Match by host
-POST http://localhost:8080/chelas-poker-dice/match/lobby/{{LobbyToken}}
+POST http://localhost:8180/chelas-poker-dice/match/lobby/{{LobbyToken}}
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 
 ### Play
-POST http://localhost:8080/chelas-poker-dice/match/play/{{MatchToken}}
+POST http://localhost:8180/chelas-poker-dice/match/play/{{MatchToken}}
 Content-Type: application/json
-Authorization: Bearer {{authToken}}
+Authorization: Bearer {{authToken3}}
 
 
 ### Play Again
-POST http://localhost:8080/chelas-poker-dice/match/play/again/{{MatchToken}}
+POST http://localhost:8180/chelas-poker-dice/match/play/again/{{MatchToken}}
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 {
-  "holdDices": [1,2]
+  "holdDices": [1,2,3,4,5]
 }
 
 ### Hold Dice
-POST http://localhost:8080/chelas-poker-dice/match/hold/{{MatchToken}}
+POST http://localhost:8180/chelas-poker-dice/match/hold/{{MatchToken}}
 Content-Type: application/json
-Authorization: Bearer {{authToken}}
+Authorization: Bearer {{authToken3}}
 
 
 ### Begin Round
-POST http://localhost:8080/chelas-poker-dice/match/round/begin/{{MatchToken}}
+POST http://localhost:8180/chelas-poker-dice/match/round/begin/{{MatchToken}}
 Content-Type: application/json
 
 ### Complete Round
-POST http://localhost:8080/chelas-poker-dice/match/round/complete/{{MatchToken}}
+POST http://localhost:8180/chelas-poker-dice/match/round/complete/{{MatchToken}}
 Content-Type: application/json
 
 ### Get Match Status
-GET http://localhost:8080/chelas-poker-dice/match/info/{{MatchToken}}
+GET http://localhost:8180/chelas-poker-dice/match/info/{{MatchToken}}
 Content-Type: application/json

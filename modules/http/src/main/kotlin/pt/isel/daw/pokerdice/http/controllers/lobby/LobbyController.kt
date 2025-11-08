@@ -89,10 +89,9 @@ class LobbyController(
 
     @GetMapping(Uris.Lobby.LOBBY_INFO)
     fun getLobbyInformation(
-        @PathVariable lobbyId: String,
-        authUser: AuthenticatedUser,
+        @PathVariable lobbyId: UUID
     ): ResponseEntity<*> =
-        handler(lobbiesService.getLobbyInfo(UUID.fromString(lobbyId)), HttpStatus.OK) {
+        handler(lobbiesService.getLobbyInfo(lobbyId), HttpStatus.OK) {
                 error ->
             error.toHttp()
         }

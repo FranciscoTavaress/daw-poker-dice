@@ -5,6 +5,7 @@ import org.springframework.stereotype.Repository
 import pt.isel.daw.pokerdice.domain.game.ActivePlayerMatch
 import pt.isel.daw.pokerdice.domain.game.MatchPlayer
 import pt.isel.daw.pokerdice.domain.game.Player
+import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.game.PlayersRepository
 import java.util.UUID
 
@@ -12,11 +13,17 @@ import java.util.UUID
 @Profile("in-memory")
 open class MemPlayersRepository(
     private val players: MutableList<Player>,
+    private val users: MutableList<User>,
     private val matchPlayers: MutableList<MatchPlayer>,
 ) : PlayersRepository {
     private var playerIdCounter = 0
 
     override fun findById(playerId: Int): Player? = players.find { it.id == playerId }
+
+    override fun usernameOfPlayer(playerId: Int): String? {
+        val userIdOfPlayer = players.find { it.id == playerId }?.userId ?: return null
+        return users.find { it.id == userIdOfPlayer }?.username
+    }
 
     override fun createPlayer(
         userId: Int,

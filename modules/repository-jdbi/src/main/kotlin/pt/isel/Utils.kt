@@ -27,7 +27,6 @@ import pt.isel.mapper.MatchPlayerTurnMapper
 import pt.isel.mapper.PasswordValidationInfoMapper
 import pt.isel.mapper.PlayerHandInfoMapper
 import pt.isel.mapper.PlayerHandMapper
-import pt.isel.mapper.PlayerInfoMapper
 import pt.isel.mapper.PlayerMapper
 import pt.isel.mapper.RoundMapper
 import pt.isel.mapper.TokenValidationInfoMapper
@@ -50,7 +49,6 @@ fun Jdbi.configureWithAppRequirements(): Jdbi {
     registerRowMapper(MatchPlayerTurn::class.java, MatchPlayerTurnMapper())
     registerRowMapper(MatchPlayer::class.java, MatchPlayerMapper())
     registerRowMapper(ActivePlayerMatch::class.java, ActivePlayerMatchMapper())
-    registerRowMapper(LobbyPlayersInfo.PlayerInfo::class.java, PlayerInfoMapper())
     registerRowMapper(RoundPlayersInfo.PlayerHandInfo::class.java, PlayerHandInfoMapper())
 
     return this

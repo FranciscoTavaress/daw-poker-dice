@@ -177,7 +177,7 @@ class JdbiRoundsRepository(
         )
             .bind("matchId", matchId)
             .bind("roundIdx", roundIndex)
-            .mapToBean(RoundHeader::class.java)
+            .mapTo<RoundHeader>()
             .firstOrNull()
 
 

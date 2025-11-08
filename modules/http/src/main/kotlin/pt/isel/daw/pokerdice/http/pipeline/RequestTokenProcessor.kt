@@ -19,6 +19,7 @@ class RequestTokenProcessor(
         if (parts[0].lowercase() != SCHEME) {
             return null
         }
+
         return usersService.getUserByToken(parts[1])?.let {
             AuthenticatedUser(
                 it,

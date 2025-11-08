@@ -14,6 +14,8 @@ import pt.isel.daw.pokerdice.utils.failure
 import pt.isel.daw.pokerdice.utils.success
 import java.util.UUID
 
+
+
 fun getNextPlayerId(
     rows: List<MatchPlayerTurn>,
     startedSeat: Int,
@@ -51,14 +53,9 @@ fun Transaction.finishMatch(
     this.playersRepository.updateAllPlayersState(
         match.lobbyId,
         Player.PlayerState.WaitingInLobby,
-        Player.GameState.NotInGame
+        Player.GameState.NotInGame,
     )
     this.lobbiesRepository.updateLobbyState(match.lobbyId, Lobby.LobbyState.Full)
-}
-
-fun Transaction.usernameOfPlayerId(playerId: Int): String {
-    val player = playersRepository.findById(playerId)!!
-    return usersRepository.findById(player.userId)!!.username
 }
 
 fun validateMatchAndPlayer(

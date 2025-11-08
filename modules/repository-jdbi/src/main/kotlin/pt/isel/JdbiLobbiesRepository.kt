@@ -98,7 +98,7 @@ class JdbiLobbiesRepository(
         val lobbyPlayers = handle.createQuery(
             """
         SELECT 
-            p.id       AS player_id,
+            p.id       AS playerId,
             u.username AS username
         FROM dbo.Players p
         JOIN dbo.Users  u ON u.id = p.user_id
@@ -126,7 +126,7 @@ class JdbiLobbiesRepository(
         """.trimIndent()
         )
             .bind("lobbyId", lobbyId)
-            .mapToBean(LobbyHeader::class.java)
+            .mapTo<LobbyHeader>()
             .singleOrNull() ?: return null
 
         return LobbyPlayersInfo(

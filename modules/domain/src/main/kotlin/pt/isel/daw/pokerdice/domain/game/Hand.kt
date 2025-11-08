@@ -13,7 +13,9 @@ data class Hand(
         require(dice.size == 5) { "Hand must have 5 dice" }
     }
 
-    override fun toString(): String = dice.joinToString(separator = "")
+    override fun toString(): String {
+        return dice.joinToString(separator = "") { it.face.symbol.toString()}
+    }
 
     fun reRoll(holds: List<Int>): Hand {
         require(holds.all { it in 1..5 }) { "Indices must be between 1 and 5" }
