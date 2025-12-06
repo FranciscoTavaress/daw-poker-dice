@@ -1,4 +1,4 @@
-package pt.isel.daw.pokerdice.http.controllers.users
+package pt.isel.daw.pokerdice.http.c1.users
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -93,11 +93,16 @@ class UsersController(
         return handler(result, HttpStatus.OK) { error -> error.toHttp() }
     }
 
-    /**Get Me(logged in)*/
+//    /**Get Me(logged in)*/
+//    @GetMapping(Uris.Users.HOME)
+//    fun getMyself(
+//        authUser: AuthenticatedUser
+//    ): ResponseEntity<*> = ResponseEntity.status(HttpStatus.OK).body(authUser.user)
+
     @GetMapping(Uris.Users.HOME)
-    fun getMyself(
+    fun sessionCheck(
         authUser: AuthenticatedUser
-    ): ResponseEntity<*> = ResponseEntity.status(HttpStatus.OK).body(authUser.user)
+    ): ResponseEntity<*> = ResponseEntity.status(HttpStatus.OK).body(authUser.user.username)
 
     /**Get all Users*/
     @GetMapping(Uris.Users.ALL)

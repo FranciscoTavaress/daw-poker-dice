@@ -27,6 +27,7 @@ interface LobbiesRepository {
 
     fun findLobbyByUUID(lobbyId: UUID): Lobby?
 
+
     fun findAll(): List<Lobby>
 
     fun getLobbyInfo(lobbyId: UUID): LobbyPlayersInfo?

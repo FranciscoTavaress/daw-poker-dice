@@ -6,7 +6,7 @@
 ### Create Lobbie
 POST http://localhost:8180/chelas-poker-dice/lobbies
 Content-Type: application/json
-Authorization: Bearer {{authToken}}
+Authorization: Bearer JA2ueo2HZVZjtLP6DgicLCg0J2qK0-hS1_tcXZLb9fI=
 
 {
   "name": "Chico Lobby",

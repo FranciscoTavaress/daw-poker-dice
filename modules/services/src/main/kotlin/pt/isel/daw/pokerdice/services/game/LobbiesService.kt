@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service
 import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.game.LobbyPlayersInfo
 import pt.isel.daw.pokerdice.domain.game.Player
+import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
 import pt.isel.daw.pokerdice.domain.users.User
 import pt.isel.daw.pokerdice.repository.transaction.TransactionManager
 import pt.isel.daw.pokerdice.services.errors.LobbyError
@@ -137,6 +138,11 @@ open class LobbiesService(
             return@run success(lobbyId)
         }
     }
+    fun getLobbyPlayersName(id: UUID): List<String>?{
+        return transactionManager.run {
+            playersRepository.getLobbyPlayersName(id)
+        }
+    }
 
     fun getLobbyInfo(lobbyId: UUID): LobbyInfoResult = transactionManager.run {
             val lobbyInfo =
@@ -146,8 +152,17 @@ open class LobbiesService(
             success(lobbyInfo)
     }
 
+    fun getLobby(lid: UUID): Lobby? = transactionManager.run {
+        lobbiesRepository.findLobbyByUUID(lid)
+    }
+
     fun getAll(): List<Lobby> = transactionManager.run {
         lobbiesRepository.findAll()
     }
+
+    fun checkState(authUser: AuthenticatedUser): Pair<String, String>? =
+        transactionManager.run {
+            return@run playersRepository.getNonOfflineState(authUser.user.id)
+        }
 
 }

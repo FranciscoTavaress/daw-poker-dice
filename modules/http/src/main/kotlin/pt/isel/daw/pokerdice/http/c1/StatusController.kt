@@ -1,4 +1,4 @@
-package pt.isel.daw.pokerdice.http.controllers
+package pt.isel.daw.pokerdice.http.c1
 
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController

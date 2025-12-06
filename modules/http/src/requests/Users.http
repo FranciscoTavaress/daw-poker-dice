@@ -1,8 +1,9 @@
 
 ### Create a new user
 
-POST http://localhost:8180/chelas-poker-dice/admin
+POST http://localhost:8180/chelas-poker-dice/users
 Content-Type: application/json
+Authorization: Bearer RFD6Ngjavkbc66l8jarDF3pYiqSMjzBUHPeru2XtXjQ=
 
 {
   "username": "chico",

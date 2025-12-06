@@ -9,15 +9,17 @@
 ### USER 1 - System Administrator
 @U1Name = Cristiano
 @U1Pass = ChampionsLeague
-@U1Token = JL4_X0MxYx7TdJPFSWetbUzKqy5sO4uFc5B2lIZVWX0=
-@U1Invite = MLCFWx3I38oKY5UvD85vAAVGIruUjv1bVB1CK1ODJkc=
+@U1Token = Ew4dnbZqsD78lxSmXr6U2aPahc4XOO7XkThKVIjstpY=
+@U1Invite = RFD6Ngjavkbc66l8jarDF3pYiqSMjzBUHPeru2XtXjQ=
 
 
 ### USER X - Regular User (via invitation)
-@UxName = Ronaldo
-@UxPass = ChampionsLeague
-@UxToken = ZCKmHT4E-yj8tAAf15_bK-LoJQ8CN1qaNyL13VYG0Ek=
-@UxInvite = hzMjdBLpFYzH-1xg80gAQCYQsRDoLUpvXizE6_mQzhM=
+@UxName = Radesh
+@UxPass = 1OlaMundo
+@UxToken = LcqCccKdyjokclj7-XksmDoBCEji7RCuH0vVZbNgwDY=
+@UxInvite = tbo-E7z66XJqAqjwkHXu-h_eLm9V2Rchx5LkJU3263E=
+
+JA2ueo2HZVZjtLP6DgicLCg0J2qK0-hS1_tcXZLb9fI=
 
 ### ============================================================================
 ### USER 1 - SYSTEM ADMINISTRATOR FLOW
@@ -25,7 +27,7 @@
 
 ### CREATE FIRST USER (System Initialization)
 
-POST {{BaseUri}}/{{UserUri}}/admin
+POST {{BaseUri}}/admin
 Content-Type: application/json
 
 {
@@ -70,11 +72,11 @@ Authorization: Bearer {{U1Token}}
 
 POST {{BaseUri}}/{{UserUri}}
 Content-Type: application/json
-Authorization: Bearer {{U1Invite}}
+Authorization: Bearer {{UxInvite}}
 
 {
-    "username": "{{UxName}}",
-    "password": "{{UxPass}}"
+    "username": "Chico",
+    "password": "OlaMundo123"
 }
 
 ### LOGIN - 1st User (create token and save)
@@ -83,8 +85,8 @@ POST {{BaseUri}}/{{UserUri}}/login
 Content-Type: application/json
 
 {
-    "username": "{{UxName}}",
-    "password": "{{UxPass}}"
+    "username": "Chico",
+    "password": "OlaMundo123"
 }
 
 ### LOGOUT - 1st User (remove token)

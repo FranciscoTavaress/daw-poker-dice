@@ -341,6 +341,35 @@ class JdbiPlayersRepository(
             .execute()
     }
 
+    override fun getNonOfflineState(userId: Int): Pair<String, String>? {
+        return handle.createQuery(
+            """
+        SELECT 
+            p.state,
+            CASE 
+                WHEN p.state = 'playing' THEN m.id
+                ELSE p.lobby_id
+            END as context_id
+        FROM dbo.Players p
+        LEFT JOIN dbo.MatchPlayers mp ON p.id = mp.player_id
+        LEFT JOIN dbo.Match m ON mp.match_id = m.id AND m.state = 'started'
+        WHERE p.user_id = :userId
+          AND p.state IN ('waiting', 'playing')
+        ORDER BY p.updated_at DESC 
+        LIMIT 1
+        """.trimIndent()
+        )
+            .bind("userId", userId)
+            .map { r, _ ->
+                val state = r.getString("state")
+                val contextId = r.getString("context_id")
+
+                // Returns Pair("waiting", "lobby-uuid") or Pair("playing", "match-uuid")
+                state to contextId
+            }
+            .firstOrNull()
+    }
+
 
     // verificar esta funçao mais tarde
     override fun updateAllPlayersState(
@@ -365,6 +394,22 @@ class JdbiPlayersRepository(
             .bind("game_state", gameState.toDbValue())
             .bind("now", System.currentTimeMillis())
             .execute()
+    }
+
+    override fun getLobbyPlayersName(lobbyId: UUID): List<String>? {
+        return handle.createQuery(
+            """
+            SELECT u.username
+            FROM dbo.Players p
+            JOIN dbo.Users u ON p.user_id = u.id
+            WHERE p.lobby_id = :lobbyId
+                AND p.state <> 'offline'
+            ORDER BY u.username
+            """.trimIndent()
+        )
+            .bind("lobbyId", lobbyId)
+            .mapTo(String::class.java)
+            .list()
     }
 
 

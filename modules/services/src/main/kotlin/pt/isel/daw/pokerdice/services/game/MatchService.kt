@@ -1,10 +1,12 @@
 package pt.isel.daw.pokerdice.services.game
 
+import org.springframework.lang.Nullable
 import org.springframework.stereotype.Service
 import pt.isel.daw.pokerdice.domain.game.ActivePlayerMatch
 import pt.isel.daw.pokerdice.domain.game.Hand
 import pt.isel.daw.pokerdice.domain.game.HoldMask
 import pt.isel.daw.pokerdice.domain.game.Lobby
+import pt.isel.daw.pokerdice.domain.game.Match
 import pt.isel.daw.pokerdice.domain.game.MatchPlayerTurn
 import pt.isel.daw.pokerdice.domain.game.Player
 import pt.isel.daw.pokerdice.domain.game.PlayerHand
@@ -346,4 +348,35 @@ class MatchService(
 
             success(roundInfo)
         }
+
+
+    fun getInfoToUpdate(matchId: UUID): Either<MatchError,UpdateInfo> =
+        transactionManager.run{
+            val match = matchRepository.findMatchByUUID(matchId) ?: return@run failure(MatchError.MatchNotFound)
+            val lobby = lobbiesRepository.findLobbyByUUID(match.lobbyId)?: return@run failure(MatchError.LobbyNotFound)
+            val lastRound = roundsRepository.getLastRound(match.id)
+            val playersInfo = if(lastRound== null) null else roundsRepository.getRoundInfo(match.id, lobby.id,lastRound.roundIdx)
+
+            return@run success(UpdateInfo(match,lobby,lastRound,playersInfo))
+        }
+
+    fun getMatch(matchId: UUID): Either<MatchError,Match> =
+        transactionManager.run{
+            val match = matchRepository.findMatchByUUID(matchId)
+
+            return@run if(match != null )success(match) else failure(MatchError.MatchNotFound)
+        }
+
+    fun getPlayerName(playerId: Int?): String? =
+        transactionManager.run{
+            return@run if(playerId==null)  null
+             else playersRepository.usernameOfPlayer(playerId)
+        }
 }
+
+data class UpdateInfo(
+    val match: Match,
+    val lobby: Lobby,
+    val round: Round?,
+    val info: RoundPlayersInfo?
+)

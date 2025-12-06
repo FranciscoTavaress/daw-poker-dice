@@ -1,0 +1,244 @@
+### ============================================================================
+### CONFIGURAÇÃO & VARIÁVEIS
+### ============================================================================
+@Port = 8180
+@Api = chelas-poker-dice
+@BaseUri = http://localhost:{{Port}}/{{Api}}
+@UserUri = users
+@LobbyUri = lobbies
+@CommonPass = 1OlaMundo
+
+### --- ADMIN ---
+@AdminName = Ronaldo
+@AdminToken = lfzkFr3_0mfGNh41fkyxs5c5rncu9Ix9ai3oIkoNiRA=
+
+### --- CONVITES ---
+@CurrentInvite = _79nep2DNfM4VTfUhVAr45rU23vXMNReVei5vGTg7zs=
+@CurrentInvite1 = 0iheUIgpAsP7Id9UZKfEi1rS4s3LZ81Cdd6FPtiHVAU=
+@CurrentInvite2 = Ube69ZFQXyb2FnIdAyk9_Sfcri9GSmYywI7qzYSeYTI=
+@CurrentInvite3 = gWmZl5yK9eUZGq9uPP5GJuf8lFMBUqdTn0RTFTsDBuo=
+@CurrentInvite4 = eRTu1P93UAQ7KJpz87yfZfj7xv_WUD-QStgxC5metSw=
+@CurrentInvite5 = AvUAz3W03WhQR4UsEfBDyunwasCqGG3sOaqenGjZJes=
+@CurrentInvite6 = 764oaaF0u2XCjRdEveXfZl7Y16mqHUbbt3M4X07Kl_Y=
+@CurrentInvite7 = Ueqp1sCzCNbS9Yr2SoqzPdlRDkvJ8y7SpVNxPp1pMHk=
+
+### --- TOKENS DOS HOSTS ---
+@PauloToken =f3SthuMitgXUewW0OA9uBJjeLeLk-6DDRof2CfvgJ4o=
+@PedroToken =HJQD42sEk-Ex4tjD_zQebdF-3ehZWYBnK8t3cGodH7c=
+@AlexandreToken =EJbWlQDKYxtPy-qZ0V_92JTGKR2aHLwCzeotHV4qIYU=
+
+@LobbyIdDoPaulo =313fcf83-8b76-4a9a-b4d8-5b3acdceb864
+@LobbyIdDoPedro =7335fc5d-2b37-451e-8815-2bd301e0d5ef
+
+@matchId =741ec06b-47e5-4ef3-be8d-610e5750e9e5
+
+### ============================================================================
+### 1. ADMIN SETUP
+### ============================================================================
+
+### Criar Admin (Ronaldo)
+POST {{BaseUri}}/admin
+Content-Type: application/json
+
+{
+    "username": "{{AdminName}}",
+    "password": "{{CommonPass}}"
+}
+
+### Login Admin (Copia o token da resposta para @AdminToken lá em cima)
+POST {{BaseUri}}/{{UserUri}}/login
+Content-Type: application/json
+
+{
+    "username": "{{AdminName}}",
+    "password": "{{CommonPass}}"
+}
+
+### Gerar Convite
+POST {{BaseUri}}/{{UserUri}}/invitation
+Content-Type: application/json
+Authorization: Bearer {{AdminToken}}
+
+### ============================================================================
+### 2. CRIAÇÃO DE UTILIZADORES
+### ============================================================================
+
+### Criar Paulo
+POST {{BaseUri}}/{{UserUri}}
+Content-Type: application/json
+Authorization: Bearer {{CurrentInvite}}
+
+{ "username": "Paulo", "password": "{{CommonPass}}" }
+
+### Criar Radesh
+POST {{BaseUri}}/{{UserUri}}
+Content-Type: application/json
+Authorization: Bearer {{CurrentInvite1}}
+
+{ "username": "Radesh", "password": "{{CommonPass}}" }
+
+### Criar Martim
+POST {{BaseUri}}/{{UserUri}}
+Content-Type: application/json
+Authorization: Bearer {{CurrentInvite2}}
+
+{ "username": "Martim", "password": "{{CommonPass}}" }
+
+### Criar Francisco
+POST {{BaseUri}}/{{UserUri}}
+Content-Type: application/json
+Authorization: Bearer {{CurrentInvite3}}
+
+{ "username": "Francisco", "password": "{{CommonPass}}" }
+
+### Criar Pedro
+POST {{BaseUri}}/{{UserUri}}
+Content-Type: application/json
+Authorization: Bearer {{CurrentInvite4}}
+
+{ "username": "Pedro", "password": "{{CommonPass}}" }
+
+### Criar Alexandre
+POST {{BaseUri}}/{{UserUri}}
+Content-Type: application/json
+Authorization: Bearer {{CurrentInvite5}}
+
+{ "username": "Alexandre", "password": "{{CommonPass}}" }
+
+### Criar Guilherme
+POST {{BaseUri}}/{{UserUri}}
+Content-Type: application/json
+Authorization: Bearer {{CurrentInvite6}}
+
+{ "username": "Guilherme", "password": "{{CommonPass}}" }
+
+### Criar Andre
+POST {{BaseUri}}/{{UserUri}}
+Content-Type: application/json
+Authorization: Bearer {{CurrentInvite7}}
+
+{ "username": "Andre", "password": "{{CommonPass}}" }
+
+### ============================================================================
+### 3. LOGINS DOS HOSTS (Para obter tokens para criar lobbies)
+### ============================================================================
+
+### Login Paulo
+POST {{BaseUri}}/{{UserUri}}/login
+Content-Type: application/json
+
+{ "username": "Paulo", "password": "{{CommonPass}}" }
+
+### Login Pedro
+POST {{BaseUri}}/{{UserUri}}/login
+Content-Type: application/json
+
+{ "username": "Pedro", "password": "{{CommonPass}}" }
+
+### Login Alexandre
+POST {{BaseUri}}/{{UserUri}}/login
+Content-Type: application/json
+
+{ "username": "Alexandre", "password": "{{CommonPass}}" }
+
+### ============================================================================
+### 4. CRIAÇÃO DE LOBBIES
+### ============================================================================
+
+### --- LOBBIES DO PAULO ---
+
+### Criar Lobby "PDM"
+POST {{BaseUri}}/{{LobbyUri}}
+Content-Type: application/json
+Authorization: Bearer {{PauloToken}}
+
+{
+  "name": "PDM6",
+  "description": "Desenvolvimento para Dispositivos Móveis - Projeto Final",
+  "expectedPlayers": 4,
+  "rounds": 10,
+  "initialBalance": 1000,
+  "ante": 50
+}
+
+### Criar Lobby "Para Programadores"
+POST {{BaseUri}}/{{LobbyUri}}
+Content-Type: application/json
+Authorization: Bearer {{PauloToken}}
+
+{
+  "name": "Para Programadores",
+  "description": "Só entra quem sabe Kotlin. Noobs fiquem de fora.",
+  "expectedPlayers": 2,
+  "rounds": 5,
+  "initialBalance": 500,
+  "ante": 20
+}
+
+### --- LOBBIES DO PEDRO ---
+
+### Criar Lobby "Ola Mundo"
+POST {{BaseUri}}/{{LobbyUri}}
+Content-Type: application/json
+Authorization: Bearer {{PedroToken}}
+
+{
+  "name": "Ola Mundo",
+  "description": "Lobby de teste para iniciantes.",
+  "expectedPlayers": 6,
+  "rounds": 12,
+  "initialBalance": 200,
+  "ante": 10
+}
+
+### Criar Lobby "Muito Tempo Livre"
+POST {{BaseUri}}/{{LobbyUri}}
+Content-Type: application/json
+Authorization: Bearer {{PedroToken}}
+
+{
+  "name": "Muito Tempo Livre",
+  "description": "Maratona de Poker Dice. Tragam comida.",
+  "expectedPlayers": 3,
+  "rounds": 30,
+  "initialBalance": 5000,
+  "ante": 100
+}
+
+
+
+### Join Lobby
+POST {{BaseUri}}/{{LobbyUri}}/join/{{LobbyIdDoPaulo}}
+Content-Type: application/json
+Authorization: Bearer {{PauloToken}}
+
+{}
+
+### Leave Lobby
+PUT {{BaseUri}}/{{LobbyUri}}/leave/{{LobbyIdDoPaulo}}
+Content-Type: application/json
+Authorization: Bearer {{PauloToken}}
+
+{}
+
+### Get Info
+GET {{BaseUri}}/match/info/{{matchId}}
+Content-Type: application/json
+
+### Start Round
+POST {{BaseUri}}/match/round/begin/{{matchId}}
+Content-Type: application/json
+
+
+### ============================================================================
+### 5. VERIFICAÇÕES
+### ============================================================================
+
+### Listar Todos os Lobbies
+GET {{BaseUri}}/{{LobbyUri}}
+Content-Type: application/json
+
+### Listar Todos os Users (Admin only)
+GET {{BaseUri}}/{{UserUri}}
+Content-Type: application/json
+Authorization: Bearer {{AdminToken}}

@@ -13,12 +13,12 @@ object Uris {
     object Users {
         const val BASE = "/users"
         const val GET_BY_ID = "user/{id}"
-        const val HOME = "/me"
+        const val HOME = "$PREFIX/me"
 
         const val CREATE_ADMIN = "$PREFIX/admin"
         const val CREATE_USER = "$PREFIX/users"
         const val ALL = "$PREFIX/all/users"
-        const val TOKEN = "$PREFIX/users/token"
+        const val TOKEN = "$PREFIX/users/login"
         const val LOGIN = "$PREFIX/login"
         const val LOGOUT = "$PREFIX/logout"
         const val INVITATION = "$PREFIX/users/invitation"

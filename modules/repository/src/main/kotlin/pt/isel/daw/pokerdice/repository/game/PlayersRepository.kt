@@ -69,8 +69,11 @@ interface PlayersRepository {
         playersIds: List<Int>,
         ante: Int,
     )
+    fun getNonOfflineState(userId: Int): Pair<String, String>?
 
     fun updateAllPlayersState(lobbyId: UUID, state: Player.PlayerState, gameState: Player.GameState)
+
+    fun getLobbyPlayersName(lobbyId: UUID): List<String>?
 
     fun clear()
 }

@@ -1,4 +1,4 @@
-package pt.isel.daw.pokerdice.http.controllers.users
+package pt.isel.daw.pokerdice.http.c1.users
 
 import jakarta.annotation.PreDestroy
 import org.slf4j.LoggerFactory

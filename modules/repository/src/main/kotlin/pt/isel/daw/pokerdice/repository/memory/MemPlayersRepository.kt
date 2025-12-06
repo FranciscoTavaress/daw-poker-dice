@@ -258,6 +258,10 @@ open class MemPlayersRepository(
         }
     }
 
+    override fun getNonOfflineState(userId: Int): Pair<String, String>? {
+        TODO("Not yet implemented")
+    }
+
     override fun updateAllPlayersState(
         lobbyId: UUID,
         state: Player.PlayerState,
@@ -275,6 +279,15 @@ open class MemPlayersRepository(
                 player
             }
         }
+    }
+
+    override fun getLobbyPlayersName(lobbyId: UUID): List<String>? {
+        return players
+            .filter { it.lobbyId == lobbyId && it.state != Player.PlayerState.PlayerOffline }
+            .mapNotNull { player ->
+                users.find { it.id == player.userId }?.username
+            }
+            .sorted()
     }
 
     override fun clear() {
