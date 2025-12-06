@@ -52,7 +52,7 @@ class PokerDiceApplication {
     @Profile("jdbi")
     fun jdbi(): Jdbi = Jdbi.create(
         PGSimpleDataSource().apply {
-            setURL("jdbc:postgresql://localhost:5432/postgres?user=postgres&password=123")
+            setURL("jdbc:postgresql://postgres:5432/postgres?user=postgres&password=123")
         }
     ).configureWithAppRequirements()
 

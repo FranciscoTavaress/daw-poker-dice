@@ -1,0 +1,6 @@
+FROM postgres:15
+
+# Copia o schema inicial para a pasta que o Postgres executa automaticamente
+COPY modules-backend/repository-jdbi/src/sql/pokerdice-schema.sql /docker-entrypoint-initdb.d/1_schema.sql
+
+EXPOSE 5432

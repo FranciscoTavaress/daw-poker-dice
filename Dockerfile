@@ -1,9 +1,9 @@
 
 # Runtime stage
-FROM openjdk:21-jdk-slim
+FROM eclipse-temurin:21-jdk-jammy
 WORKDIR /app
 
-COPY modules/host/build/libs/app.jar app.jar
+COPY modules-backend/host/build/libs/app.jar app.jar
 
 # Expose port
 EXPOSE 8080
