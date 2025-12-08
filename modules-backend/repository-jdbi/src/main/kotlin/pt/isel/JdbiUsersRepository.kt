@@ -83,7 +83,14 @@ class JdbiUsersRepository(
     }
 
     override fun revokeUserTokens(userId: Int): Int {
-        TODO("Not yet implemented")
+        return handle.createUpdate(
+            """
+        delete from dbo.Tokens
+        where user_id = :user_id
+        """.trimIndent()
+        )
+            .bind("user_id", userId)
+            .execute()
     }
 
     override fun updateTokenLastUsed(

@@ -185,7 +185,7 @@ class JdbiRoundsRepository(
 
         // Jogadores por ordem de seat + última mão do round
         val playersHand = handle.createQuery(
-        """
+            """
             SELECT
                 u.username,
                 CASE
@@ -196,12 +196,13 @@ class JdbiRoundsRepository(
                   ELSE NULL
                 END AS last_hand,
                 p.balance,
-                p.game_state
+                p.game_state,
+                COALESCE(ph_last.num_tries, 0) AS num_tries
             FROM dbo.MatchPlayers mp
             JOIN dbo.Players p ON p.id = mp.player_id
             JOIN dbo.Users   u ON u.id = p.user_id
             LEFT JOIN (
-                SELECT ph.player_id, ph.hand
+                SELECT ph.player_id, ph.hand, ph.num_tries
                 FROM dbo.PlayersHands ph
                 JOIN (
                     SELECT player_id, MAX(num_tries) AS max_try
@@ -220,7 +221,7 @@ class JdbiRoundsRepository(
             .bind("matchId", matchId)
             .bind("roundId", round.id)
             .bind("showHands", showHands)
-            .mapTo<RoundPlayersInfo.PlayerHandInfo>()
+            .map(PlayerHandInfoMapper())
             .list()
 
 

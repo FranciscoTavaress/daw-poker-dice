@@ -6,7 +6,7 @@ WORKDIR /app
 COPY modules-backend/host/build/libs/app.jar app.jar
 
 # Expose port
-EXPOSE 8080
+EXPOSE 8180
 
 # Run the application
 ENTRYPOINT ["java", "-jar", "app.jar"]

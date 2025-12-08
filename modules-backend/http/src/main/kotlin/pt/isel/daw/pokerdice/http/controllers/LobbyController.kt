@@ -70,10 +70,10 @@ class LobbyController(
     ): ResponseEntity<*> =
         lobbiesService
             .leaveLobby(lobbyId, authUser.user)
-            .mapSuccess { id ->
-                broadcastPlayerEvent(id,Events.Leave,authUser)
-                broadcastLobbyAvailability(id)
-                LobbyDto(id)
+            .mapSuccess { res ->
+                broadcastPlayerLeaveEvent(res,Events.Leave,authUser)
+                broadcastLobbyAvailability(res.first)
+                LobbyDto(res.first)
             }
             .responseHandler()
 
@@ -96,6 +96,15 @@ class LobbyController(
                     }
             )
 
+
+    @GetMapping("/info/{lobbyId}")
+    fun getLobbyInformation(
+        @PathVariable lobbyId: UUID
+        ): ResponseEntity<*> =
+           handler(lobbiesService.getLobbyInfo(lobbyId), HttpStatus.OK) {
+                    error ->
+                error.toHttp()
+        }
 
     @GetMapping("/check")
     fun checkUser(authUser: AuthenticatedUser): ResponseEntity<*> {

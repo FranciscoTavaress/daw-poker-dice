@@ -18,7 +18,6 @@ import pt.isel.daw.pokerdice.domain.users.Sha256TokenEncoder
 import pt.isel.daw.pokerdice.domain.users.UsersDomainConfig
 import pt.isel.daw.pokerdice.http.pipeline.AuthenticatedUserArgumentResolver
 import pt.isel.daw.pokerdice.http.pipeline.AuthenticationInterceptor
-import pt.isel.daw.pokerdice.http.pipeline.InvitationCodeArgumentResolver
 import pt.isel.daw.pokerdice.repository.transaction.MemTransaction
 import pt.isel.daw.pokerdice.repository.transaction.MemTransactionManager
 import pt.isel.daw.pokerdice.repository.transaction.Transaction
@@ -52,7 +51,7 @@ class PokerDiceApplication {
     @Profile("jdbi")
     fun jdbi(): Jdbi = Jdbi.create(
         PGSimpleDataSource().apply {
-            setURL("jdbc:postgresql://postgres:5432/postgres?user=postgres&password=123")
+            setURL("jdbc:postgresql://postgres:5432/pokerdice?user=postgres&password=123")
         }
     ).configureWithAppRequirements()
 
@@ -75,7 +74,6 @@ class PokerDiceApplication {
 class PipelineConfigurer(
     val authenticationInterceptor: AuthenticationInterceptor,
     val authenticatedUserArgumentResolver: AuthenticatedUserArgumentResolver,
-    val invitationCodeArgumentResolver: InvitationCodeArgumentResolver,
 ) : WebMvcConfigurer {
     override fun addInterceptors(registry: InterceptorRegistry) {
         registry.addInterceptor(authenticationInterceptor)
@@ -83,7 +81,6 @@ class PipelineConfigurer(
 
     override fun addArgumentResolvers(resolvers: MutableList<HandlerMethodArgumentResolver>) {
         resolvers.add(authenticatedUserArgumentResolver)
-        resolvers.add(invitationCodeArgumentResolver)
     }
 }
 

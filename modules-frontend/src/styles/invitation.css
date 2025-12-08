@@ -1,0 +1,291 @@
+/* ============================
+   CONTAINER
+   ============================ */
+.invitation-container {
+  width: 100%;
+  min-height: calc(100vh - 64px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 3rem 1.5rem;
+  box-sizing: border-box;
+}
+
+/* ============================
+   CARD
+   ============================ */
+.invitation-card {
+  width: 420px;
+  max-width: 100%;
+  padding: 2.4rem 2.1rem;
+  border-radius: 24px;
+  background: radial-gradient(
+    circle at top left,
+    rgba(129, 140, 248, 0.25),
+    rgba(15, 23, 42, 0.96)
+  );
+  border: 1px solid rgba(129, 140, 248, 0.7);
+  box-shadow:
+    0 0 24px rgba(129, 140, 248, 0.55),
+    0 0 40px rgba(59, 130, 246, 0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #e5e7eb;
+
+  position: relative;
+  overflow: hidden;
+}
+
+/* ============================
+   SCANLINE EFFECT (overlay)
+   ============================ */
+
+.invitation-card::before {
+  content: "";
+  position: absolute;
+  top: -100%;
+  left: 0;
+  width: 100%;
+  height: 60%;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.02),
+    rgba(255, 255, 255, 0.07),
+    rgba(255, 255, 255, 0.02)
+  );
+  pointer-events: none;
+  animation: scanline-move 4s linear infinite;
+  opacity: 0.12;
+}
+
+@keyframes scanline-move {
+  0% {
+    top: -100%;
+  }
+  100% {
+    top: 120%;
+  }
+}
+
+/* ============================
+   TITLE (flicker neon)
+   ============================ */
+.invitation-title {
+  margin: 0 0 0.75rem 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #bfdbfe;
+  text-shadow:
+    0 0 8px rgba(191, 219, 254, 0.9),
+    0 0 18px rgba(96, 165, 250, 0.8),
+    0 0 32px rgba(59, 130, 246, 0.7);
+  animation: invitation-neon-flicker 3.8s infinite;
+}
+
+@keyframes invitation-neon-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 0.4;
+  }
+  14% {
+    opacity: 1;
+  }
+  22% {
+    opacity: 0.3;
+  }
+  26% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  66% {
+    opacity: 0.5;
+  }
+  72% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.7;
+  }
+}
+
+/* ============================
+   TEXT
+   ============================ */
+.invitation-subtitle {
+  text-align: center;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a5b4fc;
+  margin-bottom: 1.4rem;
+}
+
+.invitation-helper {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #cbd5f5;
+  margin-bottom: 1.4rem;
+}
+
+.invitation-result-text {
+  font-size: 0.9rem;
+  margin-bottom: 0.7rem;
+  color: #dbeafe;
+}
+
+/* ============================
+   CODE BOX (pop animation)
+   ============================ */
+.invitation-code-box {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(129, 140, 248, 0.8);
+  background: rgba(15, 23, 42, 0.9);
+  color: #e0f2fe;
+  font-family: monospace;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  overflow-x: auto;
+  box-shadow: 0 0 16px rgba(129, 140, 248, 0.7);
+}
+
+.invitation-code-box-pop {
+  animation: invitation-code-pop 0.35s ease-out;
+}
+
+@keyframes invitation-code-pop {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
+    box-shadow: 0 0 0 rgba(129, 140, 248, 0);
+  }
+  60% {
+    transform: scale(1.05);
+    opacity: 1;
+    box-shadow:
+      0 0 18px rgba(129, 140, 248, 0.9),
+      0 0 32px rgba(59, 130, 246, 0.8);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    box-shadow:
+      0 0 16px rgba(129, 140, 248, 0.7),
+      0 0 26px rgba(59, 130, 246, 0.6);
+  }
+}
+
+/* ============================
+   LOADING BAR
+   ============================ */
+
+.invitation-loading-bar {
+  margin-top: 0.9rem;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+}
+
+.invitation-loading-bar-inner {
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #22c55e, #a3e635, #22c55e);
+  animation: invitation-loading-slide 0.8s ease-in-out infinite;
+}
+
+@keyframes invitation-loading-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(20%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+/* ============================
+   ERROR
+   ============================ */
+.invitation-error {
+  margin: 0 0 0.9rem 0;
+  font-size: 0.8rem;
+  color: #fecaca;
+  background: rgba(127, 29, 29, 0.5);
+  border: 1px solid rgba(248, 113, 113, 0.6);
+  padding: 0.5rem 0.8rem;
+  border-radius: 12px;
+}
+
+/* ============================
+   BUTTON
+   ============================ */
+.invitation-generate-btn {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  background: radial-gradient(circle at top left, #22c55e, #16a34a);
+  color: #020617;
+  box-shadow:
+    0 0 18px rgba(34, 197, 94, 0.9),
+    0 0 32px rgba(22, 163, 74, 0.8);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.15s ease;
+}
+
+.invitation-generate-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 26px rgba(34, 197, 94, 1),
+    0 0 42px rgba(22, 163, 74, 1);
+  filter: brightness(1.08);
+}
+
+.invitation-generate-btn-loading {
+  animation: invitation-btn-pulse 1s ease-in-out infinite;
+}
+
+@keyframes invitation-btn-pulse {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-1px) scale(1.02);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ============================
+   RESPONSIVE
+   ============================ */
+@media (max-width: 640px) {
+  .invitation-card {
+    width: 100%;
+    padding: 2rem 1.6rem;
+  }
+}

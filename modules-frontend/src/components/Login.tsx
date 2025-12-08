@@ -4,58 +4,44 @@ import { userApi} from "../api/userApi";
 import { useAuth } from "../AuthContext";
 import { ApiError } from "../utils/apiErrors";
 import "../styles/App.css";
+import "../styles/login.css";
 
-// State type
+type Stage = "editing" | "posting" | "succeed" | "failed";
+
 type State = {
-  email: string;
+  username: string;
   password: string;
   error: string | undefined;
-  stage: "editing" | "posting" | "succeed" | "failed";
+  stage: Stage;
 };
 
 // Action types
 type Action =
-  | { type: "input-change"; email: string; password: string }
+  | { type: "input-change"; field: "username" | "password"; value: string }
   | { type: "post" }
   | { type: "success" }
   | { type: "error"; message: string };
 
-// Reducer function
+// Reducer
 function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "input-change":
-      return {
-        ...state,
-        email: action.email,
-        password: action.password,
-      };
+      return { ...state, [action.field]: action.value };
     case "post":
-      return {
-        ...state,
-        stage: "posting",
-        error: undefined,
-      };
+      return { ...state, stage: "posting", error: undefined };
     case "success":
-      return {
-        email: "",
-        password: "",
-        error: undefined,
-        stage: "succeed",
-      };
+      return { username: "", password: "", error: undefined, stage: "succeed" };
     case "error":
-      return {
-        ...state,
-        stage: "failed",
-        error: action.message,
-      };
+      return { ...state, stage: "failed", error: action.message };
     default:
       return state;
   }
 }
 
+
 // Initial state
 const initialState: State = {
-  email: "",
+  username: "",
   password: "",
   error: undefined,
   stage: "editing",
@@ -68,14 +54,33 @@ export function Login() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+
+     if (state.username.trim().length <= 3) {
+      dispatch({
+        type: "error",
+        message: "Username must have at least 3 characters.",
+      });
+      return;
+    }
+
+    if (state.password.length < 4) {
+      dispatch({
+        type: "error",
+        message: "Password must have at least 4 characters.",
+      });
+      return;
+    }
+
     dispatch({ type: "post" });
 
     try {
       const response = await userApi.createToken({
-        email: state.email,
+        username: state.username,
         password: state.password,
       });
-      await login(response.token);
+
+      await login(response.token); // colocar o token em localstorage
       dispatch({ type: "success" });
       navigate("/");
     } catch (err) {
@@ -92,29 +97,30 @@ export function Login() {
 
   return (
     <div className="login-container">
-      <div className="login-card">
+      <div className="login-card screen-fade">
         <h2>Login</h2>
+
         <form onSubmit={handleSubmit}>
           <div className="login-form-group">
             <label className="login-form-label">
-              Email:
+              Username:
               <input
-                type="email"
-                name="email"
-                value={state.email}
+                type="text"
+                name="username"
+                value={state.username}
                 onChange={(e) =>
-                  dispatch({ 
-                    type: "input-change", 
-                    email: e.target.value,
-                    password: state.password
+                  dispatch({
+                    type: "input-change",
+                    field: "username",
+                    value: e.target.value,
                   })
                 }
                 required
-                autoComplete="email"
                 className="login-form-input"
               />
             </label>
           </div>
+
           <div className="login-form-group">
             <label className="login-form-label">
               Password:
@@ -123,19 +129,20 @@ export function Login() {
                 name="password"
                 value={state.password}
                 onChange={(e) =>
-                  dispatch({ 
+                  dispatch({
                     type: "input-change",
-                    email: state.email,
-                    password: e.target.value
+                    field: "password",
+                    value: e.target.value,
                   })
                 }
                 required
-                autoComplete="current-password"
                 className="login-form-input"
               />
             </label>
           </div>
+
           {state.error && <div className="login-error">{state.error}</div>}
+
           <button
             type="submit"
             disabled={state.stage === "posting"}

@@ -19,6 +19,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const authHeaders = useMemo(() => getAuthHeaders(), [token]);
+  
   const userState = useFetch<User>(token ? "/me" : undefined, {
     headers: authHeaders,
   });
@@ -29,21 +30,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.removeItem("token");
       setToken(null);
     }
-  }, [userState.type]);
+  }, [userState.type, token]);
 
   const login = async (newToken: string) => {
     localStorage.setItem("token", newToken);
     setToken(newToken);
   };
 
-  const logout = () => {
-    userApi.logout();
+  const logout = async() => {
+    await userApi.logout();
     localStorage.removeItem("token");
     setToken(null);
   };
 
   const user = userState.type === "loaded" ? userState.payload : null;
-  const isLoading = userState.type === "loading";
+  const isLoading =
+    token !== null &&
+    (userState.type === "begin" || userState.type === "loading");
 
   return (
     <AuthContext.Provider value={{ user, token, login, logout, isLoading }}>

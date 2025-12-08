@@ -22,7 +22,7 @@ services:
   pokerdice-jdbi:
     build: .
     ports:
-      - "8180:8080"
+      - "8180:8180"
     environment:
       - SPRING_PROFILES_ACTIVE=jdbi
     depends_on:

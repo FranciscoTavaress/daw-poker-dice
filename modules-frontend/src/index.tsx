@@ -6,10 +6,11 @@ import { Layout } from "./components/Layout";
 import { Login } from "./components/Login";
 import { Register } from "./components/Register";
 import { UserProfile } from "./components/UserProfile";
-import { EventsList } from "./components/LobbiesList";
-// import { LobbyDetails } from "./components/LobbiesList";
-import { CreateLobby } from "./components/CreateLobby";
+import { HomePage } from "./components/HomePage";
+import { CreateLobby } from "./components/CreateLobbyPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { About } from "./components/About";
+import { Invitation } from "./components/Invitation";
 
 const router = createBrowserRouter([
   {
@@ -18,7 +19,7 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <EventsList />,
+        element: <HomePage />,
       },
       {
         path: "login",
@@ -27,6 +28,18 @@ const router = createBrowserRouter([
       {
         path: "register",
         element: <Register />,
+      },
+      {
+        path: "about",
+        element: <About />,
+      },
+      {
+        path: "invitation",
+        element: (
+          <ProtectedRoute>
+            <Invitation />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "me",

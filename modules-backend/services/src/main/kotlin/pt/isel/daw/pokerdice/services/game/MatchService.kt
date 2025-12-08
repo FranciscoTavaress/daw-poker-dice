@@ -261,7 +261,7 @@ class MatchService(
 
             val nextRoundIndex = (match.currentRound ?: 0) + 1
 
-            if (nextRoundIndex >= match.totalRounds) {
+            if (nextRoundIndex > match.totalRounds) {
                 return@run failure(MatchError.HasReachedRoundsLimit)
             }
 

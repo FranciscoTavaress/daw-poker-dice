@@ -7,7 +7,6 @@ export async function fetchApi<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
-  await delay(1000)
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
     headers: {

@@ -11,5 +11,6 @@ data class RoundPlayersInfo(
         val handRank: String,
         val balance: Int,
         val gameState: String,
+        val numOfPlays: Int
     )
 }

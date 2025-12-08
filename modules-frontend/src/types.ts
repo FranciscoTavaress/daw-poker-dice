@@ -2,15 +2,15 @@
 export interface User {
   id: number;
   username: string;
-  password: string;
 }
 
-export interface Lobby {
-  id: number;
-  title: string;
+export interface LobbyCreateInput {
+  name: string;
   description: string;
-  organizer: User;
-  selectionType: "SINGLE" | "MULTIPLE";
+  expectedPlayers: number;
+  rounds: number;
+  initialBalance: number;
+  ante: number;
 }
 
 export interface TimeSlot {
@@ -30,12 +30,7 @@ export interface Participant {
 export interface UserInput {
   username: string;
   password: string;
-}
-
-export interface LobbyInput {
-  title: string;
-  description: string;
-  selectionType: "SINGLE" | "MULTIPLE";
+  invitationCode: string;
 }
 
 export interface TimeSlotInput {
@@ -44,7 +39,7 @@ export interface TimeSlotInput {
 }
 
 export interface UserCreateTokenInputModel {
-  email: string;
+  username: string;
   password: string;
 }
 

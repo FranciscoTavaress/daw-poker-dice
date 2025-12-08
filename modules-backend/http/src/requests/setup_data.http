@@ -10,27 +10,29 @@
 
 ### --- ADMIN ---
 @AdminName = Ronaldo
-@AdminToken = lfzkFr3_0mfGNh41fkyxs5c5rncu9Ix9ai3oIkoNiRA=
+@AdminToken = rAN3F3dGkxI1s_OvkanYuMLJYLvQgSC9GFIdlyxCOhI=
 
 ### --- CONVITES ---
-@CurrentInvite = _79nep2DNfM4VTfUhVAr45rU23vXMNReVei5vGTg7zs=
-@CurrentInvite1 = 0iheUIgpAsP7Id9UZKfEi1rS4s3LZ81Cdd6FPtiHVAU=
-@CurrentInvite2 = Ube69ZFQXyb2FnIdAyk9_Sfcri9GSmYywI7qzYSeYTI=
-@CurrentInvite3 = gWmZl5yK9eUZGq9uPP5GJuf8lFMBUqdTn0RTFTsDBuo=
-@CurrentInvite4 = eRTu1P93UAQ7KJpz87yfZfj7xv_WUD-QStgxC5metSw=
+@CurrentInvite = qRm2jm7lTzC_D3rP8glDlT_8NmnqXvtX2T6qP9bfooY=
+@CurrentInvite1 = xGlVuPVjk4qVySLCaHhGgaK2Ef8fg8doktFH6idCtE0=
+@CurrentInvite2 = t0rrY1IQi2SAzGoj7bPd2CHZoybcieVx1l8yLeT2b7M=
+@CurrentInvite3 = T8OfqELD4V3h05wl09PuS1A-7-Cebkfi61HvUXPovFE=
+@CurrentInvite4 = qZIgYNlymGI-a1FT_PMs6UmV7cP2vo6nZ3anJYULGHQ=
+
+
 @CurrentInvite5 = AvUAz3W03WhQR4UsEfBDyunwasCqGG3sOaqenGjZJes=
 @CurrentInvite6 = 764oaaF0u2XCjRdEveXfZl7Y16mqHUbbt3M4X07Kl_Y=
 @CurrentInvite7 = Ueqp1sCzCNbS9Yr2SoqzPdlRDkvJ8y7SpVNxPp1pMHk=
 
 ### --- TOKENS DOS HOSTS ---
-@PauloToken =f3SthuMitgXUewW0OA9uBJjeLeLk-6DDRof2CfvgJ4o=
+
 @PedroToken =HJQD42sEk-Ex4tjD_zQebdF-3ehZWYBnK8t3cGodH7c=
 @AlexandreToken =EJbWlQDKYxtPy-qZ0V_92JTGKR2aHLwCzeotHV4qIYU=
 
-@LobbyIdDoPaulo =313fcf83-8b76-4a9a-b4d8-5b3acdceb864
+
 @LobbyIdDoPedro =7335fc5d-2b37-451e-8815-2bd301e0d5ef
 
-@matchId =741ec06b-47e5-4ef3-be8d-610e5750e9e5
+
 
 ### ============================================================================
 ### 1. ADMIN SETUP
@@ -47,7 +49,7 @@ Content-Type: application/json
 
 ### Login Admin (Copia o token da resposta para @AdminToken lá em cima)
 POST {{BaseUri}}/{{UserUri}}/login
-Content-Type: application/json
+Content-Type: application/jsonxGlVuPVjk4qVySLCaHhGgaK2Ef8fg8doktFH6idCtE0=
 
 {
     "username": "{{AdminName}}",
@@ -63,12 +65,12 @@ Authorization: Bearer {{AdminToken}}
 ### 2. CRIAÇÃO DE UTILIZADORES
 ### ============================================================================
 
-### Criar Paulo
+
 POST {{BaseUri}}/{{UserUri}}
 Content-Type: application/json
 Authorization: Bearer {{CurrentInvite}}
 
-{ "username": "Paulo", "password": "{{CommonPass}}" }
+{ "username": "Francisco", "password": "{{CommonPass}}" }
 
 ### Criar Radesh
 POST {{BaseUri}}/{{UserUri}}
@@ -123,6 +125,8 @@ Authorization: Bearer {{CurrentInvite7}}
 ### 3. LOGINS DOS HOSTS (Para obter tokens para criar lobbies)
 ### ============================================================================
 
+@PauloToken =fYtqkblKW2A61Th3Y9-AW-RdvAMRPstDI1cKGGjbT3Q=
+
 ### Login Paulo
 POST {{BaseUri}}/{{UserUri}}/login
 Content-Type: application/json
@@ -145,6 +149,8 @@ Content-Type: application/json
 ### 4. CRIAÇÃO DE LOBBIES
 ### ============================================================================
 
+@LobbyIdDoPaulo =1e0ca325-614b-496f-81dd-6abe11f5a75d
+
 ### --- LOBBIES DO PAULO ---
 
 ### Criar Lobby "PDM"
@@ -153,11 +159,11 @@ Content-Type: application/json
 Authorization: Bearer {{PauloToken}}
 
 {
-  "name": "PDM6",
+  "name": "PDM",
   "description": "Desenvolvimento para Dispositivos Móveis - Projeto Final",
-  "expectedPlayers": 4,
-  "rounds": 10,
-  "initialBalance": 1000,
+  "expectedPlayers": 2,
+  "rounds": 2,
+  "initialBalance": 500,
   "ante": 50
 }
 
@@ -225,10 +231,46 @@ Authorization: Bearer {{PauloToken}}
 GET {{BaseUri}}/match/info/{{matchId}}
 Content-Type: application/json
 
+###Match id
+@matchId =d37dd77e-f158-4463-a82c-7c6ed4974115
+
+
+### Start a new Match by host
+POST {{BaseUri}}/match/lobby/{{LobbyIdDoPaulo}}
+Content-Type: application/json
+Authorization: Bearer {{PauloToken}}
+
 ### Start Round
 POST {{BaseUri}}/match/round/begin/{{matchId}}
 Content-Type: application/json
 
+### Play
+POST  {{BaseUri}}/match/play/{{matchId}}
+Content-Type: application/json
+Authorization: Bearer {{PauloToken}}
+
+
+### Play Again
+POST {{BaseUri}}/match/play/again/{{matchId}}
+Content-Type: application/json
+Authorization: Bearer {{PauloToken}}
+
+{
+  "holdDices": [1,2]
+}
+
+### Hold Dice
+POST {{BaseUri}}/match/hold/{{matchId}}
+Content-Type: application/json
+Authorization: Bearer {{PauloToken}}
+
+### Complete Round
+POST {{BaseUri}}/match/round/complete/{{matchId}}
+Content-Type: application/json
+
+### Get Match Status
+GET {{BaseUri}}/match/info/{{matchId}}
+Content-Type: application/json
 
 ### ============================================================================
 ### 5. VERIFICAÇÕES

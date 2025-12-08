@@ -27,8 +27,8 @@ open class MemRoundsRepository(
     ): Boolean {
         return rounds.any {
             it.matchId == matchId &&
-                it.roundIdx == currentRoundIdx &&
-                it.state == Round.RoundState.InProgress
+                    it.roundIdx == currentRoundIdx &&
+                    it.state == Round.RoundState.InProgress
         }
     }
 
@@ -147,6 +147,7 @@ open class MemRoundsRepository(
                         handRank = "",
                         balance = player.balance,
                         gameState = player.gameState.toDbValue(),
+                        numOfPlays = TODO()
                     )
                 } else {
                     val handEntry =
@@ -162,6 +163,7 @@ open class MemRoundsRepository(
                             handRank = "",
                             balance = player.balance,
                             gameState = player.gameState.toDbValue(),
+                            numOfPlays = TODO()
                         )
                     } else {
                         val hand = handEntry.hand
@@ -171,6 +173,7 @@ open class MemRoundsRepository(
                             handRank = EvaluatedHand.convert(hand).rank.toString(),
                             balance = player.balance,
                             gameState = player.gameState.toDbValue(),
+                            numOfPlays = TODO()
                         )
                     }
                 }

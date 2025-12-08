@@ -20,7 +20,8 @@ class PlayerHandInfoMapper : RowMapper<RoundPlayersInfo.PlayerHandInfo> {
             hand = hand?.dice?.map { it.face.name } ?: emptyList(),
             handRank = rank,
             balance = rs.getInt("balance"),
-            gameState = gameState
+            gameState = gameState,
+            numOfPlays = rs.getInt("num_tries")
         )
     }
 }

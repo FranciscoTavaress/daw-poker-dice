@@ -1,7 +1,13 @@
 
-import { LobbyInput } from "../types";
+import { LobbyCreateInput } from "../types";
 import { fetchApi } from "./fetchApi";
 import { getAuthHeaders } from "./userApi";
+
+type LobbyCreateOutput = {
+    lobbyId: string;
+}
+
+
 
 export const lobbyApi = {
     async getAllLobbies(): Promise<any[]> {
@@ -12,11 +18,13 @@ export const lobbyApi = {
         return fetchApi<any>(`/events/${eventId}/details`);
     },
 
-    async createLobby(input: LobbyInput): Promise<number> {
-        return fetchApi<number>("/events", {
+    async createLobby(input: LobbyCreateInput): Promise<string> {
+        const result = await fetchApi<LobbyCreateOutput>("/create", {
             method: "POST",
             headers: getAuthHeaders(),
             body: JSON.stringify(input),
         });
+
+        return result.lobbyId;
     }
 }

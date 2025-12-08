@@ -1,9 +1,44 @@
 
+### Create SuperUser
+
+POST http://localhost:8180/chelas-poker-dice/admin
+Content-Type: application/json
+
+{
+  "username": "ronaldo",
+  "password": "Sporting"
+}
+
+### Get SuperUser Token
+
+POST http://localhost:8180/chelas-poker-dice/users/login
+Content-Type: application/json
+
+{
+  "username": "ronaldo",
+  "password": "Sporting"
+}
+
+### LOGOUT
+POST http://localhost:8180/chelas-poker-dice/logout
+Content-Type: application/json
+Authorization: Bearer lTHAbzk9Mq6vjvC54_fY199qypSoatvX0yrh7DlsMBY=
+
+### GET ME
+GET http://localhost:8180/chelas-poker-dice/me
+Authorization: Bearer 07Ezv1RG0FiK_IbXT7y8A67s9vFqcfhtmH7NK1Vhpis=
+
+### Invitation
+POST http://localhost:8180/chelas-poker-dice/users/invitation
+Content-Type: application/json
+Authorization: Bearer qLlZatxNkgCjoai7GxHMVI0K8_B6yqqHfQAoNIiZdHk=
+
+
 ### Create a new user
 
 POST http://localhost:8180/chelas-poker-dice/users
 Content-Type: application/json
-Authorization: Bearer RFD6Ngjavkbc66l8jarDF3pYiqSMjzBUHPeru2XtXjQ=
+Authorization: Bearer Kb1fUDBbDeDM__hFN_s6AvVEk9XefidAstIubnFolCM=
 
 {
   "username": "chico",
@@ -20,19 +55,13 @@ Content-Type: application/json
 }
 
 
-### Invitation
-POST http://localhost:8180/chelas-poker-dice/users/invitation
-Content-Type: application/json
-Authorization: Bearer LVIc4wzr3iLsZgJCEf0AqGEvFV7fygf3f-Q4SgQxsJc=
-
-
 ### Create another user
 POST http://localhost:8180/chelas-poker-dice/users
 Content-Type: application/json
-Authorization: Bearer U4xy_ieTxBQKh-OUMxJNezKNN5Wu-3ukUk5ERehyulQ=
+Authorization: Bearer Kb1fUDBbDeDM__hFN_s6AvVEk9XefidAstIubnFolCM=
 
 {
-"username": "radesh",
+"username": "Martim",
 "password": "opaaa"
 }
 
@@ -42,7 +71,7 @@ POST http://localhost:8180/chelas-poker-dice/users/token
 Content-Type: application/json
 
 {
-  "username": "radesh",
+  "username": "Martim",
   "password": "opaaa"
 }
 

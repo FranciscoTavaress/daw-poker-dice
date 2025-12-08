@@ -38,9 +38,8 @@ class UsersController(
     @PostMapping(Uris.Users.CREATE_USER)
     fun createUserAccount(
         @RequestBody body: UserInputModel,
-        authInvitation: AuthInvitation
     ): ResponseEntity<*> {
-        val result = userService.createUser(body.username, body.password, authInvitation.token)
+        val result = userService.createUser(body.username, body.password, body.invitationCode!!)
             .mapSuccess { userId ->
                 usersSse.broadcast(
                     "user-created",
@@ -64,7 +63,6 @@ class UsersController(
     }
 
 
-    /**Create Logout*/
     @PostMapping(Uris.Users.LOGOUT)
     fun logout(
         authUser: AuthenticatedUser
@@ -102,7 +100,12 @@ class UsersController(
     @GetMapping(Uris.Users.HOME)
     fun sessionCheck(
         authUser: AuthenticatedUser
-    ): ResponseEntity<*> = ResponseEntity.status(HttpStatus.OK).body(authUser.user.username)
+    ): ResponseEntity<*> {
+        val user = authUser.user
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body(UserHomeOutputModel(user.id, user.username))
+    }
 
     /**Get all Users*/
     @GetMapping(Uris.Users.ALL)

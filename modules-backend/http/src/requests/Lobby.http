@@ -1,15 +1,15 @@
 @authToken = LVIc4wzr3iLsZgJCEf0AqGEvFV7fygf3f-Q4SgQxsJc=
 @authToken2 = WRzb-BWUAGDM8nSTtD16KHJoB2aV5cQtrfqe7y4zn-Q=
 @authToken3 = wphxrqNpppGkODsL6ahdYFNRPzAY-thQK1wHU7WAWY0=
-@LobbyToken = 6588246d-92a5-4ccc-9809-7efa48b48a6d
+@LobbyToken = 077891cf-b6e3-4d0d-ac58-8b2d854ca80c
 
 ### Create Lobbie
 POST http://localhost:8180/chelas-poker-dice/lobbies
 Content-Type: application/json
-Authorization: Bearer JA2ueo2HZVZjtLP6DgicLCg0J2qK0-hS1_tcXZLb9fI=
+Authorization: Bearer 1HFbs6boP8tTIP6H33pBlLvE5RyHejFCy-pwHgn6Uz8=
 
 {
-  "name": "Chico Lobby",
+  "name": "Martim Lobby",
   "description": "Master of Puppets",
   "expectedPlayers": 3,
   "rounds": 5,
@@ -34,3 +34,4 @@ Authorization: Bearer {{authToken}}
 ### Get Lobby Info
 GET http://localhost:8180/chelas-poker-dice/lobbies/info/{{LobbyToken}}
 Content-Type: application/json
+

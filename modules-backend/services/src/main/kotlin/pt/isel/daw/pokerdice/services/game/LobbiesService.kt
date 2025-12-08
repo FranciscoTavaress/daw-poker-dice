@@ -15,7 +15,7 @@ import java.util.UUID
 
 typealias LobbyCreationResult = Either<LobbyError, UUID>
 typealias LobbyJoinResult = Either<LobbyError, UUID>
-typealias LobbyLeaveResult = Either<LobbyError, UUID>
+typealias LobbyLeaveResult = Either<LobbyError, Pair<UUID, Boolean>>
 typealias LobbyInfoResult = Either<LobbyError, LobbyPlayersInfo>
 
 @Service
@@ -95,7 +95,7 @@ open class LobbiesService(
                     lobby.matchSettings.initialBalance,
                 )
 
-            // Atualizar o estado do lobby para "full" se atingir o máximo de jogadores
+            // Atualizar o estado do lobby para "full" se atingir o mÃ¡ximo de jogadores
             if (numOfCurrentPlayers + 1 == lobby.matchSettings.maxPlayers) {
                 lobbiesRepository.updateLobbyState(lobbyId, Lobby.LobbyState.Full)
             }
@@ -122,9 +122,11 @@ open class LobbiesService(
             if (activeMatch != null) {
                 return@run failure(LobbyError.CannotLeaveDuringMatch)
             }
-            playersRepository.leaveLobby(user.id, lobbyId)
 
+            playersRepository.leaveLobby(user.id, lobbyId)
+            var isActive = true
             if (user.id == lobby.host.id) {
+                isActive = false
                 lobbiesRepository.updateLobbyState(lobbyId, Lobby.LobbyState.ClosedByHost(user.id))
                 playersRepository.updateAllPlayersState(
                     lobbyId,
@@ -135,7 +137,7 @@ open class LobbiesService(
                 lobbiesRepository.updateLobbyState(lobbyId, Lobby.LobbyState.WaitingForPlayers)
             }
 
-            return@run success(lobbyId)
+            return@run success(Pair(lobbyId,isActive))
         }
     }
     fun getLobbyPlayersName(id: UUID): List<String>?{
@@ -145,11 +147,11 @@ open class LobbiesService(
     }
 
     fun getLobbyInfo(lobbyId: UUID): LobbyInfoResult = transactionManager.run {
-            val lobbyInfo =
-                lobbiesRepository.getLobbyInfo(lobbyId)
-                    ?: return@run failure(LobbyError.LobbyNotFound)
+        val lobbyInfo =
+            lobbiesRepository.getLobbyInfo(lobbyId)
+                ?: return@run failure(LobbyError.LobbyNotFound)
 
-            success(lobbyInfo)
+        success(lobbyInfo)
     }
 
     fun getLobby(lid: UUID): Lobby? = transactionManager.run {

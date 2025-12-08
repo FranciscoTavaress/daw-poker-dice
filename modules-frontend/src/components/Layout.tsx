@@ -6,22 +6,28 @@ export function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
+  const handleLogout = async() => {
+    await logout();
+    navigate("/");
   };
 
   return (
     <div className="layout-container">
       <nav className="layout-nav">
         <div className="layout-nav-left">
-          <h1 className="layout-nav-title">Chelas Poker Dice App</h1>
+          <Link to="/" className="layout-logo">
+            <span className="layout-logo-dice">🎲</span>
+            <span className="layout-logo-text">Chelas Poker Dice</span>
+          </Link>
           <div className="layout-nav-links">
             <Link to="/" className="layout-nav-link">
               Lobbies
             </Link>
-            <Link to="/create-event" className="layout-nav-link">
+            <Link to="/create-lobby" className="layout-nav-link">
               Create Lobby
+            </Link>
+            <Link to="/invitation" className="layout-nav-link">
+              Invitation
             </Link>
           </div>
         </div>

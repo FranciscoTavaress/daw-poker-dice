@@ -49,12 +49,16 @@ class MatchController(
         authUser: AuthenticatedUser
     ): ResponseEntity<*>{
         val play = matchServices.play(matchId, authUser.user, holdDicePositions = null)
-        val payload = updateInfoPayload(matchId)
-        matchSse.broadcastToMatch(
-            matchId = matchId,
-            eventType = Events.RollDices.type,
-            payload = payload
-        )
+        play.mapSuccess {
+            updateInfoPayload(matchId).mapSuccess { payload ->
+                matchSse.broadcastToMatch(
+                    matchId = matchId,
+                    eventType = Events.RollDices.type,
+                    payload = payload
+                )
+            }
+        }
+
         return play.responseHandler()
     }
 
@@ -65,12 +69,15 @@ class MatchController(
         authUser: AuthenticatedUser
     ): ResponseEntity<*> {
         val play = matchServices.play(matchId, authUser.user, holdDiceInput.holdDices)
-        val payload = updateInfoPayload(matchId)
-        matchSse.broadcastToMatch(
-            matchId = matchId,
-            eventType = Events.ReRollDices.type,
-            payload = payload
-        )
+        play.mapSuccess {
+            updateInfoPayload(matchId).mapSuccess { payload ->
+                matchSse.broadcastToMatch(
+                    matchId = matchId,
+                    eventType = Events.ReRollDices.type,
+                    payload = payload
+                )
+            }
+        }
         return play.responseHandler()
     }
 
@@ -80,44 +87,56 @@ class MatchController(
         authUser: AuthenticatedUser
     ): ResponseEntity<*>{
         val hold = matchServices.endPlay(matchId, authUser.user)
-        val payload = updateInfoPayload(matchId)
-        matchSse.broadcastToMatch(
-            matchId = matchId,
-            eventType = Events.HoldDices.type,
-            payload = payload
-        )
+        hold.mapSuccess {
+            updateInfoPayload(matchId).mapSuccess { payload ->
+                matchSse.broadcastToMatch(
+                    matchId = matchId,
+                    eventType = Events.HoldDices.type,
+                    payload = payload
+                )
+            }
+        }
         return hold.responseHandler()
     }
 
     @PostMapping("/round/complete/{matchId}")
     fun completeRound(@PathVariable matchId: UUID): ResponseEntity<*>{
         val match = matchServices.completeRound(matchId)
-        val payload = updateInfoPayload(matchId)
-        matchSse.broadcastToMatch(
-            matchId = matchId,
-            eventType = Events.RoundClose.type,
-            payload = payload
-        )
+        match.mapSuccess { msg ->
+            println("DEBUG: Controller received message from Service: '$msg'")
+        }
+        match.mapSuccess { msg ->
+            updateInfoPayload(matchId, msg).mapSuccess { payload->
+                matchSse.broadcastToMatch(
+                    matchId = matchId,
+                    eventType = Events.RoundClose.type,
+                    payload = payload
+                )
+            }
+        }
         return match.responseHandler()
     }
 
     @PostMapping("/round/begin/{matchId}")
     fun startRound(@PathVariable matchId: UUID): ResponseEntity<*> {
         val match = matchServices.startRound(matchId)
-        val payload = updateInfoPayload(matchId)
-        matchSse.broadcastToMatch(
-            matchId = matchId,
-            eventType = Events.RoundInit.type,
-            payload = payload
-        )
+        match.mapSuccess {
+            updateInfoPayload(matchId).mapSuccess { payload ->
+                matchSse.broadcastToMatch(
+                    matchId = matchId,
+                    eventType = Events.RoundInit.type,
+                    payload = payload
+                )
+            }
+        }
         return match.responseHandler()
     }
 
 
     @GetMapping("/info/{matchId}")
     fun getMatchInfo(@PathVariable matchId: UUID): ResponseEntity<*> {
-          return updateInfoPayload(matchId)
-             .responseHandler()
+        return updateInfoPayload(matchId)
+            .responseHandler()
     }
 
     @GetMapping("/{matchId}/events/subscribe")
@@ -125,7 +144,7 @@ class MatchController(
         return matchSse.subscribe(matchId,Events.Subscribed.type)
     }
 
-    fun updateInfoPayload(matchId: UUID): Either<MatchError, Map<String, Any?>> = matchServices
+    fun updateInfoPayload(matchId: UUID, msg: String?=null): Either<MatchError, Map<String, Any?>> = matchServices
         .getInfoToUpdate(matchId)
         .mapSuccess { info ->
             mapOf(
@@ -142,12 +161,15 @@ class MatchController(
                 "players" to info.info?.players?.map { player ->
                     mapOf(
                         "name" to player.username,
-                        "hand" to player.hand.joinToString(""),
+                        "hand" to player.hand.toString().toFacesString(),
                         "rank" to player.handRank,
                         "balance" to player.balance,
-                        "state" to player.gameState.toString()
+                        "state" to player.gameState.toString(),
+                        "rerollsLeft" to 3-player.numOfPlays
+                        //rerolls left
                     )
-                }
+                },
+                "message" to msg
 
             )
 

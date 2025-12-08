@@ -1,0 +1,141 @@
+/* SECTION WRAPPER */
+.about-section {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1.5rem 3.5rem 1.5rem;
+  box-sizing: border-box;
+}
+
+/* CARD PRINCIPAL */
+.about-card {
+  max-width: 860px;
+  width: 100%;
+  padding: 1.8rem 2.2rem 2.4rem 2.2rem;
+  border-radius: 24px;
+  background: radial-gradient(
+    circle at top left,
+    rgba(236, 72, 153, 0.16),
+    rgba(15, 23, 42, 0.96)
+  );
+  border: 1px solid rgba(148, 163, 184, 0.7);
+  box-shadow:
+    0 0 24px rgba(236, 72, 153, 0.4),
+    0 0 40px rgba(56, 189, 248, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #e5e7eb;
+}
+
+/* TÍTULO "ABOUT" */
+.about-title {
+  margin: 0 0 1rem 0;
+  font-size: 1.5rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #22f7ff;
+  text-shadow:
+    0 0 10px rgba(34, 247, 255, 0.9),
+    0 0 20px rgba(59, 130, 246, 0.8);
+}
+
+/* TABS */
+.about-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-bottom: 1.2rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.4);
+  padding-bottom: 0.4rem;
+}
+
+.about-tab-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 0.3rem 0;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9ca3af;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.about-tab-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #22f7ff, #ec4899);
+  box-shadow:
+    0 0 10px rgba(34, 197, 235, 0.9),
+    0 0 14px rgba(236, 72, 153, 0.9);
+  transition: width 0.18s ease;
+}
+
+.about-tab-btn:hover {
+  color: #e5e7eb;
+  transform: translateY(-1px);
+}
+
+.about-tab-btn-active {
+  color: #f9fafb;
+}
+
+.about-tab-btn-active::after {
+  width: 100%;
+}
+
+/* CONTEÚDO */
+.about-content {
+  margin-top: 0.8rem;
+}
+
+.about-content-title {
+  margin: 0 0 0.8rem 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #f9fafb;
+}
+
+.about-text {
+  margin: 0 0 0.7rem 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #d1d5db;
+}
+
+.about-link {
+  color: #60a5fa;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.about-link:hover {
+  filter: brightness(1.1);
+}
+
+/* LISTA DE AUTORES */
+.about-list {
+  margin: 0.2rem 0 0 1.2rem;
+  padding: 0;
+  list-style: disc;
+  font-size: 0.95rem;
+  color: #e5e7eb;
+}
+
+/* RESPONSIVO */
+@media (max-width: 768px) {
+  .about-card {
+    padding: 1.6rem 1.4rem 2rem 1.4rem;
+  }
+
+  .about-tabs {
+    gap: 0.9rem;
+    flex-wrap: wrap;
+  }
+}
