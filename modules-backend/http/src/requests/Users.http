@@ -31,7 +31,7 @@ Authorization: Bearer 07Ezv1RG0FiK_IbXT7y8A67s9vFqcfhtmH7NK1Vhpis=
 ### Invitation
 POST http://localhost:8180/chelas-poker-dice/users/invitation
 Content-Type: application/json
-Authorization: Bearer qLlZatxNkgCjoai7GxHMVI0K8_B6yqqHfQAoNIiZdHk=
+Authorization: Bearer U9eV-sHor_gy3vODFmWImUCKi7ISvnc-w1_UmycUoEc=
 
 
 ### Create a new user
@@ -41,17 +41,18 @@ Content-Type: application/json
 Authorization: Bearer Kb1fUDBbDeDM__hFN_s6AvVEk9XefidAstIubnFolCM=
 
 {
-  "username": "chico",
-  "password": "metallica"
+  "username": "radesh",
+  "password": "bonjovi",
+  "invitationCode": "V3h5vSWz8M2fxGO-aLFxGcsjzQf2EqxiwEQ4tCmZxeI="
 }
 
 ### Get token Chico
-POST http://localhost:8180/chelas-poker-dice/users/token
+POST http://localhost:8180/chelas-poker-dice/users/login
 Content-Type: application/json
 
 {
-  "username": "chico",
-  "password": "metallica"
+  "username": "radesh",
+  "password": "bonjovi"
 }
 
 

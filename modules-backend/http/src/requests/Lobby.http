@@ -1,15 +1,15 @@
-@authToken = LVIc4wzr3iLsZgJCEf0AqGEvFV7fygf3f-Q4SgQxsJc=
-@authToken2 = WRzb-BWUAGDM8nSTtD16KHJoB2aV5cQtrfqe7y4zn-Q=
+@authToken = 4HacAXXfG86SGlFJpdkaORR_E2IEdFt3Ll2ktsZbltQ=
+@authToken2 = Q0PlbWhXrcsLnj2cB3V4BiMFP771ya3tm4BbraZiv7M=
 @authToken3 = wphxrqNpppGkODsL6ahdYFNRPzAY-thQK1wHU7WAWY0=
-@LobbyToken = 077891cf-b6e3-4d0d-ac58-8b2d854ca80c
+@LobbyToken = bff31851-d0f2-450f-94f9-dfe9a235d4ec
 
 ### Create Lobbie
 POST http://localhost:8180/chelas-poker-dice/lobbies
 Content-Type: application/json
-Authorization: Bearer 1HFbs6boP8tTIP6H33pBlLvE5RyHejFCy-pwHgn6Uz8=
+Authorization: Bearer 8ieYHxTnFWTtWDYOg_Q78X-ankY_0EIojileBLgeIpY=
 
 {
-  "name": "Martim Lobby",
+  "name": "PDM",
   "description": "Master of Puppets",
   "expectedPlayers": 3,
   "rounds": 5,
@@ -20,7 +20,7 @@ Authorization: Bearer 1HFbs6boP8tTIP6H33pBlLvE5RyHejFCy-pwHgn6Uz8=
 ### Join Lobbie
 POST http://localhost:8180/chelas-poker-dice/lobbies/join/{{LobbyToken}}
 Content-Type: application/json
-Authorization: Bearer {{authToken3}}
+Authorization: Bearer {{authToken}}
 
 ### Get all Lobbies
 GET http://localhost:8180/api/lobbies
