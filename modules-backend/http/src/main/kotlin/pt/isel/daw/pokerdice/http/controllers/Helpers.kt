@@ -14,6 +14,7 @@ fun LobbyController.broadcastPlayerEvent(id: UUID, event: LobbyController.Events
         payload = lobbyPayload
     )
 }
+
 fun LobbyController.broadcastPlayerLeaveEvent(
     res: Pair<UUID, Boolean>,
     event: Events,
@@ -30,7 +31,7 @@ fun LobbyController.broadcastPlayerLeaveEvent(
     )
 }
 
-fun LobbyController.broadcastLobbyAvailability(id: UUID, eventType: String =Events.LobbyNonAvailable.type ) {
+fun LobbyController.broadcastLobbyAvailability(id: UUID, eventType: String = Events.LobbyNonAvailable.type ) {
     val lobbyState = lobbiesService.getLobby(id)?.state
     if (lobbyState !is Lobby.LobbyState.WaitingForPlayers && lobbyState != null || lobbyState is Lobby.LobbyState.ClosedByHost) {
         val lobbiesPayload = mapOf("id" to id)

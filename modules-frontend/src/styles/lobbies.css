@@ -1,0 +1,329 @@
+/* ============================
+   PAGE CONTAINER
+   ============================ */
+
+.lobbies-container {
+  width: 100%;
+  min-height: calc(100vh - 64px); /* 64px ≈ navbar */
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 3rem 1.5rem;
+  box-sizing: border-box;
+}
+
+/* Card central tipo "Profile" / "Invitation" */
+.lobbies-panel {
+  width: 860px;
+  max-width: 100%;
+  border-radius: 24px;
+  padding: 2.4rem 2.3rem;
+  background: radial-gradient(
+    circle at top left,
+    rgba(56, 189, 248, 0.25),
+    rgba(15, 23, 42, 0.96)
+  );
+  border: 1px solid rgba(56, 189, 248, 0.7);
+  box-shadow:
+    0 0 24px rgba(56, 189, 248, 0.6),
+    0 0 40px rgba(147, 51, 234, 0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #e5e7eb;
+  position: relative;
+  overflow: hidden;
+}
+
+/* scanline suave como no Invitation */
+.lobbies-panel::before {
+  content: "";
+  position: absolute;
+  top: -100%;
+  left: 0;
+  width: 100%;
+  height: 60%;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.02),
+    rgba(255, 255, 255, 0.07),
+    rgba(255, 255, 255, 0.02)
+  );
+  pointer-events: none;
+  animation: lobbies-scanline 4s linear infinite;
+  opacity: 0.14;
+}
+
+@keyframes lobbies-scanline {
+  0% {
+    top: -100%;
+  }
+  100% {
+    top: 120%;
+  }
+}
+
+/* ============================
+   HEADER
+   ============================ */
+
+.lobbies-header {
+  margin-bottom: 1.4rem;
+}
+
+.lobbies-title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+
+  color: #7dd3fc;
+  text-shadow:
+    0 0 8px rgba(125, 211, 252, 0.9),
+    0 0 18px rgba(56, 189, 248, 0.8),
+    0 0 30px rgba(14, 165, 233, 0.7);
+}
+
+.lobbies-subtitle {
+  margin-top: 0.4rem;
+  margin-bottom: 0;
+  font-size: 0.9rem;
+  color: #bfdbfe;
+}
+
+/* ============================
+   SEARCH BAR
+   ============================ */
+
+.lobbies-toolbar {
+  margin-top: 1.2rem;
+  margin-bottom: 1.4rem;
+}
+
+.lobbies-search-input {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.7);
+  background: rgba(15, 23, 42, 0.9);
+  color: #e5e7eb;
+  font-size: 0.9rem;
+  outline: none;
+
+  box-shadow:
+    0 0 12px rgba(56, 189, 248, 0.4),
+    0 0 22px rgba(59, 130, 246, 0.25);
+
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease,
+    transform 0.1s ease;
+}
+
+.lobbies-search-input::placeholder {
+  color: rgba(148, 163, 184, 0.85);
+}
+
+.lobbies-search-input:focus {
+  border-color: #22d3ee;
+  background: rgba(15, 23, 42, 0.96);
+  box-shadow:
+    0 0 18px rgba(56, 189, 248, 0.9),
+    0 0 32px rgba(59, 130, 246, 0.8);
+  transform: translateY(-1px);
+}
+
+/* ============================
+   EMPTY / ERROR
+   ============================ */
+
+.lobbies-error {
+  margin-bottom: 0.9rem;
+  font-size: 0.85rem;
+  color: #fecaca;
+  background: rgba(127, 29, 29, 0.5);
+  border: 1px solid rgba(248, 113, 113, 0.6);
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+}
+
+.lobbies-empty {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: #dbeafe;
+}
+
+/* ============================
+   GRID DE LOBBIES
+   ============================ */
+
+.lobbies-grid {
+  margin-top: 1.2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.1rem;
+}
+
+/* Card individual de lobby */
+.lobby-card {
+  border-radius: 18px;
+  padding: 1rem 1rem 0.9rem 1rem;
+  background: linear-gradient(
+    145deg,
+    rgba(15, 23, 42, 0.95),
+    rgba(30, 64, 175, 0.9)
+  );
+  border: 1px solid rgba(96, 165, 250, 0.7);
+  box-shadow:
+    0 0 14px rgba(96, 165, 250, 0.75),
+    0 0 26px rgba(59, 130, 246, 0.65);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* leve glow ao pairar */
+.lobby-card:hover {
+  box-shadow:
+    0 0 20px rgba(96, 165, 250, 1),
+    0 0 34px rgba(59, 130, 246, 0.95);
+  transform: translateY(-1px);
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+/* Parte de cima: avatar + info */
+.lobby-card-main {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+/* Avatar circular com inicial */
+.lobby-avatar-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: radial-gradient(circle at 30% 20%, #22d3ee, #0284c7);
+  color: #020617;
+  font-weight: 800;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  box-shadow:
+    0 0 12px rgba(56, 189, 248, 1),
+    0 0 22px rgba(37, 99, 235, 0.9);
+}
+
+.lobby-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+/* Nome do lobby */
+.lobby-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e0f2fe;
+}
+
+/* Host e meta info */
+.lobby-host,
+.lobby-meta {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #c7d2fe;
+}
+
+.lobby-host span,
+.lobby-meta span {
+  font-weight: 600;
+  color: #f9fafb;
+}
+
+/* Footer do card: botão View */
+.lobby-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.35rem;
+}
+
+.lobby-view-btn {
+  padding: 0.45rem 1.1rem;
+  border-radius: 999px;
+  border: none;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  background: radial-gradient(circle at top left, #22c55e, #16a34a);
+  color: #020617;
+
+  box-shadow:
+    0 0 14px rgba(34, 197, 94, 0.9),
+    0 0 26px rgba(22, 163, 74, 0.85);
+
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    filter 0.12s ease;
+}
+
+.lobby-view-btn:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 20px rgba(34, 197, 94, 1),
+    0 0 32px rgba(22, 163, 74, 1);
+  filter: brightness(1.05);
+}
+
+/* ============================
+   RESPONSIVE
+   ============================ */
+
+@media (max-width: 640px) {
+  .lobbies-panel {
+    width: 100%;
+    padding: 2rem 1.6rem;
+  }
+
+  .lobby-card {
+    padding: 0.9rem 0.9rem 0.8rem 0.9rem;
+  }
+
+  .lobbies-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Smooth fade animation when search changes */
+.lobbies-grid-anim {
+  animation: lobbiesFade 0.18s ease-in-out;
+}
+
+@keyframes lobbiesFade {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

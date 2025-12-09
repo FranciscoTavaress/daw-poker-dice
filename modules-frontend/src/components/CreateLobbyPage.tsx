@@ -1,6 +1,5 @@
 import React, { FormEvent, useReducer } from "react";
 import { useNavigate } from "react-router";
-import { useAuth } from "../AuthContext";
 import { lobbyApi } from "../api/lobbyApi";
 import { ApiError } from "../utils/apiErrors";
 import "../styles/register.css";
@@ -37,7 +36,7 @@ function reducer(state: State, action: Action): State {
     case "post":
       return { ...state, stage: "posting", error: undefined };
     case "success":
-      return { name: "", description: "", expectedPlayers: "0", rounds: "0", initialBalance: "0", ante: "0", error: undefined, stage: "succeed" };
+      return { ...initialState, stage: "succeed" };
     case "error":
       return { ...state, stage: "failed", error: action.message };
     default:

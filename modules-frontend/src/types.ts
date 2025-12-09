@@ -13,6 +13,13 @@ export interface LobbyCreateInput {
   ante: number;
 }
 
+export interface LobbySummary {
+  id: string;
+  name: string;
+  hostName: string;
+  maxRounds: number;
+}
+
 export interface TimeSlot {
   id: number;
   eventId: number;

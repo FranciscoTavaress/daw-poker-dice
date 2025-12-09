@@ -140,6 +140,7 @@ open class LobbiesService(
             return@run success(Pair(lobbyId,isActive))
         }
     }
+
     fun getLobbyPlayersName(id: UUID): List<String>?{
         return transactionManager.run {
             playersRepository.getLobbyPlayersName(id)

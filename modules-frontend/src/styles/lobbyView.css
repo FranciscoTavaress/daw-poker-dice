@@ -1,0 +1,370 @@
+/* ============================
+   CONTAINER
+   ============================ */
+
+.lobby-view-container {
+  width: 100%;
+  min-height: calc(100vh - 64px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 3rem 1.5rem;
+  box-sizing: border-box;
+}
+
+/* Card principal */
+.lobby-view-card {
+  width: 640px;
+  max-width: 100%;
+  border-radius: 24px;
+  padding: 2.4rem 2.3rem;
+  background: radial-gradient(
+    circle at top left,
+    rgba(129, 140, 248, 0.25),
+    rgba(15, 23, 42, 0.96)
+  );
+  border: 1px solid rgba(129, 140, 248, 0.7);
+  box-shadow:
+    0 0 24px rgba(129, 140, 248, 0.6),
+    0 0 40px rgba(59, 130, 246, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #e5e7eb;
+  position: relative;
+  overflow: hidden;
+}
+
+/* scanline suave */
+.lobby-view-card::before {
+  content: "";
+  position: absolute;
+  top: -100%;
+  left: 0;
+  width: 100%;
+  height: 60%;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.02),
+    rgba(255, 255, 255, 0.08),
+    rgba(255, 255, 255, 0.02)
+  );
+  pointer-events: none;
+  animation: lobbyViewScanline 4s linear infinite;
+  opacity: 0.14;
+}
+
+@keyframes lobbyViewScanline {
+  0% {
+    top: -100%;
+  }
+  100% {
+    top: 120%;
+  }
+}
+
+/* ============================
+   HEADER
+   ============================ */
+
+.lobby-view-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.lobby-view-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 20%, #22d3ee, #0369a1);
+  color: #020617;
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  box-shadow:
+    0 0 16px rgba(56, 189, 248, 1),
+    0 0 30px rgba(37, 99, 235, 0.95);
+  flex-shrink: 0;
+}
+
+.lobby-view-header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.lobby-view-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e0f2fe;
+  text-shadow:
+    0 0 10px rgba(191, 219, 254, 0.9),
+    0 0 20px rgba(96, 165, 250, 0.85),
+    0 0 32px rgba(59, 130, 246, 0.8);
+}
+
+.lobby-view-subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #bfdbfe;
+}
+
+.lobby-view-subtitle span {
+  font-weight: 600;
+  color: #f9fafb;
+}
+
+/* ============================
+   DESCRIPTION & META
+   ============================ */
+
+.lobby-view-description {
+  margin: 0 0 1.4rem 0;
+  font-size: 0.92rem;
+  color: #cbd5f5;
+}
+
+.lobby-view-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.4rem;
+}
+
+.lobby-view-meta {
+  padding: 0.55rem 0.75rem;
+  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    rgba(15, 23, 42, 0.96),
+    rgba(30, 64, 175, 0.85)
+  );
+  border: 1px solid rgba(129, 140, 248, 0.7);
+  font-size: 0.8rem;
+}
+
+.lobby-view-meta .label {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #c7d2fe;
+  margin-bottom: 0.12rem;
+}
+
+.lobby-view-meta .value {
+  font-weight: 600;
+  color: #e5e7eb;
+}
+
+/* ============================
+   PLAYERS
+   ============================ */
+
+.lobby-view-players-section {
+  margin-bottom: 1.5rem;
+}
+
+.lobby-view-players-label {
+  display: block;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #a5b4fc;
+  margin-bottom: 0.45rem;
+}
+
+.lobby-view-players-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.lobby-view-player-pill {
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: radial-gradient(circle at 20% 20%, #4f46e5, #1d4ed8);
+  color: #e5e7eb;
+  box-shadow:
+    0 0 10px rgba(79, 70, 229, 0.9),
+    0 0 18px rgba(37, 99, 235, 0.85);
+}
+
+.lobby-view-player-empty {
+  font-size: 0.85rem;
+  color: #dbeafe;
+}
+
+/* ============================
+   FOOTER & BUTTON
+   ============================ */
+
+.lobby-view-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.lobby-view-join-btn {
+  padding: 0.75rem 1.8rem;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+
+  background: radial-gradient(circle at top left, #22c55e, #16a34a);
+  color: #020617;
+
+  box-shadow:
+    0 0 20px rgba(34, 197, 94, 0.9),
+    0 0 34px rgba(22, 163, 74, 0.9);
+
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.15s ease;
+}
+
+.lobby-view-join-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 26px rgba(34, 197, 94, 1),
+    0 0 42px rgba(22, 163, 74, 1);
+  filter: brightness(1.08);
+}
+
+.lobby-view-join-btn:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+/* ============================
+   LOADING / ERROR
+   ============================ */
+
+.lobby-view-loading {
+  font-size: 0.9rem;
+  color: #dbeafe;
+}
+
+.lobby-view-error {
+  margin-bottom: 0.9rem;
+  font-size: 0.82rem;
+  color: #fecaca;
+  background: rgba(127, 29, 29, 0.5);
+  border: 1px solid rgba(248, 113, 113, 0.6);
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+}
+
+/* ============================
+   RESPONSIVE
+   ============================ */
+
+@media (max-width: 640px) {
+  .lobby-view-card {
+    width: 100%;
+    padding: 2rem 1.6rem;
+  }
+
+  .lobby-view-header {
+    align-items: flex-start;
+  }
+}
+
+
+/* Ecrã quando o host sai */
+
+.lobby-view-closed {
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+}
+
+.lobby-view-closed-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  border: 2px solid #f97316;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1.8rem;
+  color: #fed7aa;
+  box-shadow:
+    0 0 10px rgba(249, 115, 22, 0.7),
+    0 0 25px rgba(249, 115, 22, 0.5);
+}
+
+.lobby-view-closed-title {
+  font-size: 1.6rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fed7ff;
+  text-shadow:
+    0 0 10px rgba(236, 72, 153, 0.9),
+    0 0 24px rgba(168, 85, 247, 0.8);
+}
+
+.lobby-view-closed-text {
+  max-width: 320px;
+  font-size: 0.95rem;
+  color: #e5e7eb;
+  opacity: 0.9;
+}
+
+/* Botão neon “Back to Home” */
+
+.lobby-view-closed-btn {
+  margin-top: 0.5rem;
+  padding: 0.75rem 2.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(168, 85, 247, 0.9);
+  background:
+    radial-gradient(circle at top left, rgba(236, 72, 153, 0.9), transparent 55%),
+    radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.9), transparent 55%),
+    rgba(15, 23, 42, 0.9);
+  color: #f9fafb;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 0 10px rgba(168, 85, 247, 0.9),
+    0 0 30px rgba(59, 130, 246, 0.7);
+  transition:
+    transform 0.15s ease-out,
+    box-shadow 0.15s ease-out,
+    filter 0.15s ease-out;
+}
+
+.lobby-view-closed-btn:hover {
+  transform: translateY(-1px) scale(1.02);
+  box-shadow:
+    0 0 16px rgba(168, 85, 247, 1),
+    0 0 40px rgba(59, 130, 246, 0.9);
+  filter: brightness(1.05);
+}
+
+.lobby-view-closed-btn:active {
+  transform: translateY(1px) scale(0.99);
+  box-shadow:
+    0 0 8px rgba(168, 85, 247, 0.7),
+    0 0 20px rgba(59, 130, 246, 0.7);
+}

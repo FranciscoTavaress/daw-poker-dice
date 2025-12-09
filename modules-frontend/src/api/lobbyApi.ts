@@ -19,12 +19,26 @@ export const lobbyApi = {
     },
 
     async createLobby(input: LobbyCreateInput): Promise<string> {
-        const result = await fetchApi<LobbyCreateOutput>("/create", {
+        const result = await fetchApi<LobbyCreateOutput>("/lobbies", {
             method: "POST",
             headers: getAuthHeaders(),
             body: JSON.stringify(input),
         });
-
+        console.log("result", result)
         return result.lobbyId;
-    }
+    },
+
+    async joinLobby(lobbyId: string): Promise<void> {
+        return fetchApi<void>(`/lobbies/join/${lobbyId}`, {
+            method: "POST",
+            headers: getAuthHeaders(),
+        })
+    },
+
+    async leaveLobby(lobbyId: string): Promise<void> {
+        return fetchApi<void>(`/lobbies/leave/${lobbyId}`, {
+            method: "POST",
+            headers: getAuthHeaders(),
+        });
+    },
 }

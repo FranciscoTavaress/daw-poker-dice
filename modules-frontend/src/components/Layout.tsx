@@ -20,7 +20,7 @@ export function Layout() {
             <span className="layout-logo-text">Chelas Poker Dice</span>
           </Link>
           <div className="layout-nav-links">
-            <Link to="/" className="layout-nav-link">
+            <Link to="/lobbies" className="layout-nav-link">
               Lobbies
             </Link>
             <Link to="/create-lobby" className="layout-nav-link">

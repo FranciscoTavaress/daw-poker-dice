@@ -11,6 +11,9 @@ import { CreateLobby } from "./components/CreateLobbyPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { About } from "./components/About";
 import { Invitation } from "./components/Invitation";
+import { Lobbies } from "./components/Lobbies";
+import { LobbyView } from "./components/LobbyView";
+import { LobbyRoom } from "./components/LobbyRoom";
 
 const router = createBrowserRouter([
   {
@@ -57,6 +60,30 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+      {
+        path: "lobbies",
+        element: (
+          <ProtectedRoute>
+            <Lobbies />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "lobbies/:id/view",
+        element: (
+          <ProtectedRoute>
+            <LobbyView />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "lobby/:id",
+        element: (
+          <ProtectedRoute>
+            <LobbyRoom />
+          </ProtectedRoute>
+        ),
+      }
       // {
       //   path: "events/:eventId",
       //   element: <EventDetails />,
