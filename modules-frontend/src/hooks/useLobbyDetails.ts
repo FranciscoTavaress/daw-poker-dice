@@ -25,12 +25,14 @@ export function useLobbyDetails(lobbyId: string | undefined) {
     `/lobbies/${lobbyId}/events`,
     {
       "lobby-init": (data: LobbyDetails) => {
+          console.log("EVENT VIEW-> lobby-init");
           setLobby(data);
           setClosedByHost(false)
       },
 
       "player-joined": (data: { username: string }) => {
         setLobby((prev) => {
+            console.log("EVENT VIEW-> player-joined");
             if(!prev) return prev;
             const currentPlayers = prev.players ?? []
             if(currentPlayers.includes(data.username)) return prev;
@@ -43,6 +45,7 @@ export function useLobbyDetails(lobbyId: string | undefined) {
 
       "player-left": (data: { username: string }) => {
         setLobby((prev) => {
+            console.log("EVENT VIEW-> player-left");
             if(!prev) return prev;
 
 

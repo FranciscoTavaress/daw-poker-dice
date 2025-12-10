@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useLobbyDetails } from "../hooks/useLobbyDetails";
-import { lobbyApi } from "../api/lobbyApi";
+import { useLobbySubscription } from "../LobbySubscriptionContext";
 import { ApiError } from "../utils/apiErrors";
 import "../styles/lobbyView.css";
 
 export function LobbyView() {
   const { id } = useParams<{ id: string }>();
   const { lobby, error, closedByHost } = useLobbyDetails(id);
+  const { currentLobbyId, joinLobbyAndSubscribe } = useLobbySubscription();
   const navigate = useNavigate();
 
   const [joining, setJoining] = useState(false);
@@ -26,6 +27,7 @@ export function LobbyView() {
   const playersCount = lobby?.players?.length ?? 0;
   const isFull = lobby ? playersCount >= lobby.maxPlayers : false;
   const hostInitial = lobby?.host?.charAt(0).toUpperCase() ?? "?";
+  const alreadyInLobby = currentLobbyId !== null;
 
   const handleJoin = async () => {
     if (!id || !lobby) return;
@@ -35,7 +37,7 @@ export function LobbyView() {
     setJoining(true);
 
     try {
-      await lobbyApi.joinLobby(id);
+      await joinLobbyAndSubscribe(id);
       navigate(`/lobby/${id}`);
     } catch (err) {
       if (err instanceof ApiError) {
@@ -133,7 +135,7 @@ export function LobbyView() {
                 <div className="lobby-view-footer">
                   <button
                     className="lobby-view-join-btn"
-                    disabled={isFull || joining || !lobby}
+                    disabled={isFull || joining || !lobby || alreadyInLobby}
                     onClick={handleJoin}
                   >
                     {isFull

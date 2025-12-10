@@ -1,16 +1,24 @@
+// LobbyRoom.tsx
 import React from "react";
 import { useNavigate, useParams } from "react-router";
-import { useLobbyDetails } from "../hooks/useLobbyDetails";
-import { lobbyApi } from "../api/lobbyApi";
 import { useAuth } from "../AuthContext";
+import { useLobbySubscription } from "../LobbySubscriptionContext";
 import "../styles/lobbyRoom.css";
 
 export function LobbyRoom() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { lobby, error, closedByHost } = useLobbyDetails(id);
-  const { user } = useAuth(); 
+  const { user } = useAuth();
 
+  const {
+    lobby,
+    error,
+    closedByHost,
+    leaveLobbyAndUnsubscribe,
+    markMatchStarting
+  } = useLobbySubscription();
+
+  // Segurança extra: se não houver id na URL
   if (!id) {
     return (
       <div className="lobby-room-container">
@@ -24,7 +32,6 @@ export function LobbyRoom() {
   const playersCount = lobby?.players?.length ?? 0;
   const isFull = lobby ? playersCount >= lobby.maxPlayers : false;
   const hostInitial = lobby?.host?.charAt(0).toUpperCase() ?? "?";
-
   const isHost = lobby && user ? user.username === lobby.host : false;
 
   const handleBackHome = () => {
@@ -33,20 +40,22 @@ export function LobbyRoom() {
 
   const handleLeaveLobby = async () => {
     try {
-      await lobbyApi.leaveLobby(id);
+      await leaveLobbyAndUnsubscribe();
     } finally {
       navigate("/lobbies");
     }
   };
 
-  
   const handleStartGame = () => {
     if (!isHost || !lobby) return;
-    // TODO: chamar lobbyApi.startMatch(id) e navegar para a página do jogo
+    
+    markMatchStarting();
     console.log("Start game clicked by host");
+    // TODO (quando tiveres backend pronto):
+    // await lobbyApi.startMatch(lobby.id);
+    // navigate(`/match/${...}`);
   };
 
-  // Texto do botão principal
   const primaryLabel = (() => {
     if (!lobby) return "Waiting…";
 
@@ -55,7 +64,6 @@ export function LobbyRoom() {
       return "Start game";
     }
 
-    // não host
     if (!isFull) return "Waiting for players…";
     return "Waiting for host to start…";
   })();
@@ -72,9 +80,7 @@ export function LobbyRoom() {
         {closedByHost ? (
           <div className="lobby-room-closed">
             <div className="lobby-room-closed-icon">!</div>
-            <h2 className="lobby-room-closed-title">
-              Host left the lobby
-            </h2>
+            <h2 className="lobby-room-closed-title">Host left the lobby</h2>
             <p className="lobby-room-closed-text">
               This lobby has been closed by the host.
               You&apos;ll need to join or create another lobby.
@@ -124,9 +130,7 @@ export function LobbyRoom() {
                         <span className="label">Players</span>
                         <span className="value">
                           {playersCount} / {lobby.maxPlayers}
-                          {isFull && (
-                            <span className="pill danger">Full</span>
-                          )}
+                          {isFull && <span className="pill danger">Full</span>}
                         </span>
                       </div>
 

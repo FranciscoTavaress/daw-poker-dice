@@ -14,28 +14,18 @@ import { Invitation } from "./components/Invitation";
 import { Lobbies } from "./components/Lobbies";
 import { LobbyView } from "./components/LobbyView";
 import { LobbyRoom } from "./components/LobbyRoom";
+import { LobbySubscriptionProvider } from "./LobbySubscriptionContext"; 
+
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <Layout />,
     children: [
-      {
-        index: true,
-        element: <HomePage />,
-      },
-      {
-        path: "login",
-        element: <Login />,
-      },
-      {
-        path: "register",
-        element: <Register />,
-      },
-      {
-        path: "about",
-        element: <About />,
-      },
+      { index: true, element: <HomePage /> },
+      { path: "login", element: <Login /> },
+      { path: "register", element: <Register /> },
+      { path: "about", element: <About /> },
       {
         path: "invitation",
         element: (
@@ -83,17 +73,15 @@ const router = createBrowserRouter([
             <LobbyRoom />
           </ProtectedRoute>
         ),
-      }
-      // {
-      //   path: "events/:eventId",
-      //   element: <EventDetails />,
-      // },
+      },
     ],
   },
 ]);
 
 createRoot(document.getElementById("container")!).render(
   <AuthProvider>
-    <RouterProvider router={router} />
+    <LobbySubscriptionProvider>
+      <RouterProvider router={router} />
+    </LobbySubscriptionProvider>
   </AuthProvider>
 );

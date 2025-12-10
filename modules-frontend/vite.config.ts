@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
 
 export default defineConfig({
+  plugins: [react()],
   // Server configuration for the Vite development server
   server: {
     // Proxy configuration - redirects API requests during development
@@ -16,26 +18,24 @@ export default defineConfig({
         // This is necessary because the backend might check the origin header
         // and reject requests that don't come from an expected origin
         changeOrigin: true,
-
+        secure: false,
         // Advanced proxy configuration to handle connection lifecycle
         // This ensures proper cleanup of connections and error handling
-        configure: (proxy) => {
+        configure: (proxy,_options) => {
           proxy.on("error", (err, req, res) => {
             console.log("error connection upstream")
             res.writeHead(502)
             res.end()
           })
-          proxy.on("proxyRes", (proxyRes, _, res) => {
-            const upstreamSocket = proxyRes.socket
-            console.log("upstream connected")
-            if(upstreamSocket) {
-              upstreamSocket.once('close', () => {
-                console.log("upstream closed")
-                if(!res.writableFinished) {
-                  console.log("destroying downstream")
-                  res.destroy()
-                }
-              })
+          proxy.on("proxyRes", (proxyRes, req, res) => {
+            if (proxyRes.headers['location']) {
+              
+              const rawLocation = proxyRes.headers['location'];
+              const cleanLocation = encodeURI(rawLocation);
+
+              proxyRes.headers['location'] = cleanLocation;
+              
+              console.log(` Vite Proxy corrigiu Location Header: "${rawLocation}" -> "${cleanLocation}"`);
             }
           })
         },
@@ -43,3 +43,5 @@ export default defineConfig({
     },
   },
 })
+
+

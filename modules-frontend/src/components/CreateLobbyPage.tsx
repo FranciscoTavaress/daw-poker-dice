@@ -1,49 +1,38 @@
-import React, { FormEvent, useReducer } from "react";
+// CreateLobbyPage.tsx (ou CreateLobby.tsx)
+import React, { useReducer } from "react";
 import { useNavigate } from "react-router";
 import { lobbyApi } from "../api/lobbyApi";
 import { ApiError } from "../utils/apiErrors";
+import { useLobbySubscription } from "../LobbySubscriptionContext";
 import "../styles/register.css";
 import "../styles/App.css";
-
-
 
 type Stage = "editing" | "posting" | "succeed" | "failed";
 
 type State = {
-    name: string;
-    description: string;
-    expectedPlayers: string;
-    rounds: string;
-    initialBalance: string;
-    ante: string;
-    error: string | undefined;
-    stage: Stage
+  name: string;
+  description: string;
+  expectedPlayers: string;
+  rounds: string;
+  initialBalance: string;
+  ante: string;
+  error: string | undefined;
+  stage: Stage;
 };
 
-type FieldName = "name" | "description" | "expectedPlayers" | "rounds" | "initialBalance" | "ante";
+type FieldName =
+  | "name"
+  | "description"
+  | "expectedPlayers"
+  | "rounds"
+  | "initialBalance"
+  | "ante";
 
 type Action =
   | { type: "input-change"; field: FieldName; value: string }
   | { type: "post" }
   | { type: "success" }
   | { type: "error"; message: string };
-
-
-function reducer(state: State, action: Action): State {
-  switch (action.type) {
-    case "input-change":
-      return { ...state, [action.field]: action.value };
-    case "post":
-      return { ...state, stage: "posting", error: undefined };
-    case "success":
-      return { ...initialState, stage: "succeed" };
-    case "error":
-      return { ...state, stage: "failed", error: action.message };
-    default:
-      return state;
-  }
-}
-
 
 const initialState: State = {
   name: "",
@@ -56,45 +45,71 @@ const initialState: State = {
   stage: "editing",
 };
 
+function reducer(state: State, action: Action): State {
+  switch (action.type) {
+    case "input-change":
+      return { ...state, [action.field]: action.value };
+
+    case "post":
+      return { ...state, stage: "posting", error: undefined };
+
+    case "success":
+      return { ...initialState, stage: "succeed" };
+
+    case "error":
+      return { ...state, stage: "failed", error: action.message };
+
+    default:
+      return state;
+  }
+}
 
 export function CreateLobby() {
-    const [state, dispatch] = useReducer(reducer, initialState)
-    const navigate = useNavigate()
+  const [state, dispatch] = useReducer(reducer, initialState);
+  const navigate = useNavigate();
+  const { subscribeToLobbyOnly } = useLobbySubscription();
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-        dispatch({ type: "post" })
+    dispatch({ type: "post" });
 
-        const expectedPlayers = Number(state.expectedPlayers)
-        const rounds = Number(state.rounds)
-        const initialBalance = Number(state.initialBalance)
-        const ante = Number(state.ante)
+    const expectedPlayers = Number(state.expectedPlayers);
+    const rounds = Number(state.rounds);
+    const initialBalance = Number(state.initialBalance);
+    const ante = Number(state.ante);
 
-        try {
-            const lobbyId = await lobbyApi.createLobby({
-                name: state.name,
-                description: state.description,
-                expectedPlayers: expectedPlayers,
-                rounds: rounds,
-                initialBalance: initialBalance,
-                ante: ante,
-            });
-            dispatch({ type: "success" })
-            navigate(`/lobby/${lobbyId}`)
-        } catch (err) {
-            if (err instanceof ApiError) {
-                dispatch({ type: "error", message: err.message })
-            } else {
-                dispatch({
-                type: "error",
-                message: "Failed to create lobby",
-                });
-            }
-        }   
+    try {
+      // 1) cria a lobby no backend
+      const lobbyId = await lobbyApi.createLobby({
+        name: state.name,
+        description: state.description,
+        expectedPlayers,
+        rounds,
+        initialBalance,
+        ante,
+      });
+
+      // 2) faz join + abre SSE global da lobby
+      subscribeToLobbyOnly(lobbyId);
+
+      dispatch({ type: "success" });
+
+      // 3) navega para a sala da lobby
+      navigate(`/lobby/${lobbyId}`);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        dispatch({ type: "error", message: err.message });
+      } else {
+        dispatch({
+          type: "error",
+          message: "Failed to create lobby",
+        });
+      }
     }
+  };
 
-    return (
+  return (
     <div className="register-container">
       <div className="register-card screen-fade">
         <h2>Create Lobby</h2>
@@ -240,4 +255,3 @@ export function CreateLobby() {
     </div>
   );
 }
-

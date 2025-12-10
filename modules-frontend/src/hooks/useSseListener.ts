@@ -15,6 +15,7 @@ export function useSseListener(
     options?: UseSseOptions
 ) {
     useEffect(() => {
+        console.log("SSE INICIADO")
         const eventSource = new EventSource(`${API_BASE_URL}${path}`);
 
         Object.entries(handlers).forEach(([eventName, handler]) => {
@@ -35,6 +36,7 @@ export function useSseListener(
         };
 
         return () => {
+            console.log("SSE FECHADO")
             eventSource.close();
         };
     }, [path])

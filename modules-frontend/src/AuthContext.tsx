@@ -37,7 +37,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setToken(newToken);
   };
 
-  const logout = async() => {
+  const logout = async () => {
     await userApi.logout();
     localStorage.removeItem("token");
     setToken(null);

@@ -37,7 +37,7 @@ export const lobbyApi = {
 
     async leaveLobby(lobbyId: string): Promise<void> {
         return fetchApi<void>(`/lobbies/leave/${lobbyId}`, {
-            method: "POST",
+            method: "PUT",
             headers: getAuthHeaders(),
         });
     },

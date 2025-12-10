@@ -145,18 +145,6 @@ body {
   gap: 1.2rem;
 }
 
-/* Links em geral */
-.layout-nav-link {
-  position: relative;
-  font-size: 0.95rem;
-  text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: #b0c4ff;
-  opacity: 0.8;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
 .layout-nav-link::after {
   content: "";
   position: absolute;
@@ -225,4 +213,54 @@ body {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+}
+
+
+.layout-nav-link {
+  position: relative;
+  font-size: 0.95rem;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #b0c4ff;
+  opacity: 0.8;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  
+  /* para funcionar bem em <a> e <button> */
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+
+/* Quando estou num lobby (ativo, mas ainda não cheio) */
+.layout-nav-link-lobby-active {
+  color: #ff4b9a;
+  text-shadow:
+    0 0 6px rgba(255, 75, 154, 0.8),
+    0 0 14px rgba(255, 75, 154, 0.9);
+}
+
+/* Quando o lobby está cheio (ready to start) – vermelho estático neon */
+.layout-nav-link-lobby-full {
+  color: #ff4545;
+  text-shadow:
+    0 0 8px rgba(255, 69, 69, 0.9),
+    0 0 18px rgba(255, 69, 69, 1);
+}
+
+/* Shake rápido quando o host carrega em “Start game” */
+@keyframes lobby-shake-fast {
+  0%   { transform: translateX(0); }
+  15%  { transform: translateX(-3px); }
+  30%  { transform: translateX(3px); }
+  45%  { transform: translateX(-3px); }
+  60%  { transform: translateX(3px); }
+  75%  { transform: translateX(-2px); }
+  100% { transform: translateX(0); }
+}
+
+.layout-nav-link-lobby-starting {
+  animation: lobby-shake-fast 0.12s linear infinite;
 }
