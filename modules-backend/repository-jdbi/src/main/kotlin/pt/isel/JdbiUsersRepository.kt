@@ -160,6 +160,70 @@ class JdbiUsersRepository(
                 )
     }
 
+    override fun getUserStats(userId: Int): Map<String, String>? {
+        return handle.createQuery(
+            """
+        SELECT
+            -- 1. Total de Jogos (Entradas na tabela Players)
+            (SELECT COUNT(*) FROM dbo.Players WHERE user_id = :uid) AS games_played,
+            
+            -- 2. Partidas Ganhas
+            (SELECT COUNT(*) 
+             FROM dbo.Match m 
+             JOIN dbo.Players p ON m.winner = p.id 
+             WHERE p.user_id = :uid) AS matches_won,
+             
+            -- 3. Rondas Ganhas
+            (SELECT COUNT(*) 
+             FROM dbo.Round r 
+             JOIN dbo.Players p ON r.winner_id = p.id 
+             WHERE p.user_id = :uid) AS rounds_won,
+             
+            -- 4. Lobbies Criados
+            (SELECT COUNT(*) FROM dbo.Lobbies WHERE host_id = :uid) AS lobbies_hosted,
+            
+            -- 5. Convites Criados
+            (SELECT COUNT(*) FROM dbo.Invitations WHERE created_by = :uid) AS invitations_created,
+            
+            -- 6. Mãos Épicas (Five of a Kind: Regex verifica 5 caracteres iguais)
+            (SELECT COUNT(*) 
+             FROM dbo.PlayersHands ph 
+             JOIN dbo.Players p ON ph.player_id = p.id 
+             WHERE p.user_id = :uid 
+               AND ph.hand ~ '^(.)\1{4}$') AS epic_hands,
+               
+            -- 7. Saldo Total Acumulado
+            COALESCE((SELECT SUM(balance) FROM dbo.Players WHERE user_id = :uid), 0) AS total_balance
+        """.trimIndent()
+        )
+            .bind("uid", userId)
+            .map { rs, _ ->
+                val gamesPlayed = rs.getInt("games_played")
+                val matchesWon = rs.getInt("matches_won")
+
+                // Cálculo da percentagem de vitórias "on-the-fly"
+                val winRate = if (gamesPlayed > 0) {
+                    val pct = (matchesWon.toDouble() / gamesPlayed.toDouble()) * 100
+                    "%.1f%%".format(pct)
+                } else {
+                    "0%"
+                }
+
+                // Retorna o Map diretamente, sem Data Class
+                mapOf(
+                    "Games Played" to gamesPlayed.toString(),
+                    "Matches Won" to matchesWon.toString(),
+                    "Win Rate" to winRate,
+                    "Rounds Won" to rs.getString("rounds_won"),
+                    "Lobbies Hosted" to rs.getString("lobbies_hosted"),
+                    "Invites Sent" to rs.getString("invitations_created"),
+                    "Five of a Kinds" to rs.getString("epic_hands"),
+                    "Total Balance" to rs.getString("total_balance")
+                )
+            }
+            .singleOrNull()
+    }
+
     override fun clear() {
         TODO("Not yet implemented")
     }

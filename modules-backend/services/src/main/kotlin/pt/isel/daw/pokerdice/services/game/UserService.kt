@@ -1,6 +1,7 @@
 package pt.isel.daw.pokerdice.services.game
 
 import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
 import org.springframework.stereotype.Service
 import pt.isel.daw.pokerdice.domain.users.Token
 import pt.isel.daw.pokerdice.domain.users.User
@@ -11,9 +12,13 @@ import pt.isel.daw.pokerdice.utils.Either
 import pt.isel.daw.pokerdice.utils.failure
 import pt.isel.daw.pokerdice.utils.success
 import java.time.Duration
-import kotlin.text.isBlank
+import java.util.*
 import kotlin.time.toKotlinDuration
 
+data class TokenExternalInfo(
+    val tokenValue: String,
+    val tokenExpiration: Instant,
+)
 
 typealias CreateAdminResult = Either<UserError, Int>
 
@@ -192,6 +197,16 @@ open class UserService(
             }
         }
     }
+
+    fun getPlayerStatusId(user: User): Pair<UUID,UUID?>? =
+        transactionManager.run{
+            playersRepository.findActiveGameInfoByUserId(user.id)
+        }
+
+    fun getPlayerStats(user:User): Map<String, String> =
+        transactionManager.run{
+            usersRepository.getUserStats(user.id) ?: emptyMap()
+        }
 
     fun revokeToken(token: String): Boolean {
         val tokenValidationInfo = usersDomain.createTokenValidationInformation(token)

@@ -105,6 +105,9 @@ open class MemUsersRepository(
     }
 
     override fun findById(userId: Int): User? = users.find { it.id == userId }
+    override fun getUserStats(userId: Int): Map<String, String>? {
+        TODO("Not yet implemented")
+    }
 
     override fun clear() {
         users.clear()

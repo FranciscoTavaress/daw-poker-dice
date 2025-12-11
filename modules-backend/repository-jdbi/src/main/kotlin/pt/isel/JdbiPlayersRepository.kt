@@ -411,7 +411,36 @@ class JdbiPlayersRepository(
             .mapTo(String::class.java)
             .list()
     }
-
+    override fun findActiveGameInfoByUserId(userId: Int): Pair<UUID, UUID?>? {
+        return handle.createQuery(
+            """
+        SELECT 
+            p.lobby_id,
+            m.id AS match_id
+        FROM dbo.Players p
+        -- Verifica se o jogador está numa partida ativa
+        LEFT JOIN dbo.MatchPlayers mp 
+            ON p.id = mp.player_id 
+            AND mp.is_active = true
+        -- Verifica se a partida está em estado 'started'
+        LEFT JOIN dbo.Match m 
+            ON mp.match_id = m.id 
+            AND m.state = 'started'
+        WHERE p.user_id = :userId 
+          AND p.state IN ('waiting', 'playing')
+        LIMIT 1
+        """.trimIndent()
+        )
+            .bind("userId", userId)
+            .map { rs, _ ->
+                val lobbyId = UUID.fromString(rs.getString("lobby_id"))
+                val matchIdStr = rs.getString("match_id")
+                val matchId = matchIdStr?.let { UUID.fromString(it) }
+                lobbyId to matchId
+            }
+            .findOne()
+            .orElse(null)
+    }
 
     override fun clear() {
         TODO("Not yet implemented")

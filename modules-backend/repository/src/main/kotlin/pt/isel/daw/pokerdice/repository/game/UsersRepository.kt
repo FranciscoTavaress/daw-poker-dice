@@ -37,6 +37,6 @@ interface UsersRepository {
     fun removeTokenByValidationInfo(tokenValidationInfo: TokenValidationInfo): Int
 
     fun findById(userId: Int): User?
-
+    fun getUserStats(userId: Int): Map<String, String>?
     fun clear()
 }

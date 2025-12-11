@@ -10,16 +10,14 @@
 
 ### --- ADMIN ---
 @AdminName = Ronaldo
-@AdminToken = rAN3F3dGkxI1s_OvkanYuMLJYLvQgSC9GFIdlyxCOhI=
+@AdminToken = XyIRB7wvJYMJ_PRIABYLuuOhSaFJMSnZkofDoFcHVCs=
 
 ### --- CONVITES ---
-@CurrentInvite = qRm2jm7lTzC_D3rP8glDlT_8NmnqXvtX2T6qP9bfooY=
-@CurrentInvite1 = xGlVuPVjk4qVySLCaHhGgaK2Ef8fg8doktFH6idCtE0=
+@CurrentInvite = HCid8kYm529yITeNbiccXJgEc9C6DxbxGS3NT0ERc1s=
+@CurrentInvite1 = 8QlYAYv9ghlG5DXH2BXzj3OBssWe3pNMY3uj4K9xsmE=
 @CurrentInvite2 = t0rrY1IQi2SAzGoj7bPd2CHZoybcieVx1l8yLeT2b7M=
 @CurrentInvite3 = T8OfqELD4V3h05wl09PuS1A-7-Cebkfi61HvUXPovFE=
 @CurrentInvite4 = qZIgYNlymGI-a1FT_PMs6UmV7cP2vo6nZ3anJYULGHQ=
-
-
 @CurrentInvite5 = AvUAz3W03WhQR4UsEfBDyunwasCqGG3sOaqenGjZJes=
 @CurrentInvite6 = 764oaaF0u2XCjRdEveXfZl7Y16mqHUbbt3M4X07Kl_Y=
 @CurrentInvite7 = Ueqp1sCzCNbS9Yr2SoqzPdlRDkvJ8y7SpVNxPp1pMHk=
@@ -39,7 +37,7 @@
 ### ============================================================================
 
 ### Criar Admin (Ronaldo)
-POST {{BaseUri}}/admin
+POST {{BaseUri}}/users/admin
 Content-Type: application/json
 
 {
@@ -48,8 +46,8 @@ Content-Type: application/json
 }
 
 ### Login Admin (Copia o token da resposta para @AdminToken lá em cima)
-POST {{BaseUri}}/{{UserUri}}/login
-Content-Type: application/jsonxGlVuPVjk4qVySLCaHhGgaK2Ef8fg8doktFH6idCtE0=
+POST {{BaseUri}}/users/login
+Content-Type: application/json
 
 {
     "username": "{{AdminName}}",
@@ -70,56 +68,11 @@ POST {{BaseUri}}/{{UserUri}}
 Content-Type: application/json
 Authorization: Bearer {{CurrentInvite}}
 
-{ "username": "Francisco", "password": "{{CommonPass}}" }
-
-### Criar Radesh
-POST {{BaseUri}}/{{UserUri}}
-Content-Type: application/json
-Authorization: Bearer {{CurrentInvite1}}
-
-{ "username": "Radesh", "password": "{{CommonPass}}" }
-
-### Criar Martim
-POST {{BaseUri}}/{{UserUri}}
-Content-Type: application/json
-Authorization: Bearer {{CurrentInvite2}}
-
-{ "username": "Martim", "password": "{{CommonPass}}" }
-
-### Criar Francisco
-POST {{BaseUri}}/{{UserUri}}
-Content-Type: application/json
-Authorization: Bearer {{CurrentInvite3}}
-
-{ "username": "Francisco", "password": "{{CommonPass}}" }
-
-### Criar Pedro
-POST {{BaseUri}}/{{UserUri}}
-Content-Type: application/json
-Authorization: Bearer {{CurrentInvite4}}
-
-{ "username": "Pedro", "password": "{{CommonPass}}" }
-
-### Criar Alexandre
-POST {{BaseUri}}/{{UserUri}}
-Content-Type: application/json
-Authorization: Bearer {{CurrentInvite5}}
-
-{ "username": "Alexandre", "password": "{{CommonPass}}" }
-
-### Criar Guilherme
-POST {{BaseUri}}/{{UserUri}}
-Content-Type: application/json
-Authorization: Bearer {{CurrentInvite6}}
-
-{ "username": "Guilherme", "password": "{{CommonPass}}" }
-
-### Criar Andre
-POST {{BaseUri}}/{{UserUri}}
-Content-Type: application/json
-Authorization: Bearer {{CurrentInvite7}}
-
-{ "username": "Andre", "password": "{{CommonPass}}" }
+{
+  "username": "Paulo",
+  "password": "{{CommonPass}}",
+  "invitationCode": "{{CurrentInvite}}"
+ }
 
 ### ============================================================================
 ### 3. LOGINS DOS HOSTS (Para obter tokens para criar lobbies)

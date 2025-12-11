@@ -74,6 +74,6 @@ interface PlayersRepository {
     fun updateAllPlayersState(lobbyId: UUID, state: Player.PlayerState, gameState: Player.GameState)
 
     fun getLobbyPlayersName(lobbyId: UUID): List<String>?
-
+    fun findActiveGameInfoByUserId(userId: Int): Pair<UUID, UUID?>?
     fun clear()
 }

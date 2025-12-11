@@ -7,7 +7,6 @@ import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
 import pt.isel.daw.pokerdice.http.Uris
 import pt.isel.daw.pokerdice.http.mappers.handler
 import pt.isel.daw.pokerdice.http.mappers.toHttp
-import pt.isel.daw.pokerdice.http.model.AuthInvitation
 import pt.isel.daw.pokerdice.http.model.UserInputModel
 import pt.isel.daw.pokerdice.http.model.user.InvitationOutputModel
 import pt.isel.daw.pokerdice.http.model.user.UserHomeOutputModel
@@ -17,13 +16,13 @@ import pt.isel.daw.pokerdice.utils.mapSuccess
 
 
 @RestController
+@RequestMapping("${Uris.PREFIX}/users")
 class UsersController(
     private val userService: UserService,
     private val usersSse: UsersSse,
 ) {
 
-    /**Create Administrator*/
-    @PostMapping(Uris.Users.CREATE_ADMIN)
+    @PostMapping("/admin")
     fun createAdminUserAccount(
         @RequestBody body: UserInputModel
     ): ResponseEntity<*> {
@@ -33,9 +32,7 @@ class UsersController(
         return handler(result, HttpStatus.CREATED) { error -> error.toHttp() }
     }
 
-
-    /**Create User*/
-    @PostMapping(Uris.Users.CREATE_USER)
+    @PostMapping
     fun createUserAccount(
         @RequestBody body: UserInputModel,
     ): ResponseEntity<*> {
@@ -52,8 +49,7 @@ class UsersController(
     }
 
 
-    /**Create Token**/
-    @PostMapping(Uris.Users.TOKEN)
+    @PostMapping("/login")
     fun token(
         @RequestBody body: UserInputModel
     ): ResponseEntity<*> {
@@ -63,7 +59,7 @@ class UsersController(
     }
 
 
-    @PostMapping(Uris.Users.LOGOUT)
+    @PostMapping("/logout")
     fun logout(
         authUser: AuthenticatedUser
     ): ResponseEntity<*> {
@@ -71,8 +67,7 @@ class UsersController(
         return handler(result, HttpStatus.NO_CONTENT) { error -> error.toHttp() }
     }
 
-    /**Create Invite*/
-    @PostMapping(Uris.Users.INVITATION)
+    @PostMapping("/invitation")
     fun createInvitation(
         authUser: AuthenticatedUser
     ): ResponseEntity<*> {
@@ -82,8 +77,7 @@ class UsersController(
     }
 
 
-    /**Get Specific User*/
-    @GetMapping(Uris.Users.GET_BY_ID)
+    @GetMapping("/{id}")
     fun getUserById(
         @PathVariable id: Int
     ): ResponseEntity<*> {
@@ -91,24 +85,36 @@ class UsersController(
         return handler(result, HttpStatus.OK) { error -> error.toHttp() }
     }
 
-//    /**Get Me(logged in)*/
-//    @GetMapping(Uris.Users.HOME)
-//    fun getMyself(
-//        authUser: AuthenticatedUser
-//    ): ResponseEntity<*> = ResponseEntity.status(HttpStatus.OK).body(authUser.user)
-
-    @GetMapping(Uris.Users.HOME)
+    @GetMapping("/me")
     fun sessionCheck(
         authUser: AuthenticatedUser
     ): ResponseEntity<*> {
         val user = authUser.user
+        val status = userService.getPlayerStatusId(user)
         return ResponseEntity
             .status(HttpStatus.OK)
-            .body(UserHomeOutputModel(user.id, user.username))
+            .body(
+                mapOf(
+                    "id" to user.id,
+                    "username" to user.username,
+                    "lobbyId" to status?.first,
+                    "matchId" to status?.second,
+                )
+            )
     }
 
-    /**Get all Users*/
-    @GetMapping(Uris.Users.ALL)
+    @GetMapping("me/stats")
+    fun userStats(
+        authUser: AuthenticatedUser
+    ): ResponseEntity<*> {
+        val user = authUser.user
+        val stats = userService.getPlayerStats(user)
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body(stats)
+    }
+
+    @GetMapping("/all")
     fun getAllUsers(
     ): ResponseEntity<*> =
         ResponseEntity

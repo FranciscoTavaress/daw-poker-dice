@@ -290,6 +290,10 @@ open class MemPlayersRepository(
             .sorted()
     }
 
+    override fun findActiveGameInfoByUserId(userId: Int): Pair<UUID, UUID?>? {
+        TODO("Not yet implemented")
+    }
+
     override fun clear() {
         players.clear()
         matchPlayers.clear()
