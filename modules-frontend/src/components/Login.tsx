@@ -1,6 +1,6 @@
 import React, { useReducer } from "react";
 import { useNavigate } from "react-router";
-import { userApi} from "../api/userApi";
+import { userApi } from "../api/userApi";
 import { useAuth } from "../AuthContext";
 import { ApiError } from "../utils/apiErrors";
 import "../styles/App.css";
@@ -15,21 +15,21 @@ type State = {
   stage: Stage;
 };
 
-// Action types
 type Action =
   | { type: "input-change"; field: "username" | "password"; value: string }
   | { type: "post" }
   | { type: "success" }
   | { type: "error"; message: string };
 
-// Reducer
 function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "input-change":
       return { ...state, [action.field]: action.value };
     case "post":
+      // começa request
       return { ...state, stage: "posting", error: undefined };
     case "success":
+      // limpa campos
       return { username: "", password: "", error: undefined, stage: "succeed" };
     case "error":
       return { ...state, stage: "failed", error: action.message };
@@ -38,8 +38,6 @@ function reducer(state: State, action: Action): State {
   }
 }
 
-
-// Initial state
 const initialState: State = {
   username: "",
   password: "",
@@ -47,28 +45,31 @@ const initialState: State = {
   stage: "editing",
 };
 
+function validate(username: string, password: string): string | null {
+  // mesmos checks/mensagens
+  if (username.trim().length <= 3) return "Username must have at least 3 characters.";
+  if (password.length < 4) return "Password must have at least 4 characters.";
+  return null;
+}
+
 export function Login() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const { login } = useAuth();
   const navigate = useNavigate();
 
+  // evita repetir dispatch em cada input
+  const onChange =
+    (field: "username" | "password") =>
+    (e: React.ChangeEvent<HTMLInputElement>) =>
+      dispatch({ type: "input-change", field, value: e.target.value });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-
-     if (state.username.trim().length <= 3) {
-      dispatch({
-        type: "error",
-        message: "Username must have at least 3 characters.",
-      });
-      return;
-    }
-
-    if (state.password.length < 4) {
-      dispatch({
-        type: "error",
-        message: "Password must have at least 4 characters.",
-      });
+    // validações rápidas antes do request
+    const validationError = validate(state.username, state.password);
+    if (validationError) {
+      dispatch({ type: "error", message: validationError });
       return;
     }
 
@@ -80,20 +81,21 @@ export function Login() {
         password: state.password,
       });
 
-      await login(response.token); // colocar o token em localstorage
+      // guarda token e carrega /me
+      await login(response.token);
+
       dispatch({ type: "success" });
       navigate("/");
     } catch (err) {
       if (err instanceof ApiError) {
         dispatch({ type: "error", message: err.message });
       } else {
-        dispatch({
-          type: "error",
-          message: "An error occurred during login",
-        });
+        dispatch({ type: "error", message: "An error occurred during login" });
       }
     }
   };
+
+  const isPosting = state.stage === "posting";
 
   return (
     <div className="login-container">
@@ -108,13 +110,7 @@ export function Login() {
                 type="text"
                 name="username"
                 value={state.username}
-                onChange={(e) =>
-                  dispatch({
-                    type: "input-change",
-                    field: "username",
-                    value: e.target.value,
-                  })
-                }
+                onChange={onChange("username")}
                 required
                 className="login-form-input"
               />
@@ -128,13 +124,7 @@ export function Login() {
                 type="password"
                 name="password"
                 value={state.password}
-                onChange={(e) =>
-                  dispatch({
-                    type: "input-change",
-                    field: "password",
-                    value: e.target.value,
-                  })
-                }
+                onChange={onChange("password")}
                 required
                 className="login-form-input"
               />
@@ -143,12 +133,8 @@ export function Login() {
 
           {state.error && <div className="login-error">{state.error}</div>}
 
-          <button
-            type="submit"
-            disabled={state.stage === "posting"}
-            className="login-submit-btn"
-          >
-            {state.stage === "posting" ? "Logging in..." : "Login"}
+          <button type="submit" disabled={isPosting} className="login-submit-btn">
+            {isPosting ? "Logging in..." : "Login"}
           </button>
         </form>
       </div>

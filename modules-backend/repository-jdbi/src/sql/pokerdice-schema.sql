@@ -44,7 +44,6 @@
         is_bootstrapped boolean not null default false
     );
 
-    -- timeout por fazer
     create table dbo.Lobbies
     (
         id               UUID PRIMARY KEY      DEFAULT gen_random_uuid(),
@@ -71,6 +70,10 @@
         created_at bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000,
         updated_at bigint      not null DEFAULT EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000
     );
+
+    create unique index players_unique_active
+        on dbo.Players (user_id, lobby_id)
+        where state <> 'offline';
 
     create table dbo.Match
     (

@@ -6,7 +6,7 @@ import { fetchApi } from "./fetchApi";
 const API_BASE_URL = "/chelas-poker-dice";
 
 
-// ATENÇAO!!! -> por agora estamos apenas a criar superusers, ou seja, nao esta implementado o invitation
+
 export function getAuthHeaders(): HeadersInit {
   const token = localStorage.getItem("token");
   return token ? { Authorization: `Bearer ${token}` } : {};
@@ -82,14 +82,14 @@ export const userApi = {
   },
 
   async logout(): Promise<void> {
-    return fetchApi<void>("/logout", {
+    return fetchApi<void>("/users/logout", {
       method: "POST",
       headers: getAuthHeaders(),
     });
   },
 
   async getMe(): Promise<any> {
-    return fetchApi<any>("/me", {
+    return fetchApi<any>("/users/me", {
       headers: getAuthHeaders(),
     });
   }

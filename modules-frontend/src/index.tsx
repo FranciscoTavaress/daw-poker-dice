@@ -1,20 +1,28 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
+
 import { AuthProvider } from "./AuthContext";
-import { Layout } from "./components/Layout";
+import { LobbySubscriptionProvider } from "./Sse/LobbySubscriptionContext";
+
+import { Layout } from "./components/DefaultLayout";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+
+import { HomePage } from "./components/HomePage";
 import { Login } from "./components/Login";
 import { Register } from "./components/Register";
-import { UserProfile } from "./components/UserProfile";
-import { HomePage } from "./components/HomePage";
-import { CreateLobby } from "./components/CreateLobbyPage";
-import { ProtectedRoute } from "./components/ProtectedRoute";
 import { About } from "./components/About";
 import { Invitation } from "./components/Invitation";
+import { UserProfile } from "./components/UserProfile";
+import { CreateLobby } from "./components/CreateLobbyPage";
 import { Lobbies } from "./components/Lobbies";
 import { LobbyView } from "./components/LobbyView";
 import { LobbyRoom } from "./components/LobbyRoom";
-import { LobbySubscriptionProvider } from "./LobbySubscriptionContext"; 
+
+import { MatchSubscriptionProvider } from "./Sse/MatchSubscriptionContext";
+import { MatchLayout } from "./components/MatchLayout";
+import { BeginRoundPage } from "./components/BeginRoundPage";
+import { RoundPage } from "./components/RoundPage";
 
 
 const router = createBrowserRouter([
@@ -76,6 +84,20 @@ const router = createBrowserRouter([
       },
     ],
   },
+  {
+    path: "/match/:matchId",
+    element: (
+      <ProtectedRoute>
+        <MatchSubscriptionProvider>
+          <MatchLayout />
+        </MatchSubscriptionProvider>
+      </ProtectedRoute>
+    ),
+    children: [
+      { path: "begin", element: <BeginRoundPage /> },
+      { path: "round", element: <RoundPage /> },
+    ]
+  }
 ]);
 
 createRoot(document.getElementById("container")!).render(

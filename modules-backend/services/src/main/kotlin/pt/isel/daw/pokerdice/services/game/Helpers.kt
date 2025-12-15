@@ -26,7 +26,7 @@ fun getNextPlayerId(
     if (activePlayers.isEmpty()) return null
 
     // pegar no indice de quem começou a ronda ( startedSeat ) e de seguida cria uma lista começando com starterSeat
-    val startIdx = activePlayers.indexOfFirst { it.seat == startedSeat }
+    val startIdx = activePlayers.indexOfFirst { it.seat == startedSeat }.let { if (it == -1) 0 else it }
     val order = (0 until activePlayers.size).map { activePlayers[(startIdx + it) % activePlayers.size] }
 
     // descobre o seat do jogador que acabou de jogar

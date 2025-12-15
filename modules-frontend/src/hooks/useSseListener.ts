@@ -2,42 +2,53 @@ import { useEffect } from "react";
 import { API_BASE_URL } from "../api/fetchApi";
 
 type EventHandlers = {
-    [eventName: string]: (data: any) => void;
-}
+  [eventName: string]: (data: any) => void;
+};
 
 type UseSseOptions = {
-    onError?: (error: any) => void;
-}
+  onError?: (error: any) => void;
+};
 
 export function useSseListener(
-    path: string,
-    handlers: EventHandlers,
-    options?: UseSseOptions
+  path: string,
+  handlers: EventHandlers,
+  options?: UseSseOptions
 ) {
-    useEffect(() => {
-        console.log("SSE INICIADO")
-        const eventSource = new EventSource(`${API_BASE_URL}${path}`);
+  useEffect(() => {
+    console.log("SSE INICIADO");
 
-        Object.entries(handlers).forEach(([eventName, handler]) => {
-            eventSource.addEventListener(eventName, (event) => {
-                const msg = event as MessageEvent;
-                try {
-                    handler(JSON.parse(msg.data));
-                } catch (e) {
-                    console.error("Error parsing SSE message:", e);
-                }
-            })
-        })
+    // cria ligação SSE
+    const eventSource = new EventSource(`${API_BASE_URL}${path}`);
 
-        eventSource.onerror = (error) => {
-            console.error("SSE Error:", error);
-            options?.onError?.(error);
-            eventSource.close();
-        };
+    Object.entries(handlers).forEach(([eventName, handler]) => {
+      eventSource.addEventListener(eventName, (event) => {
+        const msg = event as MessageEvent;
 
-        return () => {
-            console.log("SSE FECHADO")
-            eventSource.close();
-        };
-    }, [path])
+        try {
+          // aqui assumimos JSON sempre
+          handler(JSON.parse(msg.data));
+        } catch (e) {
+          console.error("Error parsing SSE message:", e);
+        }
+      });
+    });
+
+    eventSource.onerror = (error) => {
+      console.error("SSE Error:", error);
+
+      // avisa quem usa o hook
+      options?.onError?.(error);
+
+      // aqui fechamos de propósito (não auto-reconnect)
+      eventSource.close();
+    };
+
+    return () => {
+      console.log("SSE FECHADO");
+      eventSource.close();
+    };
+
+    // deps só path, para não re-ligar SSE a cada render
+    // (se handlers/options mudarem, esta ligação não atualiza)
+  }, [path]);
 }

@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useSseListener } from "../hooks/useSseListener";
+import { useLobbySubscription } from "../Sse/LobbySubscriptionContext";
+import { useAuth } from "../AuthContext";
 import "../styles/lobbies.css";
 
 export interface LobbySummary {
@@ -14,26 +16,31 @@ export function Lobbies() {
   const [lobbies, setLobbies] = useState<LobbySummary[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const [search, setSearch] = useState<string>("");
-  const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
 
-  const [animateList, setAnimateList] = useState<boolean>(false);
+  const [animateList, setAnimateList] = useState(false);
+
+  const { lobbyId } = useLobbySubscription();
+  const { user } = useAuth();
 
   useSseListener(
     "/lobbies/events",
     {
+      // snapshot inicial
       "lobbies-init": (data: LobbySummary[]) => {
-        console.log("EVENT -> lobbies-init");
         setLobbies(data);
       },
+
+      // novo lobby (evita duplicados)
       "lobby-added": (lobby: LobbySummary) => {
-        console.log("EVENT -> lobby-added");
         setLobbies((prev) =>
           prev.some((l) => l.id === lobby.id) ? prev : [...prev, lobby]
         );
       },
+
+      // lobby ficou indisponível
       "lobby-non-available": ({ id }: { id: string }) => {
-        console.log("EVENT -> lobby-non-available");
         setLobbies((prev) => prev.filter((l) => l.id !== id));
       },
     },
@@ -42,34 +49,44 @@ export function Lobbies() {
     }
   );
 
-  // debounce da pesquisa 
+  // debounce da pesquisa (para não filtrar a cada tecla)
   useEffect(() => {
-    const tid = setTimeout(() => {
-      setDebouncedSearch(search);
-    }, 300);
-
-    return () => clearTimeout(tid);
+    const tid = window.setTimeout(() => setDebouncedSearch(search), 300);
+    return () => window.clearTimeout(tid);
   }, [search]);
 
   const optimizedSearch = debouncedSearch.trim().toLowerCase();
 
-  const filteredLobbies =
-    optimizedSearch
-      ? lobbies.filter((lobby) => {
-          return (
-            lobby.name.toLowerCase().includes(optimizedSearch) ||
-            lobby.hostName.toLowerCase().includes(optimizedSearch)
-          );
-        })
-      : lobbies;
+  // esconder o meu próprio lobby (se estiver num)
+  const myLobbyId = lobbyId ?? user?.lobbyId ?? null;
 
+  const filteredLobbies = useMemo(() => {
+    const visible = myLobbyId ? lobbies.filter((l) => l.id !== myLobbyId) : lobbies;
+
+    if (!optimizedSearch) return visible;
+
+    return visible.filter((l) => {
+      return (
+        l.name.toLowerCase().includes(optimizedSearch) ||
+        l.hostName.toLowerCase().includes(optimizedSearch)
+      );
+    });
+  }, [lobbies, myLobbyId, optimizedSearch]);
+
+  // pequena animação ao mudar pesquisa/lista
   useEffect(() => {
-    if (lobbies.length === 0) return;
+    if (filteredLobbies.length === 0) return;
 
     setAnimateList(true);
-    const tid = setTimeout(() => setAnimateList(false), 180);
-    return () => clearTimeout(tid);
-  }, [optimizedSearch, lobbies.length]);
+    const tid = window.setTimeout(() => setAnimateList(false), 180);
+    return () => window.clearTimeout(tid);
+  }, [optimizedSearch, filteredLobbies.length]);
+
+  const onSearchChange = (e: React.ChangeEvent<HTMLInputElement>) =>
+    setSearch(e.target.value);
+
+  // usado só para o texto "empty"
+  const visibleCount = myLobbyId ? lobbies.filter((l) => l.id !== myLobbyId).length : lobbies.length;
 
   return (
     <div className="lobbies-container">
@@ -85,7 +102,7 @@ export function Lobbies() {
           <input
             type="text"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={onSearchChange}
             placeholder="Search by lobby name or host…"
             className="lobbies-search-input"
           />
@@ -95,18 +112,14 @@ export function Lobbies() {
 
         {filteredLobbies.length === 0 && !error && (
           <div className="lobbies-empty">
-            {lobbies.length === 0 && optimizedSearch === ""
+            {visibleCount === 0 && optimizedSearch === ""
               ? "No lobbies available right now."
               : "No lobbies match your search."}
           </div>
         )}
 
         {filteredLobbies.length > 0 && (
-          <div
-            className={`lobbies-grid ${
-              animateList ? "lobbies-grid-anim" : ""
-            }`}
-          >
+          <div className={`lobbies-grid ${animateList ? "lobbies-grid-anim" : ""}`}>
             {filteredLobbies.map((lobby) => {
               const hostInitial = lobby.hostName.charAt(0).toUpperCase();
 
@@ -129,10 +142,7 @@ export function Lobbies() {
                   </div>
 
                   <div className="lobby-card-footer">
-                    <Link
-                      to={`/lobbies/${lobby.id}/view`}
-                      className="lobby-view-btn"
-                    >
+                    <Link to={`/lobbies/${lobby.id}/view`} className="lobby-view-btn">
                       View
                     </Link>
                   </div>

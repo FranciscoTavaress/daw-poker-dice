@@ -1,0 +1,427 @@
+/* =========================================================
+   BEGIN ROUND — Neon + safe layering (no overlay bugs)
+   ========================================================= */
+
+.begin-round {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* título */
+.begin-title {
+  color: rgba(255, 255, 255, 0.95);
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 0 0 1.1rem 0;
+  text-align: center;
+  letter-spacing: 0.08em;
+  text-shadow:
+    0 0 10px rgba(0, 255, 255, 0.25),
+    0 0 18px rgba(255, 0, 255, 0.18);
+}
+
+/* info/error */
+.begin-info {
+  width: 100%;
+  max-width: 720px;
+  color: rgba(255, 255, 255, 0.86);
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(5, 8, 22, 0.40);
+  backdrop-filter: blur(12px);
+  margin-bottom: 0.9rem;
+  box-shadow:
+    0 0 0 1px rgba(0, 255, 255, 0.06) inset,
+    0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.begin-error {
+  width: 100%;
+  max-width: 720px;
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  color: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 0, 80, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 20px rgba(255, 0, 80, 0.18);
+}
+
+/* =========================================================
+   Card — SAFE layering
+   ========================================================= */
+
+.begin-card {
+  width: 100%;
+  max-width: 760px;
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.44);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+    0 18px 50px rgba(0, 0, 0, 0.50);
+}
+
+/* overlays ficam SEMPRE atrás */
+.begin-card::before,
+.begin-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.begin-card::before {
+  background:
+    radial-gradient(900px 360px at 15% 20%, rgba(255, 0, 255, 0.18), transparent 55%),
+    radial-gradient(900px 360px at 85% 30%, rgba(0, 255, 255, 0.16), transparent 55%);
+  opacity: 0.85;
+  filter: blur(0px);
+}
+
+.begin-card::after {
+  inset: -2px;
+  border-radius: 24px;
+  background: linear-gradient(120deg,
+    rgba(0, 255, 255, 0.30),
+    rgba(255, 0, 255, 0.22),
+    rgba(0, 255, 255, 0.30)
+  );
+  filter: blur(18px);
+  opacity: 0.35;
+}
+
+/* conteúdo fica por cima, sempre */
+.begin-card-inner {
+  position: relative;
+  z-index: 2;
+  padding: 2.0rem 1.8rem;
+  text-align: center;
+}
+
+/* glow breathing */
+@keyframes begin-card-glow {
+  0%   { filter: brightness(1); }
+  50%  { filter: brightness(1.08); }
+  100% { filter: brightness(1); }
+}
+.begin-card {
+  animation: begin-card-glow 3.6s ease-in-out infinite;
+}
+
+/* =========================================================
+   Message “special”
+   ========================================================= */
+
+.begin-message {
+  margin: 0 auto 1.1rem auto;
+  max-width: 600px;
+  padding: 0.85rem 1.1rem;
+  border-radius: 14px;
+
+  color: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(160, 80, 255, 0.12);
+  backdrop-filter: blur(10px);
+
+  position: relative;
+  overflow: hidden;
+
+  text-shadow:
+    0 0 10px rgba(255, 0, 255, 0.18),
+    0 0 12px rgba(0, 255, 255, 0.12);
+}
+
+.begin-dice {
+  display: inline-block;
+  transform-origin: 50% 60%;
+  animation: begin-dice-wobble 1.8s ease-in-out infinite;
+}
+
+@keyframes begin-dice-wobble {
+  0%   { transform: rotate(0deg) translateY(0); }
+  30%  { transform: rotate(-10deg) translateY(-1px); }
+  60%  { transform: rotate(10deg) translateY(-1px); }
+  100% { transform: rotate(0deg) translateY(0); }
+}
+
+/* shimmer sweep */
+.begin-message::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -70%;
+  width: 60%;
+  height: 220%;
+  transform: rotate(18deg);
+  background: linear-gradient(90deg,
+    transparent,
+    rgba(255, 255, 255, 0.16),
+    transparent
+  );
+  opacity: 0.65;
+  pointer-events: none;
+  animation: begin-message-shimmer 2.8s ease-in-out infinite;
+}
+
+@keyframes begin-message-shimmer {
+  0%   { left: -75%; opacity: 0.25; }
+  45%  { opacity: 0.65; }
+  100% { left: 120%; opacity: 0.20; }
+}
+
+/* float */
+@keyframes begin-message-float {
+  0%   { transform: translateY(0); }
+  50%  { transform: translateY(-3px); }
+  100% { transform: translateY(0); }
+}
+.begin-message {
+  animation: begin-message-float 2.6s ease-in-out infinite;
+}
+
+/* =========================================================
+   Buttons
+   ========================================================= */
+
+.begin-actions {
+  margin-top: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  align-items: center;
+}
+
+.begin-btn {
+  width: 100%;
+  max-width: 560px;
+  position: relative;
+  padding: 1.15rem 1rem;
+  border-radius: 18px;
+
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(140, 80, 255, 0.16);
+  color: rgba(255, 255, 255, 0.96);
+
+  font-weight: 900;
+  font-size: 1.15rem;
+  letter-spacing: 0.10em;
+
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease, filter 0.18s ease;
+  overflow: hidden;
+
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+    0 0 22px rgba(160, 80, 255, 0.24);
+}
+
+.begin-btn--start {
+  border: none;
+  background: linear-gradient(135deg, rgba(46, 204, 113, 0.95), rgba(39, 174, 96, 0.92));
+  color: #06170d;
+  box-shadow:
+    0 0 18px rgba(46, 204, 113, 0.35),
+    0 0 42px rgba(46, 204, 113, 0.18);
+}
+
+/* glow pulse */
+@keyframes softPulse {
+  0% {
+    box-shadow:
+      0 0 18px rgba(46, 204, 113, 0.35),
+      0 0 42px rgba(46, 204, 113, 0.18);
+  }
+  50% {
+    box-shadow:
+      0 0 30px rgba(46, 204, 113, 0.58),
+      0 0 70px rgba(46, 204, 113, 0.26);
+  }
+  100% {
+    box-shadow:
+      0 0 18px rgba(46, 204, 113, 0.35),
+      0 0 42px rgba(46, 204, 113, 0.18);
+  }
+}
+.begin-btn--start:not(:disabled) {
+  animation: softPulse 2.4s ease-in-out infinite;
+}
+
+.begin-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+/* sweep highlight */
+.begin-btn-glow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg,
+    transparent,
+    rgba(255, 255, 255, 0.18),
+    transparent
+  );
+  transform: translateX(-130%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.55s ease, opacity 0.55s ease;
+}
+
+.begin-btn:hover:not(:disabled) .begin-btn-glow {
+  transform: translateX(130%);
+  opacity: 1;
+}
+
+.begin-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: grayscale(0.25) brightness(0.9);
+  animation: none !important;
+}
+
+/* Hint */
+.begin-hint {
+  max-width: 640px;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+/* =========================================================
+   Players mode extras
+   ========================================================= */
+
+.begin-row {
+  display: flex;
+  justify-content: space-between;
+  color: rgba(255, 255, 255, 0.90);
+  padding: 0.65rem 0.2rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.begin-players {
+  margin-top: 0.25rem;
+  text-align: left;
+}
+
+.begin-players-title {
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 900;
+  margin: 0.25rem 0 0.75rem 0;
+  letter-spacing: 0.04em;
+}
+
+.begin-players-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.begin-player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  padding: 0.85rem 0.95rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.92);
+
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+}
+
+.begin-player--me {
+  border-color: rgba(0, 255, 255, 0.28);
+  background: rgba(0, 255, 255, 0.08);
+  box-shadow:
+    0 0 0 1px rgba(0, 255, 255, 0.10) inset,
+    0 0 18px rgba(0, 255, 255, 0.14);
+}
+
+.begin-player--excluded {
+  opacity: 0.55;
+  filter: grayscale(0.4);
+}
+
+.begin-player-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 900;
+  min-width: 180px;
+}
+
+.begin-player-star {
+  transform: translateY(-1px);
+}
+
+.begin-player-you {
+  font-size: 0.75rem;
+  font-weight: 900;
+  opacity: 0.9;
+  padding: 0.22rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.begin-player-pill {
+  white-space: nowrap;
+  font-size: 0.9rem;
+  opacity: 0.9;
+  padding: 0.32rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+/* =========================================================
+   Initial mode tweaks (centered)
+   ========================================================= */
+.begin-round--initial .begin-card-inner {
+  text-align: center;
+}
+
+/* =========================================================
+   Reduced motion
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .begin-card,
+  .begin-message,
+  .begin-btn--start:not(:disabled),
+  .begin-dice {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* Fade local (não depende do App.css) */
+.begin-fade {
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  animation: begin-fade-in 0.45s ease-out forwards;
+}
+
+@keyframes begin-fade-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Se o browser/sistema reduzir animações, não pode ficar invisível */
+@media (prefers-reduced-motion: reduce) {
+  .begin-fade { opacity: 1; transform: none; animation: none; }
+}

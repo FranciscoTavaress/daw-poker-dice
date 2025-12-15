@@ -264,3 +264,39 @@ body {
 .layout-nav-link-lobby-starting {
   animation: lobby-shake-fast 0.12s linear infinite;
 }
+
+
+
+.layout-nav-link-lobby-warning {
+  color: #ffcc00 !important;
+  border-color: rgba(255, 204, 0, 0.6) !important;
+  text-shadow: 0 0 10px rgba(255, 204, 0, 0.8);
+  animation: lobbyWarnShake 0.6s ease-in-out infinite;
+  opacity: 0.95;
+}
+
+.layout-nav-link-lobby-warning:disabled {
+  cursor: not-allowed;
+  opacity: 0.9;
+}
+
+@keyframes lobbyWarnShake {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(-2px); }
+  40% { transform: translateX(2px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+  100% { transform: translateX(0); }
+}
+
+
+.layout-logout-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none !important;
+  box-shadow: none !important;
+  filter: grayscale(0.4) brightness(0.9);
+  background: rgba(15, 23, 42, 0.55);
+  border-color: rgba(255, 99, 132, 0.35);
+  color: rgba(255, 228, 247, 0.75);
+}

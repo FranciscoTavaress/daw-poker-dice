@@ -39,7 +39,6 @@ class MatchSse(
                             "rerollsLeft" to 3-player.numOfPlays
                         )
                     }
-
                 )
             }
             safeSend(

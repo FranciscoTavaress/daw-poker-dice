@@ -1,11 +1,11 @@
-// CreateLobbyPage.tsx (ou CreateLobby.tsx)
 import React, { useReducer } from "react";
 import { useNavigate } from "react-router";
 import { lobbyApi } from "../api/lobbyApi";
 import { ApiError } from "../utils/apiErrors";
-import { useLobbySubscription } from "../LobbySubscriptionContext";
+import { useLobbySubscription } from "../Sse/LobbySubscriptionContext";
 import "../styles/register.css";
 import "../styles/App.css";
+import { useAuth } from "../AuthContext";
 
 type Stage = "editing" | "posting" | "succeed" | "failed";
 
@@ -51,9 +51,11 @@ function reducer(state: State, action: Action): State {
       return { ...state, [action.field]: action.value };
 
     case "post":
+      // começar request
       return { ...state, stage: "posting", error: undefined };
 
     case "success":
+      // reset do form
       return { ...initialState, stage: "succeed" };
 
     case "error":
@@ -67,20 +69,28 @@ function reducer(state: State, action: Action): State {
 export function CreateLobby() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const navigate = useNavigate();
-  const { subscribeToLobbyOnly } = useLobbySubscription();
+
+  const { watchLobby } = useLobbySubscription();
+  const { refreshMe } = useAuth();
+
+  // helper para evitar repetir dispatch no onChange
+  const onChange =
+    (field: FieldName) =>
+    (e: React.ChangeEvent<HTMLInputElement>) =>
+      dispatch({ type: "input-change", field, value: e.target.value });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     dispatch({ type: "post" });
 
+    // backend espera números
     const expectedPlayers = Number(state.expectedPlayers);
     const rounds = Number(state.rounds);
     const initialBalance = Number(state.initialBalance);
     const ante = Number(state.ante);
 
     try {
-      // 1) cria a lobby no backend
       const lobbyId = await lobbyApi.createLobby({
         name: state.name,
         description: state.description,
@@ -90,24 +100,22 @@ export function CreateLobby() {
         ante,
       });
 
-      // 2) faz join + abre SSE global da lobby
-      subscribeToLobbyOnly(lobbyId);
+      // liga SSE do lobby novo + atualiza /me
+      watchLobby(lobbyId);
+      await refreshMe();
 
       dispatch({ type: "success" });
-
-      // 3) navega para a sala da lobby
-      navigate(`/lobby/${lobbyId}`);
+      navigate(`/lobby/${lobbyId}`, { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
         dispatch({ type: "error", message: err.message });
       } else {
-        dispatch({
-          type: "error",
-          message: "Failed to create lobby",
-        });
+        dispatch({ type: "error", message: "Failed to create lobby" });
       }
     }
   };
+
+  const isPosting = state.stage === "posting";
 
   return (
     <div className="register-container">
@@ -123,13 +131,7 @@ export function CreateLobby() {
                 className="register-form-input"
                 type="text"
                 value={state.name}
-                onChange={(e) =>
-                  dispatch({
-                    type: "input-change",
-                    field: "name",
-                    value: e.target.value,
-                  })
-                }
+                onChange={onChange("name")}
                 required
               />
             </label>
@@ -143,13 +145,7 @@ export function CreateLobby() {
                 className="register-form-input"
                 type="text"
                 value={state.description}
-                onChange={(e) =>
-                  dispatch({
-                    type: "input-change",
-                    field: "description",
-                    value: e.target.value,
-                  })
-                }
+                onChange={onChange("description")}
                 required
               />
             </label>
@@ -164,13 +160,7 @@ export function CreateLobby() {
                 type="number"
                 min={2}
                 value={state.expectedPlayers}
-                onChange={(e) =>
-                  dispatch({
-                    type: "input-change",
-                    field: "expectedPlayers",
-                    value: e.target.value,
-                  })
-                }
+                onChange={onChange("expectedPlayers")}
                 required
               />
             </label>
@@ -185,13 +175,7 @@ export function CreateLobby() {
                 type="number"
                 min={1}
                 value={state.rounds}
-                onChange={(e) =>
-                  dispatch({
-                    type: "input-change",
-                    field: "rounds",
-                    value: e.target.value,
-                  })
-                }
+                onChange={onChange("rounds")}
                 required
               />
             </label>
@@ -206,13 +190,7 @@ export function CreateLobby() {
                 type="number"
                 min={1}
                 value={state.initialBalance}
-                onChange={(e) =>
-                  dispatch({
-                    type: "input-change",
-                    field: "initialBalance",
-                    value: e.target.value,
-                  })
-                }
+                onChange={onChange("initialBalance")}
                 required
               />
             </label>
@@ -227,28 +205,20 @@ export function CreateLobby() {
                 type="number"
                 min={1}
                 value={state.ante}
-                onChange={(e) =>
-                  dispatch({
-                    type: "input-change",
-                    field: "ante",
-                    value: e.target.value,
-                  })
-                }
+                onChange={onChange("ante")}
                 required
               />
             </label>
           </div>
 
-          {state.error && (
-            <div className="register-error">{state.error}</div>
-          )}
+          {state.error && <div className="register-error">{state.error}</div>}
 
           <button
             type="submit"
             className="register-submit-btn"
-            disabled={state.stage === "posting"}
+            disabled={isPosting}
           >
-            {state.stage === "posting" ? "Creating..." : "Create Lobby"}
+            {isPosting ? "Creating..." : "Create Lobby"}
           </button>
         </form>
       </div>

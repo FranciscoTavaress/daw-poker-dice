@@ -20,7 +20,7 @@ object Uris {
         const val ALL = "$PREFIX/all/users"
         const val TOKEN = "$PREFIX/users/login"
         const val LOGIN = "$PREFIX/login"
-        const val LOGOUT = "$PREFIX/logout"
+        const val   LOGOUT = "$PREFIX/logout"
         const val INVITATION = "$PREFIX/users/invitation"
 
 

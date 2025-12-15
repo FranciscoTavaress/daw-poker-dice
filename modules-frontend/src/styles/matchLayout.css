@@ -1,0 +1,125 @@
+.match-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.match-nav {
+  height: 64px;
+  padding: 0 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  backdrop-filter: blur(10px);
+  background: rgba(10, 10, 20, 0.55);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.match-logo {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  text-decoration: none;
+  color: white;
+}
+
+.match-logo-dice {
+  font-size: 1.2rem;
+}
+
+.match-logo-text {
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.match-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.match-summary {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.match-pill {
+  font-size: 0.85rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.match-status {
+  font-size: 0.8rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.match-status--ok {
+  background: rgba(0, 255, 180, 0.12);
+}
+
+.match-status--warn {
+  background: rgba(255, 200, 0, 0.14);
+}
+
+.match-status--bad {
+  background: rgba(255, 0, 80, 0.16);
+}
+
+.match-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: white;
+}
+
+.match-me {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.match-me-name {
+  font-weight: 800;
+  margin-right: 0.25rem;
+}
+
+.match-me-pill {
+  font-size: 0.8rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.match-exit-btn {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: white;
+  padding: 0.45rem 0.8rem;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.match-exit-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.match-error-banner {
+  padding: 0.65rem 2.5rem;
+  color: white;
+  background: rgba(255, 0, 80, 0.16);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.match-main {
+  flex: 1;
+  padding: 2rem;
+}

@@ -7,8 +7,6 @@ type LobbyCreateOutput = {
     lobbyId: string;
 }
 
-
-
 export const lobbyApi = {
     async getAllLobbies(): Promise<any[]> {
         return fetchApi<any[]>("/events");

@@ -2,6 +2,8 @@
 export interface User {
   id: number;
   username: string;
+  lobbyId: string | null
+  matchId: string | null
 }
 
 export interface LobbyCreateInput {
@@ -18,20 +20,6 @@ export interface LobbySummary {
   name: string;
   hostName: string;
   maxRounds: number;
-}
-
-export interface TimeSlot {
-  id: number;
-  eventId: number;
-  startTime: string;
-  durationInMinutes: number;
-  owner?: User | null;
-}
-
-export interface Participant {
-  id: number;
-  user: User;
-  slot: TimeSlot;
 }
 
 export interface UserInput {
@@ -61,8 +49,3 @@ export interface Problem {
   detail: string;
 }
 
-export interface EventDetails {
-  event: Event;
-  timeSlots: TimeSlot[];
-  participantsBySlot: { [key: number]: Participant[] };
-}
