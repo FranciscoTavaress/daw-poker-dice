@@ -3,6 +3,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile-postgres
+    ports:
+      - "5432:5432"
     environment:
       POSTGRES_DB: pokerdice
       POSTGRES_USER: postgres

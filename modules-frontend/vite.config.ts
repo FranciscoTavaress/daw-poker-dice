@@ -12,7 +12,7 @@ export default defineConfig({
       '/chelas-poker-dice': {
         // Target server URL - where the requests should be forwarded to
         // In this case, the Spring Boot backend running on port 8080
-        target: 'http://localhost:80',
+        target: 'http://nginx:80',
 
         // Change the origin header to match the target URL
         // This is necessary because the backend might check the origin header

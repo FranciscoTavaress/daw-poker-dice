@@ -2,13 +2,13 @@ export function validate(username: string, password: string): string | null {
   if (!username || username.trim() === "") return "Username cannot be empty."
   const firstChar = username.charAt(0);
   if (firstChar !== firstChar.toUpperCase() || !/[a-zA-Z]/.test(firstChar)) {
-    return "Must start with a Capital letter.";
+    return "Username must start with a Capital letter.";
   }
   if (/\d/.test(username)) {
-    return "Numbers are not allowed.";
+    return "Numbers are not allowed on a username.";
   }
   if (!/^[a-zA-Z]+$/.test(username)) {
-    return "Only alphabet letters allowed.";
+    return "Only alphabet letters allowed on a username.";
   }
   if (!password || password.trim() === "") {
     return "Password cannot be empty.";

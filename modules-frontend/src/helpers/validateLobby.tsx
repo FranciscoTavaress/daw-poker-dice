@@ -14,7 +14,7 @@ export function validateLobbyName(name: string): string | null {
   // Kotlin: !input.first().isUpperCase()
   const firstChar = name.charAt(0);
   if (firstChar !== firstChar.toUpperCase() || !/[a-zA-Z]/.test(firstChar)) {
-    return "Must start with a Capital letter.";
+    return "Lobby name mMust start with a Capital letter.";
   }
 
   // Kotlin: input.length > 20
@@ -33,7 +33,7 @@ export function validateLobbyDescription(description: string): string | null {
   // Kotlin: !input.first().isUpperCase()
   const firstChar = description.charAt(0);
   if (firstChar !== firstChar.toUpperCase() || !/[a-zA-Z]/.test(firstChar)) {
-    return "Must start with a Capital letter.";
+    return "Description must start with a Capital letter.";
   }
 
   // Kotlin: input.length > 50

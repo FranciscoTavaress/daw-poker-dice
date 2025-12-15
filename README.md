@@ -39,10 +39,16 @@ Open a terminal in the project root and execute the following commands to build 
 # 1. Stop old containers to ensure a clean slate
 docker compose down
 
-# 2. Build the images (Backend and Database)
+# 2. Build the Spring Boot JAR file
+# For Mac/Linux:
+./gradlew bootJar
+# For Windows (Command Prompt/PowerShell):
+gradlew.bat bootJar
+
+# 3. Build the images (Backend and Database)
 docker compose build
 
-# 3. Start the scaled system (3 Backend Servers + 1 Nginx + 1 DB)
+# 4. Start the scaled system (3 Backend Servers + 1 Nginx + 1 DB)
 # Note: Nginx will listen on port 80 of your computer
 docker compose up -d --scale pokerdice-jdbi=3
 ```
