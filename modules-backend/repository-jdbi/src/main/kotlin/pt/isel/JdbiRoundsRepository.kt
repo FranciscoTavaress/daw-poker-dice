@@ -234,6 +234,6 @@ class JdbiRoundsRepository(
     }
 
     override fun clear() {
-        TODO("Not yet implemented")
+        handle.createUpdate("DELETE FROM dbo.Rounds").execute()
     }
 }

@@ -6,13 +6,17 @@ import org.springframework.web.bind.annotation.*
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
 import pt.isel.daw.pokerdice.domain.game.Lobby
 import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
-import pt.isel.daw.pokerdice.http.Uris
+import pt.isel.daw.pokerdice.http.controllers.helpers.Uris
 import pt.isel.daw.pokerdice.http.controllers.LobbyController.Events.LobbyInit
+import pt.isel.daw.pokerdice.http.controllers.broadcasts.broadcastLobbyAvailability
+import pt.isel.daw.pokerdice.http.controllers.broadcasts.broadcastNewLobby
+import pt.isel.daw.pokerdice.http.controllers.broadcasts.broadcastPlayerEvent
+import pt.isel.daw.pokerdice.http.controllers.broadcasts.broadcastPlayerLeaveEvent
 import pt.isel.daw.pokerdice.http.mappers.handler
 import pt.isel.daw.pokerdice.http.mappers.toHttp
-import pt.isel.daw.pokerdice.http.sse.LobbiesSse
-import pt.isel.daw.pokerdice.http.sse.LobbiesSse.LobbyDto
-import pt.isel.daw.pokerdice.http.sse.LobbyInfoSse
+import pt.isel.daw.pokerdice.http.controllers.sse.LobbiesSse
+import pt.isel.daw.pokerdice.http.controllers.sse.LobbiesSse.LobbyDto
+import pt.isel.daw.pokerdice.http.controllers.sse.LobbyInfoSse
 import pt.isel.daw.pokerdice.services.errors.LobbyError
 import pt.isel.daw.pokerdice.services.game.LobbiesService
 import pt.isel.daw.pokerdice.utils.Either
@@ -20,7 +24,7 @@ import pt.isel.daw.pokerdice.utils.mapSuccess
 import java.util.*
 
 @RestController
-@RequestMapping("${Uris.PREFIX}/lobbies")
+@RequestMapping(Uris.LOBBIES)
 class LobbyController(
     val lobbiesService: LobbiesService,
     val lobbyInfoSse: LobbyInfoSse,
@@ -120,16 +124,6 @@ class LobbyController(
     fun getLobby(@PathVariable lobbyId: UUID): ResponseEntity<*> =
         lobbiesService.getLobbyInfo(lobbyId).responseHandler()
 
-
-    @GetMapping("/events")
-    fun getLobbiesEvents(): SseEmitter {
-        return lobbiesSse.subscribe(Events.LobbiesInit.type)
-    }
-
-    @GetMapping("/{lobbyId}/events")
-    fun getLobbyEvents(@PathVariable lobbyId: UUID): SseEmitter{
-        return lobbyInfoSse.subscribe(lobbyId,LobbyInit.type)
-    }
 
     //SSE Event Types
     sealed class Events(val type: String){

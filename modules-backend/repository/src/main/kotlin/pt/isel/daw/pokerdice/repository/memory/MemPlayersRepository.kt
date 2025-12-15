@@ -259,7 +259,22 @@ open class MemPlayersRepository(
     }
 
     override fun getNonOfflineState(userId: Int): Pair<String, String>? {
-        TODO("Not yet implemented")
+        val player = players.find {
+            it.userId == userId && it.state != Player.PlayerState.PlayerOffline
+        } ?: return null
+
+        return if (player.state == Player.PlayerState.CurrentlyPlaying) {
+            val activeMatch = matchPlayers.find {
+                it.playerId == player.id && it.isActive
+            }
+            if (activeMatch != null) {
+                "playing" to activeMatch.matchId.toString()
+            } else {
+                "waiting" to player.lobbyId.toString()
+            }
+        } else {
+            "waiting" to player.lobbyId.toString()
+        }
     }
 
     override fun updateAllPlayersState(
@@ -291,7 +306,17 @@ open class MemPlayersRepository(
     }
 
     override fun findActiveGameInfoByUserId(userId: Int): Pair<UUID, UUID?>? {
-        TODO("Not yet implemented")
+        val player = players.find {
+            it.userId == userId &&
+                    it.state in listOf(Player.PlayerState.WaitingInLobby, Player.PlayerState.CurrentlyPlaying)
+        } ?: return null
+        var matchId: UUID? = null
+        if (player.state == Player.PlayerState.CurrentlyPlaying) {
+            matchId = matchPlayers.find {
+                it.playerId == player.id && it.isActive
+            }?.matchId
+        }
+        return player.lobbyId to matchId
     }
 
     override fun clear() {

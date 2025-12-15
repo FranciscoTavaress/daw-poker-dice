@@ -148,6 +148,6 @@ class JdbiPlayerHandsRepository(
     }
 
     override fun clear() {
-        TODO("Not yet implemented")
+        handle.createUpdate("DELETE FROM dbo.PlayerHands").execute()
     }
 }

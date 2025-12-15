@@ -104,6 +104,6 @@ class JdbiMatchPlayersRepository(
     }
 
     override fun clear() {
-        TODO("Not yet implemented")
+        handle.createUpdate("DELETE FROM dbo.MatchPlayers").execute()
     }
 }

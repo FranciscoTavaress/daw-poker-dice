@@ -168,6 +168,6 @@ class JdbiMatchRepository(
 
 
     override fun clear() {
-        TODO("Not yet implemented")
+        handle.createUpdate("DELETE FROM dbo.Match").execute()
     }
 }

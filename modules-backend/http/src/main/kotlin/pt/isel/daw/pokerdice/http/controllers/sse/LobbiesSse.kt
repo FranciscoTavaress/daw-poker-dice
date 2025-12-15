@@ -1,8 +1,11 @@
-package pt.isel.daw.pokerdice.http.sse
+package pt.isel.daw.pokerdice.http.controllers.sse
 
+import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
 import pt.isel.daw.pokerdice.domain.game.Lobby
+import pt.isel.daw.pokerdice.http.controllers.LobbyController.Events
+import pt.isel.daw.pokerdice.http.controllers.helpers.Uris
 import pt.isel.daw.pokerdice.services.game.LobbiesService
 
 /**
@@ -16,7 +19,8 @@ class LobbiesSse(
 
     private val GLOBAL_CHANNEL = Unit
 
-    fun subscribe(eventType: String): SseEmitter {
+    @GetMapping("${Uris.LOBBIES}/events")
+    fun subscribe(eventType: String = Events.LobbiesInit.type): SseEmitter {
         val emitter = createConnection(GLOBAL_CHANNEL)
         try {
             val currentLobbies = fetchLobbyList()

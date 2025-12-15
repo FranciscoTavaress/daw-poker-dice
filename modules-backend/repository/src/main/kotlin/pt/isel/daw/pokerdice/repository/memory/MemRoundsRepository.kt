@@ -147,7 +147,7 @@ open class MemRoundsRepository(
                         handRank = "",
                         balance = player.balance,
                         gameState = player.gameState.toDbValue(),
-                        numOfPlays = TODO()
+                        numOfPlays = 1
                     )
                 } else {
                     val handEntry =
@@ -163,7 +163,7 @@ open class MemRoundsRepository(
                             handRank = "",
                             balance = player.balance,
                             gameState = player.gameState.toDbValue(),
-                            numOfPlays = TODO()
+                            numOfPlays = 1
                         )
                     } else {
                         val hand = handEntry.hand
@@ -173,7 +173,7 @@ open class MemRoundsRepository(
                             handRank = EvaluatedHand.convert(hand).rank.toString(),
                             balance = player.balance,
                             gameState = player.gameState.toDbValue(),
-                            numOfPlays = TODO()
+                            numOfPlays = 1
                         )
                     }
                 }

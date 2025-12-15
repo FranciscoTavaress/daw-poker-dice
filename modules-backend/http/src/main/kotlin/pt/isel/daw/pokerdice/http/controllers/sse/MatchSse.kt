@@ -1,9 +1,12 @@
-package pt.isel.daw.pokerdice.http.sse
+package pt.isel.daw.pokerdice.http.controllers.sse
 
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
-import pt.isel.daw.pokerdice.http.controllers.MatchController
-import pt.isel.daw.pokerdice.http.controllers.toFacesString
+import pt.isel.daw.pokerdice.http.controllers.MatchController.Events
+import pt.isel.daw.pokerdice.http.controllers.helpers.Uris
+import pt.isel.daw.pokerdice.http.controllers.helpers.toFacesString
 import pt.isel.daw.pokerdice.services.game.MatchService
 import pt.isel.daw.pokerdice.utils.mapSuccess
 import java.util.*
@@ -13,7 +16,8 @@ class MatchSse(
     private val matchServices: MatchService
 ): SseEventBus<UUID>() {
 
-    fun subscribe(matchId: UUID, evenType:String): SseEmitter{
+    @GetMapping("${Uris.MATCH}/{matchId}/events/subscribe")
+    fun subscribe(@PathVariable matchId: UUID, evenType:String = Events.Subscribed.type): SseEmitter{
         val emitter = createConnection(matchId)
         try {
             val snapshot = matchServices.getInfoToUpdate(matchId)

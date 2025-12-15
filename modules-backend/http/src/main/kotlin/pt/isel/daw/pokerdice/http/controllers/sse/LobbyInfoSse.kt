@@ -1,11 +1,11 @@
-package pt.isel.daw.pokerdice.http.sse
+package pt.isel.daw.pokerdice.http.controllers.sse
 
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
-import pt.isel.daw.pokerdice.http.Uris
+import pt.isel.daw.pokerdice.http.controllers.LobbyController.Events.LobbyInit
+import pt.isel.daw.pokerdice.http.controllers.helpers.Uris
 import pt.isel.daw.pokerdice.services.game.LobbiesService
 import java.util.*
 
@@ -18,7 +18,8 @@ class LobbyInfoSse(
     private val lobbiesService: LobbiesService
 ) : SseEventBus<UUID>() {
 
-    fun subscribe(lobbyId: UUID, evenType:String): SseEmitter {
+    @GetMapping("${Uris.LOBBIES}/{lobbyId}/events")
+    fun subscribe(@PathVariable lobbyId: UUID, evenType:String=LobbyInit.type): SseEmitter {
 
         val lobby = lobbiesService.getLobby(lobbyId)
             ?: throw IllegalArgumentException("Lobby not found")

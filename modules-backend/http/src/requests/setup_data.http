@@ -10,11 +10,11 @@
 
 ### --- ADMIN ---
 @AdminName = Ronaldo
-@AdminToken = XyIRB7wvJYMJ_PRIABYLuuOhSaFJMSnZkofDoFcHVCs=
+@AdminToken = sJ91_VgDuF1P2DDndYKJUTLYKA5ihLXHbjTnpp4yQfQ=
 
 ### --- CONVITES ---
-@CurrentInvite = HCid8kYm529yITeNbiccXJgEc9C6DxbxGS3NT0ERc1s=
-@CurrentInvite1 = 8QlYAYv9ghlG5DXH2BXzj3OBssWe3pNMY3uj4K9xsmE=
+@CurrentInvite = SKgm67oXCWQQLwfZ8zTHcVPdWB0_urtZNsuGK1n3uZU=
+@CurrentInvite1 = bK0t1DbSOg_9l5rojIXI5-qPWyN4qAXVk5ldEM1FyKc=
 @CurrentInvite2 = t0rrY1IQi2SAzGoj7bPd2CHZoybcieVx1l8yLeT2b7M=
 @CurrentInvite3 = T8OfqELD4V3h05wl09PuS1A-7-Cebkfi61HvUXPovFE=
 @CurrentInvite4 = qZIgYNlymGI-a1FT_PMs6UmV7cP2vo6nZ3anJYULGHQ=
@@ -66,10 +66,9 @@ Authorization: Bearer {{AdminToken}}
 
 POST {{BaseUri}}/{{UserUri}}
 Content-Type: application/json
-Authorization: Bearer {{CurrentInvite}}
 
 {
-  "username": "Paulo",
+  "username": "Divyesh",
   "password": "{{CommonPass}}",
   "invitationCode": "{{CurrentInvite}}"
  }

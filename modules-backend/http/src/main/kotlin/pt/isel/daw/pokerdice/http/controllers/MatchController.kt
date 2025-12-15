@@ -5,13 +5,14 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
 import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
-import pt.isel.daw.pokerdice.http.Uris
+import pt.isel.daw.pokerdice.http.controllers.helpers.Uris
 import pt.isel.daw.pokerdice.http.controllers.MatchController.Events.MatchInit
+import pt.isel.daw.pokerdice.http.controllers.helpers.toFacesString
 import pt.isel.daw.pokerdice.http.mappers.handler
 import pt.isel.daw.pokerdice.http.mappers.toHttp
 import pt.isel.daw.pokerdice.http.model.play.ReRollInputModel
-import pt.isel.daw.pokerdice.http.sse.LobbyInfoSse
-import pt.isel.daw.pokerdice.http.sse.MatchSse
+import pt.isel.daw.pokerdice.http.controllers.sse.LobbyInfoSse
+import pt.isel.daw.pokerdice.http.controllers.sse.MatchSse
 import pt.isel.daw.pokerdice.services.errors.MatchError
 import pt.isel.daw.pokerdice.services.game.MatchService
 import pt.isel.daw.pokerdice.utils.Either
@@ -19,7 +20,7 @@ import pt.isel.daw.pokerdice.utils.mapSuccess
 import java.util.*
 
 @RestController
-@RequestMapping("${Uris.PREFIX}/match")
+@RequestMapping(Uris.MATCH)
 class MatchController(
     private val matchServices: MatchService,
     val lobbyInfoSse: LobbyInfoSse,
@@ -139,11 +140,6 @@ class MatchController(
             .responseHandler()
     }
 
-    @GetMapping("/{matchId}/events/subscribe")
-    fun subscribeToMatchEvents(@PathVariable matchId: UUID): SseEmitter{
-        return matchSse.subscribe(matchId,Events.Subscribed.type)
-    }
-
     fun updateInfoPayload(matchId: UUID, msg: String?=null): Either<MatchError, Map<String, Any?>> = matchServices
         .getInfoToUpdate(matchId)
         .mapSuccess { info ->
@@ -176,14 +172,15 @@ class MatchController(
         }
 
     @GetMapping("/hand/{matchId}")
-    fun getPlayerHand(@PathVariable matchId: UUID, authUser: AuthenticatedUser){
-        TODO()
-    }
+    fun getPlayerHand(
+        @PathVariable matchId: UUID,
+        authUser: AuthenticatedUser
+    ): ResponseEntity<*> =
+        matchServices
+            .getPlayerHand(matchId, authUser.user)
+            .responseHandler()
 
-    @GetMapping("/{matchId}/events")
-    fun getMatchEvents(@PathVariable matchId: UUID){
-        TODO()
-    }
+
 
     sealed class Events(val type: String){
         data object Subscribed: Events("subscribed")

@@ -3,6 +3,7 @@ import { ApiError } from "../utils/apiErrors";
 
 export const API_BASE_URL = "/chelas-poker-dice";
 
+
 export async function fetchApi<T>(
   endpoint: string,
   options: RequestInit = {}

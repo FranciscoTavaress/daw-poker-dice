@@ -225,7 +225,7 @@ class JdbiUsersRepository(
     }
 
     override fun clear() {
-        TODO("Not yet implemented")
+        handle.createUpdate("DELETE FROM dbo.Users").execute()
     }
 
     companion object {

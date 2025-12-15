@@ -184,6 +184,6 @@ class JdbiLobbiesRepository(
     }
 
     override fun clear() {
-        TODO("Not yet implemented")
+        handle.createUpdate("DELETE FROM dbo.Lobbies").execute()
     }
 }

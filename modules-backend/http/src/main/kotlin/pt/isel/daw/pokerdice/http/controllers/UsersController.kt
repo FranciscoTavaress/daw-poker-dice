@@ -1,22 +1,23 @@
-package pt.isel.daw.pokerdice.http.c1.users
+package pt.isel.daw.pokerdice.http.controllers
 
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import pt.isel.daw.pokerdice.domain.users.AuthenticatedUser
-import pt.isel.daw.pokerdice.http.Uris
+import pt.isel.daw.pokerdice.http.controllers.helpers.Uris
+import pt.isel.daw.pokerdice.http.controllers.sse.UsersSse
 import pt.isel.daw.pokerdice.http.mappers.handler
 import pt.isel.daw.pokerdice.http.mappers.toHttp
 import pt.isel.daw.pokerdice.http.model.UserInputModel
 import pt.isel.daw.pokerdice.http.model.user.InvitationOutputModel
 import pt.isel.daw.pokerdice.http.model.user.UserHomeOutputModel
 import pt.isel.daw.pokerdice.http.model.user.UserTokenCreateOutputModel
-import pt.isel.daw.pokerdice.services.game.*
+import pt.isel.daw.pokerdice.services.game.UserService
 import pt.isel.daw.pokerdice.utils.mapSuccess
 
 
 @RestController
-@RequestMapping("${Uris.PREFIX}/users")
+@RequestMapping(Uris.USERS)
 class UsersController(
     private val userService: UserService,
     private val usersSse: UsersSse,
@@ -38,7 +39,7 @@ class UsersController(
     ): ResponseEntity<*> {
         val result = userService.createUser(body.username, body.password, body.invitationCode!!)
             .mapSuccess { userId ->
-                usersSse.broadcast(
+                usersSse.broadcastUserEvent(
                     "user-created",
                     mapOf("id" to userId, "username" to body.username)
                 )

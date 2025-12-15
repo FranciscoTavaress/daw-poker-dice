@@ -4,6 +4,7 @@ import kotlinx.datetime.Clock
 import org.jdbi.v3.core.Jdbi
 import org.postgresql.ds.PGSimpleDataSource
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 import org.springframework.context.annotation.Bean
@@ -49,11 +50,13 @@ class PokerDiceApplication {
 
     @Bean
     @Profile("jdbi")
-    fun jdbi(): Jdbi = Jdbi.create(
-        PGSimpleDataSource().apply {
-            setURL("jdbc:postgresql://postgres:5432/pokerdice?user=postgres&password=123")
-        }
-    ).configureWithAppRequirements()
+    fun jdbi(
+        @Value("\${spring.datasource.url}") dbUrl: String
+    ): Jdbi  {
+        val dataSource = PGSimpleDataSource()
+        dataSource.setURL(dbUrl)
+        return Jdbi.create(dataSource).configureWithAppRequirements()
+    }
 
     @Bean
     @Profile("jdbi")
