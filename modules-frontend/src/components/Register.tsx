@@ -2,6 +2,7 @@ import React, { useReducer } from "react";
 import { useNavigate } from "react-router";
 import { userApi } from "../api/userApi";
 import { ApiError } from "../utils/apiErrors";
+import { validate } from "../helpers/validate";
 import "../styles/register.css";
 import "../styles/App.css";
 
@@ -59,13 +60,6 @@ const initialState: State = {
   error: undefined,
   stage: "editing",
 };
-
-function validate(username: string, password: string): string | null {
-  // mesmas regras e mensagens
-  if (username.trim().length <= 3) return "Username must have at least 3 characters.";
-  if (password.length < 4) return "Password must have at least 4 characters.";
-  return null;
-}
 
 export function Register() {
   const [state, dispatch] = useReducer(reducer, initialState);

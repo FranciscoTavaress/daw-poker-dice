@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { userApi } from "../api/userApi";
 import { useAuth } from "../AuthContext";
 import { ApiError } from "../utils/apiErrors";
+import { validate } from "../helpers/validate";
 import "../styles/App.css";
 import "../styles/login.css";
 
@@ -45,12 +46,7 @@ const initialState: State = {
   stage: "editing",
 };
 
-function validate(username: string, password: string): string | null {
-  // mesmos checks/mensagens
-  if (username.trim().length <= 3) return "Username must have at least 3 characters.";
-  if (password.length < 4) return "Password must have at least 4 characters.";
-  return null;
-}
+
 
 export function Login() {
   const [state, dispatch] = useReducer(reducer, initialState);

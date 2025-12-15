@@ -3,6 +3,12 @@ import { useNavigate } from "react-router";
 import { lobbyApi } from "../api/lobbyApi";
 import { ApiError } from "../utils/apiErrors";
 import { useLobbySubscription } from "../Sse/LobbySubscriptionContext";
+import { 
+  validateLobbyName, 
+  validateLobbyDescription, 
+  validateGameRules 
+} from "../helpers/validateLobby";
+
 import "../styles/register.css";
 import "../styles/App.css";
 import { useAuth } from "../AuthContext";
@@ -38,7 +44,7 @@ const initialState: State = {
   name: "",
   description: "",
   expectedPlayers: "2",
-  rounds: "5",
+  rounds: "4",
   initialBalance: "10",
   ante: "2",
   error: undefined,
@@ -89,6 +95,32 @@ export function CreateLobby() {
     const rounds = Number(state.rounds);
     const initialBalance = Number(state.initialBalance);
     const ante = Number(state.ante);
+
+    // Validação do Nome
+    const nameError = validateLobbyName(state.name);
+    if (nameError) {
+      dispatch({ type: "error", message: nameError });
+      return;
+    }
+
+    // Validação da Descrição
+    const descError = validateLobbyDescription(state.description);
+    if (descError) {
+      dispatch({ type: "error", message: descError });
+      return;
+    }
+
+    // Validação das Regras de Jogo (Rondas, Players, Dinheiro)
+    const rulesError = validateGameRules(
+      expectedPlayers,
+      rounds,
+      initialBalance,
+      ante
+    );
+    if (rulesError) {
+      dispatch({ type: "error", message: rulesError });
+      return;
+    }
 
     try {
       const lobbyId = await lobbyApi.createLobby({
