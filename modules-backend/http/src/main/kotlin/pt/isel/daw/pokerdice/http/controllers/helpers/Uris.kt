@@ -5,4 +5,5 @@ object Uris {
     const val USERS = "$PREFIX/users"
     const val LOBBIES = "$PREFIX/lobbies"
     const val MATCH = "$PREFIX/match"
+    const val SYSTEM = "/system"
 }
