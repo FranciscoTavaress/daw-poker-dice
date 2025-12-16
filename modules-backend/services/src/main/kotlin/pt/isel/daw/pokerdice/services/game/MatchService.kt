@@ -221,10 +221,8 @@ class MatchService(
             roundsRepository.markCompleted(roundId)
 
             val isLastRound: Boolean = match.currentRound == match.totalRounds
-            if (isLastRound) {
-                this.finishMatch(match, winner = null)
-                return@run success("Partida Terminada")
-            }
+            if (isLastRound) this.finishMatch(match, winner = null)
+
 
             playersRepository.setAllGameState(matchId, Player.GameState.WaitingForRound)
 
@@ -232,6 +230,7 @@ class MatchService(
                 if (isTie) {
                     val names = winners.map { playersRepository.usernameOfPlayer(it) }
                     "Tie in round ${round.roundIdx} between ${names.joinToString(", ")}."
+
                 } else {
                     val name = playersRepository.usernameOfPlayer(winners.first())
                     "Winner of round ${round.roundIdx}: $name"
