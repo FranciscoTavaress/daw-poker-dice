@@ -1,40 +1,41 @@
 import React, { useState } from "react";
-import "../styles/about.css"
+import "../styles/about.css";
 
 type Tab = "gameplay" | "project";
 
+const TabButton = ({ label, activeTab, setActiveTab, tabValue }: any) => (
+  <button
+    className={`about-tab-btn ${activeTab === tabValue ? "about-tab-btn-active" : ""}`}
+    onClick={() => setActiveTab(tabValue)}
+    aria-selected={activeTab === tabValue}
+  >
+    {label}
+  </button>
+);
 
 export function About() {
-    const [activeTab, setActiveTab] = useState<Tab>("gameplay")
+  const [activeTab, setActiveTab] = useState<Tab>("gameplay");
 
-    return (
+  return (
     <section className="about-section">
       <div className="about-card screen-fade">
         <h2 className="about-title">About</h2>
 
-        {/* Tabs */}
         <div className="about-tabs">
-          <button
-            className={
-              "about-tab-btn" +
-              (activeTab === "gameplay" ? " about-tab-btn-active" : "")
-            }
-            onClick={() => setActiveTab("gameplay")}
-          >
-            Gameplay Overview
-          </button>
-          <button
-            className={
-              "about-tab-btn" +
-              (activeTab === "project" ? " about-tab-btn-active" : "")
-            }
-            onClick={() => setActiveTab("project")}
-          >
-            About this Project
-          </button>
+          <TabButton
+            label="Gameplay Overview"
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            tabValue="gameplay"
+          />
+          <TabButton
+            label="About this Project"
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            tabValue="project"
+          />
         </div>
 
-        {/* Conteúdo */}
         <div className="about-content">
           {activeTab === "gameplay" && (
             <div>
@@ -66,21 +67,21 @@ export function About() {
             <div>
               <h3 className="about-content-title">About this Project</h3>
               <p className="about-text">
-                This application was developed as part of the Web Application 
+                This application was developed as part of the Web Application
                 Development (DAW) course at Instituto Superior de Engenharia de
                 Lisboa (ISEL), for the Computer Engineering and Computers degree
                 (LEIC). Developed during the 2025/2026 Winter Semester by Group
                 28, class 52D:
               </p>
               <ul className="about-list">
-                <li>Radesh Govind</li>
-                <li>Francisco Tavares</li>
                 <li>Martim Monteiro</li>
+                <li>Francisco Tavares</li>
+                <li>Radesh Govind</li>
               </ul>
             </div>
           )}
         </div>
       </div>
     </section>
-  )
+  );
 }
