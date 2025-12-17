@@ -46,8 +46,21 @@ services:
       - ./modules-frontend:/app
       - /app/node_modules
     environment:
-      - CHOKIDAR_USEPOLLING=true      # Necessário para Hot Reload funcionar bem no Windows
+      - CHOKIDAR_USEPOLLING=true # Necessário para Hot Reload funcionar bem no Windows
     depends_on:
       - nginx
+  cypress:
+    build:
+      context: .
+      dockerfile: Dockerfile-cypress
+    volumes:
+      - ./modules-frontend/cypress:/e2e/cypress
+      - ./modules-frontend/cypress.config.json:/e2e/cypress.config.json
+      - /e2e/node_modules
+    environment:
+      - CI=true
+    depends_on:
+      - frontend
+    command: npx cypress run  # Rodar os testes do Cypress
 volumes:
   postgres_data:

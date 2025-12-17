@@ -1,0 +1,6 @@
+{
+  "e2e": {
+    "specPattern": "cypress/integration/**/*.spec.{js,jsx,ts,tsx}",
+    "supportFile": false
+  }
+}
