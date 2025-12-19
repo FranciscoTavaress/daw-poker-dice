@@ -2,15 +2,14 @@ FROM cypress/included:10.0.0
 
 WORKDIR /e2e
 
-# Copiar os arquivos necessários
+
 COPY ./modules-frontend/cypress /e2e/cypress
-COPY ./modules-frontend/cypress.config.json /e2e/cypress.config.json
+COPY ./modules-frontend/cypress.config.js /e2e/cypress.config.js
 COPY ./modules-frontend/package.json /e2e/package.json
 COPY ./modules-frontend/package-lock.json /e2e/package-lock.json
 
-# Instalar dependências
+
 RUN npm install
 
-# Rodar os testes do Cypress
-CMD ["npx", "cypress", "run"]
 
+CMD ["npx", "cypress", "run"]

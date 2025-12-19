@@ -55,7 +55,7 @@ services:
       dockerfile: Dockerfile-cypress
     volumes:
       - ./modules-frontend/cypress:/e2e/cypress
-      - ./modules-frontend/cypress.config.json:/e2e/cypress.config.json
+      - ./modules-frontend/cypress.config.js:/e2e/cypress.config.js
       - /e2e/node_modules
     environment:
       - CI=true
