@@ -35,6 +35,7 @@ services:
       - "80:80"
     depends_on:
       - pokerdice-jdbi
+      - frontend
 
   frontend:
     build:
@@ -48,8 +49,6 @@ services:
     environment:
       - CHOKIDAR_USEPOLLING=true # Necessário para Hot Reload funcionar bem no Windows
       - DOCKER=true
-    depends_on:
-      - nginx
   cypress:
     build:
       context: .
