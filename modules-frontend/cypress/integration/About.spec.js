@@ -1,14 +1,14 @@
 
 describe('About Component', () => {
   it('deve renderizar corretamente a seção About', () => {
-    cy.visit('/');
+    cy.visit('/about');
 
     cy.get('.about-title').should('contain.text', 'About');
   });
 
 
   it('deve alternar entre as abas de Gameplay Overview e About this Project', () => {
-    cy.visit('/');
+    cy.visit('/about');
 
     cy.get('.about-tab-btn')
       .contains('Gameplay Overview')
@@ -34,7 +34,7 @@ describe('About Component', () => {
 
 
   it('deve ter um link para Wikipedia na aba de Gameplay', () => {
-    cy.visit('/');
+    cy.visit('/about');
 
 
     cy.get('.about-tab-btn').contains('Gameplay Overview').click();
