@@ -1,0 +1,16 @@
+@Port = 80
+@Api = chelas-poker-dice
+@BaseUri = http://localhost:{{Port}}/{{Api}}
+
+
+@AdminName = Ronaldo
+@AdminPass = 1OlaMundo
+
+### Criar Admin (Ronaldo)
+POST {{BaseUri}}/users/admin
+Content-Type: application/json
+
+{
+    "username": "{{AdminName}}",
+    "password": "{{AdminPass}}"
+}

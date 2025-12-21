@@ -43,7 +43,7 @@ docker compose down
 # For Mac/Linux:
 ./gradlew bootJar
 # For Windows (Command Prompt/PowerShell):
-gradlew.bat bootJar
+./gradlew.bat bootJar
 
 # 3. Build the images (Backend and Database)
 docker compose build
@@ -51,6 +51,8 @@ docker compose build
 # 4. Start the scaled system (3 Backend Servers + 1 Nginx + 1 DB)
 # Note: Nginx will listen on port 80 of your computer
 docker compose up -d --scale pokerdice-jdbi=3
+
+# 5. Create admin at CreatAdmin.http
 ```
 
 You can verify the system status by running `docker compose ps`. You should see 5 active containers (nginx, postgres, and 3x pokerdice-jdbi).

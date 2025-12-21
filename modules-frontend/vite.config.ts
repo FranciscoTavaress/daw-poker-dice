@@ -1,22 +1,46 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-const isDocker = process.env.DOCKER === 'true'
-
 export default defineConfig({
-  plugins: [react()],
-  server: {
-    host: '0.0.0.0',
-    port: 5173,
-    allowedHosts: true,
-    proxy: isDocker
-        ? undefined
-        : {
-          '/chelas-poker-dice': {
-            target: 'http://localhost:8080',
-            changeOrigin: true
-          }
-        }
-  }
+    plugins: [react()],
+    // Server configuration for the Vite development server
+    server: {
+        // Proxy configuration - redirects API requests during development
+        // This solves CORS issues by making the frontend and backend appear to be on the same origin
+        proxy: {
+            // Any request starting with '/api' will be proxied
+            '/chelas-poker-dice': {
+                // Target server URL - where the requests should be forwarded to
+                // In this case, the Spring Boot backend running on port 8080
+                target: 'http://nginx:80',
+
+                // Change the origin header to match the target URL
+                // This is necessary because the backend might check the origin header
+                // and reject requests that don't come from an expected origin
+                changeOrigin: true,
+                secure: false,
+                // Advanced proxy configuration to handle connection lifecycle
+                // This ensures proper cleanup of connections and error handling
+                configure: (proxy,_options) => {
+                    proxy.on("error", (err, req, res) => {
+                        console.log("error connection upstream")
+                        res.writeHead(502)
+                        res.end()
+                    })
+                    proxy.on("proxyRes", (proxyRes, req, res) => {
+                        if (proxyRes.headers['location']) {
+
+                            const rawLocation = proxyRes.headers['location'];
+                            const cleanLocation = encodeURI(rawLocation);
+
+                            proxyRes.headers['location'] = cleanLocation;
+
+                            console.log(` Vite Proxy corrected Location Header: "${rawLocation}" -> "${cleanLocation}"`);
+                        }
+                    })
+                },
+            },
+        },
+    },
 })
 

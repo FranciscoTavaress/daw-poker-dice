@@ -1,20 +1,27 @@
-# Usa uma imagem leve do Node.js
-FROM node:18-alpine
+FROM node:18-alpine as build
 
-# Define a pasta de trabalho dentro do contentor
 WORKDIR /app
 
-# Copia os ficheiros de dependências primeiro (para cache eficiente)
+# Copia dependências
 COPY package.json package-lock.json ./
-
-# Instala as dependências
 RUN npm install
 
-# Copia o resto do código
+# Copia código fonte
 COPY . .
 
-# Expõe a porta 5173 (padrão do Vite)
-EXPOSE 5173
+# Gera a pasta /dist com o bundle
+RUN npm run build
 
-# O comando para arrancar (--host é OBRIGATÓRIO no Docker)
-CMD ["npm", "run", "dev", "--", "--host"]
+# --- Stage 2: Production (Serve com Nginx) ---
+FROM nginx:alpine
+
+# Remove config default e aplica a nossa configuração SPA
+RUN rm /etc/nginx/conf.d/default.conf
+COPY nginx-frontend.conf /etc/nginx/conf.d/default.conf
+
+# Copia os ficheiros gerados no Stage 1
+COPY --from=build /app/dist /usr/share/nginx/html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

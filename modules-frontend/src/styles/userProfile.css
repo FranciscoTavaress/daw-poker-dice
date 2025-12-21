@@ -2,228 +2,283 @@
    CONTAINER
    ============================ */
 .user-profile-container {
-  width: 100%;
-  min-height: calc(100vh - 64px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2.5rem 1.5rem;
-  box-sizing: border-box;
+    width: 100%;
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1.5rem;
+    box-sizing: border-box;
 }
 
 /* Loading / not logged */
 .user-profile-loading {
-  padding: 1rem 1.6rem;
-  border-radius: 999px;
-  font-size: 0.95rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #e5f2ff;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(56, 189, 248, 0.7);
-  box-shadow:
-    0 0 18px rgba(56, 189, 248, 0.7),
-    0 0 32px rgba(147, 51, 234, 0.35);
-  animation: profile-pulse 1.7s infinite ease-in-out;
+    padding: 1rem 1.6rem;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #e5f2ff;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.7);
+    box-shadow:
+            0 0 18px rgba(56, 189, 248, 0.7),
+            0 0 32px rgba(147, 51, 234, 0.35);
+    animation: profile-pulse 1.7s infinite ease-in-out;
 }
 
 /* ============================
    CARD
    ============================ */
 .user-profile-card {
-  width: 420px;
-  max-width: 100%;
-  padding: 2.1rem 2rem 1.8rem;
-  border-radius: 26px;
-  background: radial-gradient(
-      circle at top left,
-      rgba(56, 189, 248, 0.25),
-      rgba(15, 23, 42, 0.96)
+    width: 420px;
+    max-width: 100%;
+    padding: 2.1rem 2rem 1.8rem;
+    border-radius: 26px;
+    background: radial-gradient(
+            circle at top left,
+            rgba(56, 189, 248, 0.25),
+            rgba(15, 23, 42, 0.96)
     );
-  border: 1px solid rgba(56, 189, 248, 0.75);
-  box-shadow:
-    0 0 28px rgba(56, 189, 248, 0.55),
-    0 0 46px rgba(236, 72, 153, 0.35);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: #e5e7eb;
-  animation: profile-fade-in 0.5s ease-out forwards;
+    border: 1px solid rgba(56, 189, 248, 0.75);
+    box-shadow:
+            0 0 28px rgba(56, 189, 248, 0.55),
+            0 0 46px rgba(236, 72, 153, 0.35);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #e5e7eb;
+    animation: profile-fade-in 0.5s ease-out forwards;
 }
 
 /* ============================
    HEADER
    ============================ */
 .user-profile-header {
-  display: flex;
-  align-items: center;
-  gap: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
 }
 
 /* avatar circular com glow */
 .user-avatar-glow {
-  width: 64px;
-  height: 64px;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle at 30% 20%, #22f7ff, #3b82f6);
-  box-shadow:
-    0 0 18px rgba(34, 197, 235, 0.9),
-    0 0 36px rgba(59, 130, 246, 0.7);
-  color: #020617;
-  font-weight: 800;
-  font-size: 1.6rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  animation: avatar-pulse 2.4s infinite ease-in-out;
+    width: 64px;
+    height: 64px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 30% 20%, #22f7ff, #3b82f6);
+    box-shadow:
+            0 0 18px rgba(34, 197, 235, 0.9),
+            0 0 36px rgba(59, 130, 246, 0.7);
+    color: #020617;
+    font-weight: 800;
+    font-size: 1.6rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    animation: avatar-pulse 2.4s infinite ease-in-out;
 }
 
 .user-profile-title {
-  margin: 0;
-  font-size: 1.5rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: #22f7ff;
-  text-shadow:
-    0 0 10px rgba(34, 247, 255, 1),
-    0 0 22px rgba(59, 130, 246, 0.8);
+    margin: 0;
+    font-size: 1.5rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #22f7ff;
+    text-shadow:
+            0 0 10px rgba(34, 247, 255, 1),
+            0 0 22px rgba(59, 130, 246, 0.8);
 }
 
 .user-profile-subtitle {
-  margin: 0.3rem 0 0;
-  font-size: 0.9rem;
-  color: #cbd5f5;
+    margin: 0.3rem 0 0;
+    font-size: 0.9rem;
+    color: #cbd5f5;
 }
 
 .user-highlight {
-  color: #fbbf24;
-  text-shadow: 0 0 10px rgba(250, 204, 21, 0.9);
+    color: #fbbf24;
+    text-shadow: 0 0 10px rgba(250, 204, 21, 0.9);
 }
 
 /* separador */
 .user-profile-divider {
-  margin: 1.3rem 0 1.1rem;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #22f7ff, transparent);
-  opacity: 0.8;
+    margin: 1.3rem 0 1.1rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #22f7ff, transparent);
+    opacity: 0.8;
 }
 
 /* ============================
    GRID DE CAMPOS
    ============================ */
 .user-profile-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.8rem;
-  margin-bottom: 1.2rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+    margin-bottom: 1.2rem;
 }
 
 .user-profile-field {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 0.55rem 0.8rem;
-  border-radius: 12px;
-  background: radial-gradient(
-    circle at top left,
-    rgba(15, 23, 42, 0.9),
-    rgba(15, 23, 42, 0.98)
-  );
-  border: 1px solid rgba(148, 163, 184, 0.4);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.55rem 0.8rem;
+    border-radius: 12px;
+    background: radial-gradient(
+            circle at top left,
+            rgba(15, 23, 42, 0.9),
+            rgba(15, 23, 42, 0.98)
+    );
+    border: 1px solid rgba(148, 163, 184, 0.4);
 }
 
 .field-label {
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #a5b4fc;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #a5b4fc;
 }
 
 .field-value {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #e5e7eb;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #e5e7eb;
 }
 
 /* hint em baixo */
 .user-profile-hint {
-  margin: 0.2rem 0 0;
-  font-size: 0.78rem;
-  color: #9ca3af;
-  opacity: 0.9;
+    margin: 0.2rem 0 0;
+    font-size: 0.78rem;
+    color: #9ca3af;
+    opacity: 0.9;
 }
 
 /* ============================
    RESPONSIVO
    ============================ */
 @media (max-width: 640px) {
-  .user-profile-card {
-    width: 100%;
-    padding: 1.8rem 1.4rem 1.5rem;
-  }
+    .user-profile-card {
+        width: 100%;
+        padding: 1.8rem 1.4rem 1.5rem;
+    }
 
-  .user-profile-header {
-    gap: 0.9rem;
-  }
+    .user-profile-header {
+        gap: 0.9rem;
+    }
 
-  .user-profile-title {
-    font-size: 1.3rem;
-  }
+    .user-profile-title {
+        font-size: 1.3rem;
+    }
 }
 
 /* ============================
    ANIMAÇÕES
    ============================ */
 @keyframes profile-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @keyframes avatar-pulse {
-  0% {
-    transform: scale(1);
-    box-shadow:
-      0 0 18px rgba(34, 197, 235, 0.9),
-      0 0 36px rgba(59, 130, 246, 0.7);
-  }
-  50% {
-    transform: scale(1.06);
-    box-shadow:
-      0 0 26px rgba(34, 197, 235, 1),
-      0 0 44px rgba(59, 130, 246, 0.9);
-  }
-  100% {
-    transform: scale(1);
-    box-shadow:
-      0 0 18px rgba(34, 197, 235, 0.9),
-      0 0 36px rgba(59, 130, 246, 0.7);
-  }
+    0% {
+        transform: scale(1);
+        box-shadow:
+                0 0 18px rgba(34, 197, 235, 0.9),
+                0 0 36px rgba(59, 130, 246, 0.7);
+    }
+    50% {
+        transform: scale(1.06);
+        box-shadow:
+                0 0 26px rgba(34, 197, 235, 1),
+                0 0 44px rgba(59, 130, 246, 0.9);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow:
+                0 0 18px rgba(34, 197, 235, 0.9),
+                0 0 36px rgba(59, 130, 246, 0.7);
+    }
 }
 
 @keyframes profile-pulse {
-  0% {
-    opacity: 0.85;
-    box-shadow:
-      0 0 16px rgba(34, 197, 235, 0.6),
-      0 0 30px rgba(56, 189, 248, 0.4);
-  }
-  50% {
-    opacity: 1;
-    box-shadow:
-      0 0 24px rgba(34, 197, 235, 0.9),
-      0 0 40px rgba(56, 189, 248, 0.7);
-  }
-  100% {
-    opacity: 0.85;
-    box-shadow:
-      0 0 16px rgba(34, 197, 235, 0.6),
-      0 0 30px rgba(56, 189, 248, 0.4);
-  }
+    0% {
+        opacity: 0.85;
+        box-shadow:
+                0 0 16px rgba(34, 197, 235, 0.6),
+                0 0 30px rgba(56, 189, 248, 0.4);
+    }
+    50% {
+        opacity: 1;
+        box-shadow:
+                0 0 24px rgba(34, 197, 235, 0.9),
+                0 0 40px rgba(56, 189, 248, 0.7);
+    }
+    100% {
+        opacity: 0.85;
+        box-shadow:
+                0 0 16px rgba(34, 197, 235, 0.6),
+                0 0 30px rgba(56, 189, 248, 0.4);
+    }
+}
+
+
+.user-profile-stats-header {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.user-profile-stats-title {
+    color: white;
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.user-profile-stats-subtitle {
+    margin: 0.25rem 0 0 0;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.95rem;
+}
+
+.user-profile-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.user-profile-stat {
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.stat-label {
+    display: block;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+}
+
+.stat-value {
+    display: block;
+    color: white;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.user-profile-error {
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 80, 80, 0.35);
+    background: rgba(255, 80, 80, 0.12);
+    color: rgba(255, 255, 255, 0.92);
+    margin-top: 0.75rem;
 }
